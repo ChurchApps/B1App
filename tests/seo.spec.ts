@@ -1,4 +1,5 @@
 import { test, expect, request as playwrightRequest, type APIRequestContext } from "@playwright/test";
+import { getApi, apiCall } from "./helpers/api";
 
 const MAIN_API = process.env.API_BASE || "http://localhost:8084";
 
@@ -7,6 +8,7 @@ const metaContent = (html: string, name: string) => html.match(new RegExp(`<meta
 const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)?.[1];
 const h1Count = (html: string) => (html.match(/<h1[\s>]/g) || []).length;
 const h1Text = (html: string) => html.match(/<h1[^>]*>([^<]*)</)?.[1];
+const jsonLdBlocks = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
 
 // Church sites send their canonical as a Link header from middleware, on whatever host the church is served from.
 test.describe("SEO", () => {
@@ -85,11 +87,27 @@ test.describe("SEO", () => {
   test("an event page describes itself as an Event", async ({ request }) => {
     const response = await request.get("/events/EVT00000001");
     expect(response.status()).toBe(200);
-    const blocks = [...(await response.text()).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    const event = blocks.find((b) => b["@type"] === "Event");
+    const event = jsonLdBlocks(await response.text()).find((b) => b["@type"] === "Event");
     expect(event?.name).toBe("Sunday Morning Service");
     expect(event?.startDate).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(event?.location?.name).toBe("Grace Community Church");
+  });
+
+  test("an event with its own location names that place, not the church", async ({ request }) => {
+    const api = await getApi("demo", "ContentApi");
+    const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const saved = await apiCall(api, "post", `${MAIN_API}/content/events`, [{ groupId: "GRP00000004", title: "Seo Park Picnic " + Date.now(), start, end, allDay: false, visibility: "public", location: "City Park, shelter 3" }]);
+    expect(saved.ok()).toBeTruthy();
+    const eventId = (await saved.json())[0].id as string;
+    try {
+      const response = await request.get("/events/" + eventId);
+      expect(response.status()).toBe(200);
+      const event = jsonLdBlocks(await response.text()).find((b) => b["@type"] === "Event");
+      expect(event?.location).toEqual({ "@type": "Place", name: "City Park, shelter 3", address: "City Park, shelter 3" });
+    } finally {
+      await apiCall(api, "delete", `${MAIN_API}/content/events/${eventId}`);
+    }
   });
 
   test("an unknown stream page is a real 404", async ({ request }) => {
@@ -114,8 +132,8 @@ test.describe("SEO", () => {
     test.beforeAll(async () => {
       api = await playwrightRequest.newContext();
       const login = await (await api.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-      const church = login.userChurches.find((c: any) => c.church?.id === "CHU00000001");
-      headers = { Authorization: `Bearer ${church.apis.find((a: any) => a.keyName === "ContentApi").jwt}`, "Content-Type": "application/json" };
+      const church = login.userChurches.find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
+      headers = { Authorization: `Bearer ${church.apis.find((a: { keyName: string }) => a.keyName === "ContentApi").jwt}`, "Content-Type": "application/json" };
       const pages = await (await api.post(`${MAIN_API}/content/pages`, { headers, data: [{ url, title: "Prayer Team Roster", layout: "headerFooter", visibility: "members" }] })).json();
       pageId = pages[0].id;
     });
@@ -168,8 +186,8 @@ test.describe("SEO", () => {
     test.beforeAll(async () => {
       api = await playwrightRequest.newContext();
       const login = await (await api.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-      const church = login.userChurches.find((c: any) => c.church?.id === "CHU00000001");
-      headers = { Authorization: `Bearer ${church.apis.find((a: any) => a.keyName === "ContentApi").jwt}`, "Content-Type": "application/json" };
+      const church = login.userChurches.find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
+      headers = { Authorization: `Bearer ${church.apis.find((a: { keyName: string }) => a.keyName === "ContentApi").jwt}`, "Content-Type": "application/json" };
       const posts = await (await api.post(`${MAIN_API}/content/posts`, { headers, data: [{ title: "Seo Blog Post", slug, excerpt: "Why posts need dates.", content: "# A heading in the body\n\nThe body of the post.\n\n```\n# comment\n```", publishDate }] })).json();
       postId = posts[0].id;
     });

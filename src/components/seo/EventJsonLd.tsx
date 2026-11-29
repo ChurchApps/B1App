@@ -26,6 +26,12 @@ const churchPlace = (church: ChurchInterface) => {
   return place;
 };
 
+// An event's own free-text location ("City Park, shelter 3") is where it happens, not the church building.
+const eventPlace = (event: EventInterface & { location?: string }, churchPlace: Record<string, unknown>) => {
+  const location = event.location?.trim();
+  return location ? { "@type": "Place", name: location, address: location } : churchPlace;
+};
+
 export async function EventJsonLd({ config, pageData, sdSlug }: Props) {
   try {
     const church = config.church;
@@ -87,7 +93,7 @@ const eventData = (o: Occurrence, church: ChurchInterface, place: Record<string,
     startDate: o.start.toISOString(),
     endDate: o.end.toISOString(),
     eventStatus: "https://schema.org/EventScheduled",
-    location: place,
+    location: eventPlace(o.event, place),
     organizer: { "@type": "Organization", name: church.name }
   };
   if (o.event.description) event.description = o.event.description;
