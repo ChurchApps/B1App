@@ -479,6 +479,7 @@
       "answerCount": "Timphendvulo letinge-{}",
       "answerCountOne": "Imphendvulo yinye",
       "attendanceSaved": "Kubakhona kugciniwe.",
+      "available": "{} kuyatfolakala",
       "backTo": "Buyela ku-{}",
       "backToChat": "Buyela engcubungulweni",
       "beFirstToShare": "Yiba wekucala kwabelana ngalokutsite nelicembu.",
@@ -579,6 +580,7 @@
       "printAll": "Phrinta konkhe",
       "private": "Yimfihlo",
       "public": "Yeluntfu",
+      "quantity": "Linani",
       "recurring": "Kuphindzaphindza",
       "register": "Bhalisa",
       "registration": "Kubhalisa",
@@ -1088,6 +1090,7 @@
       "sermonDetails": "Intshumayelo",
       "sermons": "Tintshumayelo",
       "signIn": "Ngena",
+      "songs": "Tingoma",
       "stream": "Kusakata",
       "volunteer": "Kutikhandla",
       "volunteerOpportunities": "Emathuba Ekutikhandla",
@@ -1332,6 +1335,10 @@
       "whosHere": "Ngubani lokhona",
       "year": "Umnyaka",
       "yourAssignment": "Umsebenti wakho"
+    },
+    "songs": {
+      "noMatches": "Kute tingoma letifanana nekusesha kwakho.",
+      "search": "Sesha tingoma"
     },
     "stream": {
       "backToStream": "Buyela Ekusakateni",
