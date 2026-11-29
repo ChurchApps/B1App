@@ -1,4 +1,5 @@
 import { test, expect, request as playwrightRequest, type APIRequestContext } from "@playwright/test";
+import { DEMO_CHURCH, SEED_PLAYLISTS } from "./helpers/fixtures";
 import { getApi, apiCall } from "./helpers/api";
 
 const MAIN_API = process.env.API_BASE || "http://localhost:8084";
@@ -108,6 +109,35 @@ test.describe("SEO", () => {
     } finally {
       await apiCall(api, "delete", `${MAIN_API}/content/events/${eventId}`);
     }
+  });
+
+  // A sermon with only an audio file has no video for a VideoObject to point at.
+  test("an audio-only sermon describes itself as an AudioObject", async ({ request }) => {
+    const api = await getApi("demo", "ContentApi");
+    const title = "Seo audio sermon " + Date.now();
+    const audioUrl = `https://example.com/${Date.now()}.mp3`;
+    const publishDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const saved = await apiCall(api, "post", `${MAIN_API}/content/sermons`, [{ churchId: api.churchId, title, audioUrl, publishDate, playlistId: SEED_PLAYLISTS.SUNDAY_SERMONS.id }]);
+    expect(saved.ok()).toBeTruthy();
+    const sermonId = (await saved.json())[0].id as string;
+    try {
+      await request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+      const response = await request.get("/sermons/" + sermonId);
+      expect(response.status()).toBe(200);
+      const blocks = jsonLdBlocks(await response.text());
+      expect(blocks.find((b) => b["@type"] === "VideoObject")).toBeUndefined();
+      const audio = blocks.find((b) => b["@type"] === "AudioObject");
+      expect(audio?.name).toBe(title);
+      expect(audio?.contentUrl).toBe(audioUrl);
+    } finally {
+      await apiCall(api, "delete", `${MAIN_API}/content/sermons/${sermonId}`);
+      await request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+    }
+  });
+
+  test("a video sermon describes itself as a VideoObject", async ({ request }) => {
+    const video = jsonLdBlocks(await (await request.get("/sermons/SER00000007")).text()).find((b) => b["@type"] === "VideoObject");
+    expect(video?.embedUrl).toContain("youtube.com/embed/");
   });
 
   test("an unknown stream page is a real 404", async ({ request }) => {
