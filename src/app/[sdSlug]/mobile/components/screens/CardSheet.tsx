@@ -84,16 +84,19 @@ const useContactItems = (task: TaskInterface) => {
 
 const NotesBlock = ({ task, onCreated }: { task: TaskInterface; onCreated?: (conversationId: string) => void }) => {
   const context = useContext(UserContext);
-  // Only a card's assignee may attach its notes thread; a plain task shows the notes it already has.
-  const createConversation = task.workflowId ? async () => {
-    const conv: ConversationInterface = { allowAnonymousPosts: false, contentType: "workflowCard", contentId: task.id, title: "Card " + task.id + " Notes", visibility: "hidden" };
+  // The Api lets Tasks Edit or the person assigned attach a plain task's notes thread; a group's members can write on one that exists.
+  const personId = context?.userChurch?.person?.id || UserHelper.currentUserChurch?.person?.id;
+  const canStart = !!task.workflowId || UserHelper.checkAccess(Permissions.doingApi.tasks.edit) || (task.assignedToType?.toLowerCase() === "person" && !!task.assignedToId && task.assignedToId === personId);
+  const createConversation = canStart ? async () => {
+    const card = !!task.workflowId;
+    const conv: ConversationInterface = { allowAnonymousPosts: false, contentType: card ? "workflowCard" : "task", contentId: task.id, title: card ? "Card " + task.id + " Notes" : "Task #" + task.id + " Notes", visibility: "hidden" };
     const result: ConversationInterface[] = await ApiHelper.post("/conversations", [conv], "MessagingApi");
     const saved: TaskInterface = await ApiHelper.post("/tasks/" + task.id + "/conversation", { conversationId: result[0].id }, "DoingApi");
     const conversationId = saved?.conversationId || result[0].id || "";
     onCreated?.(conversationId);
     return conversationId;
   } : undefined;
-  if (!task.workflowId && !task.conversationId) return null;
+  if (!task.conversationId && !createConversation) return null;
   return (
     <Box sx={{ mt: "16px" }} data-testid="task-notes">
       <Typography component="h3" sx={{ fontSize: 13, fontWeight: 650, letterSpacing: "0.06em", textTransform: "uppercase", color: tc.textSecondary, mb: "6px" }}>{Locale.label("mobile.card.notes")}</Typography>
@@ -167,8 +170,10 @@ const CardSheet = ({ task, onClose }: { task: TaskInterface; onClose: () => void
   );
 };
 
-// Plain tasks are read-only here; closing one still happens in B1 Admin.
-const TaskSheet = ({ task, onClose }: { task: TaskInterface; onClose: () => void }) => {
+// Plain tasks are read-only here apart from notes; closing one still happens in B1 Admin.
+const TaskSheet = ({ task: initial, onClose }: { task: TaskInterface; onClose: () => void }) => {
+  const queryClient = useQueryClient();
+  const [task, setTask] = useState<TaskInterface>(initial);
   const contactItems = useContactItems(task);
   return (
     <Sheet open onClose={onClose} title={task.title}>
@@ -179,7 +184,7 @@ const TaskSheet = ({ task, onClose }: { task: TaskInterface; onClose: () => void
         ...contactItems,
         { label: Locale.label("mobile.card.created"), value: task.dateCreated ? DateHelper.prettyDateTime(new Date(task.dateCreated)) : undefined }
       ]} />
-      <NotesBlock task={task} />
+      <NotesBlock task={task} onCreated={(conversationId) => { setTask((t) => ({ ...t, conversationId })); invalidateMyTasks(queryClient); }} />
     </Sheet>
   );
 };
