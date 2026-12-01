@@ -67,6 +67,29 @@ test.describe("Mobile songs", () => {
     await expect(dialog.getByTestId("song-audio-1-audio")).toHaveCount(0);
   });
 
+  test("a key other than the library's opens in that key with the arrangement's details", async ({ page }) => {
+    // Give the real arrangement chords and its own length so the key and the details can be read back.
+    await page.route(/\/content\/arrangements\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const arrangement = await response.json();
+      await route.fulfill({ response, json: { ...arrangement, lyrics: "[B]You were the [E]Word", seconds: 240 } });
+    });
+
+    await page.goto("/mobile/songs");
+    const main = page.locator("main");
+    const song = main.getByTestId("song-row").filter({ hasText: "What a Beautiful Name" });
+    await expect(song).toBeVisible({ timeout: 30000 });
+    // The library key is B; the "Lower key" arrangement key is A.
+    await song.getByRole("button", { name: /^Key of A/ }).click();
+
+    const dialog = page.getByRole("dialog");
+    const keys = dialog.getByRole("group", { name: "Key Signature" });
+    await expect(keys.getByRole("button", { name: "A", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 15000 });
+    await expect(dialog.locator(".chordPro sup")).toHaveText(["A", "D"]);
+    await expect(dialog.locator("dt", { hasText: "Key Signature" }).locator("+ dd")).toHaveText("A");
+    await expect(dialog.locator("dt", { hasText: "Length" }).locator("+ dd")).toHaveText("4:00");
+  });
+
   test("a search with no match says so", async ({ page }) => {
     await page.goto("/mobile/songs");
     const main = page.locator("main");
