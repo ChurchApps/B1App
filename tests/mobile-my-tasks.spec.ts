@@ -68,6 +68,26 @@ test.describe.serial("Mobile my cards and tasks", () => {
     await expect(taskSheet.getByTestId("task-contact-email")).toHaveAttribute("href", "mailto:donald.clark@email.com");
   });
 
+  // ChurchAppsSupport#1731: a plain task assigned without a first note still lets the assignee start its notes.
+  test("the assignee can add the first note to a plain task", async ({ page }) => {
+    await page.goto("/mobile/me");
+    await expect(mobileSignedInChrome(page)).toBeVisible({ timeout: 30000 });
+    const tasks = page.locator("main").getByTestId("me-tasks-section");
+    await tasks.getByTestId("task-row-task").filter({ hasText: "Call Donald Clark about ushers" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByText("Michael Davis", { exact: true })).toBeVisible({ timeout: 15000 });
+    await expect(sheet.getByText("Notes", { exact: true })).toBeVisible();
+
+    const composer = sheet.getByPlaceholder(/Type a message/i);
+    await composer.fill("Left Donald Clark a voicemail");
+    // The format row under the box closes on blur and moves Send, so leave the box before clicking.
+    await composer.blur();
+    await sheet.locator("button").filter({ has: page.getByText("send", { exact: true }) }).click();
+    await expect(composer).toHaveValue("", { timeout: 15000 });
+    await expect(sheet.getByText("Left Donald Clark a voicemail")).toBeVisible();
+    await expect.poll(async () => (await (await ctx.get(`${API}/doing/tasks/${taskId}`, { headers })).json()).conversationId, { timeout: 15000 }).toBeTruthy();
+  });
+
   test("a card opens a sheet that snoozes and completes it", async ({ page }) => {
     await page.goto("/mobile/me");
     await expect(mobileSignedInChrome(page)).toBeVisible({ timeout: 30000 });
