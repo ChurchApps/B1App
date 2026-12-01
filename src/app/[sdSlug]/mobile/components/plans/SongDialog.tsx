@@ -25,6 +25,9 @@ interface Props {
   onClose: () => void,
 }
 
+// Semitone of a key's root ("G", "F#m", "Bb"), or undefined when it is not a key.
+const keyIndex = (key?: string) => ChordProHelper.noteMap[(key || "").trim().replace(/\s*(m|min|minor|maj|major)$/i, "")];
+
 export const SongDialog: React.FC<Props> = (props) => {
   const [arrangementKey, setArrangementKey] = React.useState<ArrangementKeyInterface | null>(null);
   const [arrangement, setArrangement] = React.useState<ArrangementInterface | null>(null);
@@ -33,6 +36,7 @@ export const SongDialog: React.FC<Props> = (props) => {
   const [links, setLinks] = React.useState<LinkInterface[]>([]);
   const [arrangementFiles, setArrangementFiles] = React.useState<FileInterface[]>([]);
   const [keyOffset, setKeyOffset] = React.useState(0);
+  const [planKeyOffset, setPlanKeyOffset] = React.useState(0);
 
   const loadData = async () => {
     try {
@@ -102,6 +106,15 @@ export const SongDialog: React.FC<Props> = (props) => {
     if (arrangementKey) ApiHelper.get("/links?category=arrangementKey_" + arrangementKey.id, "ContentApi").then((data: LinkInterface[]) => { setLinks(data || []); }).catch(() => setLinks([]));
   };
 
+  // Open in the key chosen for the plan, not the library's key.
+  useEffect(() => {
+    const from = keyIndex(songDetail?.keySignature);
+    const to = keyIndex(arrangementKey?.keySignature);
+    const offset = from === undefined || to === undefined ? 0 : to - from;
+    setPlanKeyOffset(offset);
+    setKeyOffset(offset);
+  }, [arrangementKey, songDetail]);
+
   useEffect(() => {
     loadLinks();
   }, [arrangementKey]);
@@ -125,6 +138,11 @@ export const SongDialog: React.FC<Props> = (props) => {
       </Box>
     );
   };
+
+  const libraryKeyIndex = ChordProHelper.noteMap[songDetail?.keySignature || ""];
+  const shownKey = libraryKeyIndex !== undefined && keyOffset !== planKeyOffset
+    ? ChordProHelper.noteNames[(((libraryKeyIndex + keyOffset) % 12) + 12) % 12]
+    : (arrangementKey?.keySignature || songDetail?.keySignature);
 
   const hasFiles = products?.length > 0 || links.length > 0 || arrangementFiles.length > 0;
   const hasListedFiles = products?.length > 0 || links.length > 0 || chartFiles.length > 0;
@@ -166,7 +184,7 @@ export const SongDialog: React.FC<Props> = (props) => {
           </>}
         </Box>
       )}
-      {songDetail && <Box sx={{ mt: "18px" }}><SongDetails songDetail={songDetail} reload={() => { }} /></Box>}
+      {songDetail && <Box sx={{ mt: "18px" }}><SongDetails songDetail={songDetail} arrangement={arrangement} keySignature={shownKey} reload={() => { }} /></Box>}
     </Sheet>
   );
 };
