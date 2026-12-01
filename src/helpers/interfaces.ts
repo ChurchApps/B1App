@@ -152,7 +152,10 @@ export interface ArrangementInterface {
   songDetailId?: string,
   name?: string,
   lyrics?: string,
-  sequence?: string
+  sequence?: string,
+  bpm?: number,
+  seconds?: number,
+  meter?: string
 }
 
 export interface ArrangementKeyInterface {

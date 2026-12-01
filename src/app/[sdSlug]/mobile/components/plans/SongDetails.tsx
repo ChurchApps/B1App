@@ -1,12 +1,15 @@
 import React from "react";
 import { Box } from "@mui/material";
-import { SongDetailInterface } from "@/helpers";
+import { ArrangementInterface, SongDetailInterface } from "@/helpers";
 import { DateHelper, Locale } from "@churchapps/apphelper";
 import { SongDetailLinks } from "./SongDetailLinks";
 import { KeyValues } from "../kit";
 
 interface Props {
   songDetail: SongDetailInterface;
+  // The plan's arrangement and key; their values win over the library's when set.
+  arrangement?: ArrangementInterface | null;
+  keySignature?: string;
   reload: () => void;
 }
 
@@ -19,6 +22,8 @@ const formatSeconds = (seconds: number) => {
 export const SongDetails = (props: Props) => {
   const d = props.songDetail;
   if (!d) return null;
+  const a = props.arrangement;
+  const seconds = a?.seconds || d.seconds;
 
   const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     e.currentTarget.style.display = "none";
@@ -31,11 +36,11 @@ export const SongDetails = (props: Props) => {
       { label: Locale.label("mobile.plans.releaseDate"), value: d.releaseDate ? DateHelper.toDate(d.releaseDate).toLocaleDateString(DateHelper.locale) : "" },
       { label: Locale.label("mobile.plans.album"), value: d.album },
       { label: Locale.label("mobile.plans.language"), value: d.language },
-      { label: "BPM", value: d.bpm },
-      { label: Locale.label("mobile.plans.keySignature"), value: d.keySignature },
+      { label: "BPM", value: a?.bpm || d.bpm },
+      { label: Locale.label("mobile.plans.keySignature"), value: props.keySignature || d.keySignature },
       { label: Locale.label("mobile.plans.keys"), value: d.tones },
-      { label: Locale.label("mobile.plans.meter"), value: d.meter },
-      { label: Locale.label("mobile.plans.length"), value: d.seconds ? formatSeconds(d.seconds) : "" }
+      { label: Locale.label("mobile.plans.meter"), value: a?.meter || d.meter },
+      { label: Locale.label("mobile.plans.length"), value: seconds ? formatSeconds(seconds) : "" }
     ]} />
     <SongDetailLinks songDetail={d} />
   </>);
