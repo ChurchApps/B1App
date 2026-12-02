@@ -21,12 +21,9 @@ describe("sermonHasVideo", () => {
 });
 
 describe("sermonDownloadHref", () => {
-  // ChurchAppsSupport#1696: relaying the file through /api/podcast/download hit the website's request time limit and
-  // cut long sermons off, so the link goes to the Api, which redirects the browser to the file itself.
-  it("links to the Api download redirect rather than relaying the file through the website", () => {
-    assert.equal(
-      sermonDownloadHref("https://api.churchapps.org/content", "CHU00000001", "SER00000001"),
-      "https://api.churchapps.org/content/sermons/public/download/CHU00000001/SER00000001"
-    );
+  // ChurchAppsSupport#1712: the Api's plain redirect to audio hosted elsewhere (anchor.fm) opened the file in a new
+  // tab under the host's file name, so Download goes through the site's route, which saves it under the sermon title.
+  it("links to the site's sermon download route", () => {
+    assert.equal(sermonDownloadHref("CHU00000001", "SER00000001"), "/api/sermons/download/CHU00000001/SER00000001");
   });
 });

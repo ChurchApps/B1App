@@ -89,7 +89,7 @@ test.describe("Public sermons page", () => {
       await page.request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
       await page.goto(`/sermons/${sermonId}`);
       await expect(page.locator("h1").filter({ hasText: unique })).toBeVisible({ timeout: 15000 });
-      await expect(page.getByTestId("sermon-download")).toHaveAttribute("href", new RegExp(`/sermons/public/download/${api.churchId}/${sermonId}$`));
+      await expect(page.getByTestId("sermon-download")).toHaveAttribute("href", `/api/sermons/download/${api.churchId}/${sermonId}`);
       await page.getByTestId("sermon-share").click();
       await expect.poll(() => page.evaluate(() => (window as unknown as { __shared?: { url?: string } }).__shared?.url)).toMatch(new RegExp(`/sermons/${sermonId}$`));
       expect(await page.evaluate(() => (window as unknown as { __shared?: { title?: string } }).__shared?.title)).toBe(unique);
