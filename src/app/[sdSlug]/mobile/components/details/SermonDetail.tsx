@@ -10,7 +10,6 @@ import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import type { PlaylistInterface, SermonInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
-import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
 import { mobileTheme } from "../mobileTheme";
 import { PageHead, Plate, PlateSection, QuietEmpty, RowList, TextLink } from "../kit";
 import { MediaFrame, SermonRow, sermonHref, sermonMeta, useChurchPlaylists, useChurchSermons } from "../SermonCard";
@@ -200,7 +199,7 @@ export const SermonDetail = ({ id, config }: Props) => {
           {Locale.label("mobile.details.openLink")}
         </TextLink>
         {canListen && churchId && (
-          <TextLink href={sermonDownloadHref(EnvironmentHelper.Common.ContentApi, churchId, sermon.id!)} download>
+          <TextLink href={sermonDownloadHref(churchId, sermon.id!)} download>
             {Locale.label("mobile.details.downloadAudio")}
           </TextLink>
         )}

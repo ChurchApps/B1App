@@ -44,7 +44,7 @@ export const sermonAudioUrl = (sermon: SermonInterface | null) => safeHttpUrl((s
 
 export const sermonHasVideo = (sermon: SermonInterface | null) => !!buildEmbedUrl(sermon);
 
-// The Api redirects to the stored file as an attachment named after the sermon, so no website request has to stay
-// open for the whole transfer (the old /api/podcast/download relay was cut off on long sermons).
-export const sermonDownloadHref = (contentApiBase: string, churchId: string, sermonId: string) =>
-  `${contentApiBase}/sermons/public/download/${encodeURIComponent(churchId)}/${encodeURIComponent(sermonId)}`;
+// The site's own download route (api/sermons/download) sends B1 uploads to the Api's signed link and relays audio
+// hosted elsewhere under the sermon title, so every Download saves in one click instead of opening the file in a tab.
+export const sermonDownloadHref = (churchId: string, sermonId: string) =>
+  `/api/sermons/download/${encodeURIComponent(churchId)}/${encodeURIComponent(sermonId)}`;

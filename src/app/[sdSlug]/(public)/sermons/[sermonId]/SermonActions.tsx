@@ -39,7 +39,7 @@ export function SermonActions({ title, downloadHref, shareText }: Props) {
         <ShareIcon fontSize="small" /> Share
       </button>
       {downloadHref && (
-        <a data-testid="sermon-download" href={downloadHref} style={actionStyle}>
+        <a data-testid="sermon-download" href={downloadHref} download style={actionStyle}>
           <DownloadIcon fontSize="small" /> Download audio
         </a>
       )}

@@ -68,8 +68,7 @@ export default async function SermonPage({ params }: { params: PageParams }) {
   const { embedUrl } = getSermonEmbed(sermon);
   const audioUrl = embedUrl ? null : sermonAudioUrl(sermon);
   // Download shows whenever the sermon has an audio file, even when a video takes the player's place.
-  const contentApi = ApiHelper.getConfig("ContentApi")?.url;
-  const downloadHref = sermonAudioUrl(sermon) && contentApi ? sermonDownloadHref(contentApi, config.church.id!, sermon.id!) : null;
+  const downloadHref = sermonAudioUrl(sermon) ? sermonDownloadHref(config.church.id!, sermon.id!) : null;
   const publishDate = sermon.publishDate ? new Date(sermon.publishDate) : null;
   const dateLabel = publishDate && !isNaN(publishDate.getTime())
     ? publishDate.toLocaleDateString(DateHelper.normalizeLocale((config.appearance as { region?: string })?.region), { year: "numeric", month: "long", day: "numeric" })
