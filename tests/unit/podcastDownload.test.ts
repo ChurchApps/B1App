@@ -8,6 +8,7 @@ import {
   pickEpisode,
   PodcastDownloadError,
   preparePodcastDownload,
+  prepareSermonDownload,
   type Hop
 } from "../../src/helpers/podcastDownload.ts";
 
@@ -124,5 +125,48 @@ describe("preparePodcastDownload", () => {
       () => preparePodcastDownload("", "ep-2", { fetchFeed: async () => { throw new Error("should not fetch"); } }),
       (err: unknown) => err instanceof PodcastDownloadError && err.status === 400
     );
+  });
+});
+
+describe("prepareSermonDownload", () => {
+  const notCalled = async (): Promise<Hop> => { throw new Error("should not fetch"); };
+
+  it("relays audio hosted elsewhere under the sermon title (ChurchAppsSupport#1712)", async () => {
+    const fetched: string[] = [];
+    const result = await prepareSermonDownload("kBnvTFXSqr4", "Y4SsteWtCZ6", {
+      resolveDownload: async () => ({ status: 302, location: ANCHOR }),
+      fetchTitle: async () => "Praying for an Open Heaven",
+      fetchHop: async (url) => {
+        fetched.push(url);
+        return url === ANCHOR ? { status: 302, location: "https://d3ctxlq1ktw2nl5.cloudfront.net/a.mp3", contentType: null, contentLength: null, body: null } : audioHop("mp3");
+      },
+      lookup: publicLookup
+    });
+    assert.ok(!("redirect" in result));
+    assert.equal(fetched[0], ANCHOR);
+    assert.equal(result.headers["Content-Type"], "audio/mpeg");
+    assert.match(result.headers["Content-Disposition"], /^attachment; filename="Praying for an Open Heaven\.mp3"/);
+    assert.equal(await new Response(result.body).text(), "mp3");
+  });
+
+  it("sends a B1 upload straight to the Api's signed link", async () => {
+    const signed = "https://bucket.s3.amazonaws.com/c/files/sermon/a.mp3?response-content-disposition=attachment&X-Amz-Signature=x";
+    const result = await prepareSermonDownload("CHU00000001", "SER00000001", { resolveDownload: async () => ({ status: 302, location: signed }), fetchHop: notCalled });
+    assert.deepEqual(result, { redirect: signed });
+  });
+
+  it("falls back to the plain redirect when the file cannot be relayed", async () => {
+    const internal = "http://10.0.0.5/content/c/files/sermon/a.mp3";
+    const result = await prepareSermonDownload("CHU00000001", "SER00000001", {
+      resolveDownload: async () => ({ status: 302, location: internal }),
+      fetchHop: notCalled,
+      lookup: publicLookup
+    });
+    assert.deepEqual(result, { redirect: internal });
+  });
+
+  it("is not found for a sermon the Api will not serve or a malformed id", async () => {
+    await assert.rejects(prepareSermonDownload("CHU00000001", "SER00000001", { resolveDownload: async () => ({ status: 404, location: null }) }), (e: PodcastDownloadError) => e.status === 404);
+    await assert.rejects(prepareSermonDownload("CHU00000001", "../x", { resolveDownload: async () => { throw new Error("should not call"); } }), (e: PodcastDownloadError) => e.status === 404);
   });
 });

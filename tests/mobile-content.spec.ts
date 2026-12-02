@@ -257,8 +257,9 @@ test.describe("Mobile content screens", () => {
       await expect(page.getByRole("heading", { level: 1, name: unique })).toBeVisible({ timeout: 15000 });
       await expect(page.getByRole("button", { name: /Watch Sermon/i })).toHaveCount(0);
       const download = page.getByRole("link", { name: "Download audio" });
-      // The Api redirects to the file; relaying it through the website was cut off on long sermons (ChurchAppsSupport#1696).
-      await expect(download).toHaveAttribute("href", contentUrl(`/sermons/public/download/CHU00000001/${sermonId}`));
+      // The site's download route saves the file under the sermon title (ChurchAppsSupport#1712); example.com has no
+      // audio, so it falls back to redirecting to the file.
+      await expect(download).toHaveAttribute("href", `/api/sermons/download/CHU00000001/${sermonId}`);
       // Same-tab, so the browser saves the file instead of opening a tab (or, in the installed app, an outside browser window).
       await expect(download).not.toHaveAttribute("target");
       const redirect = await page.request.get((await download.getAttribute("href"))!, { maxRedirects: 0 });

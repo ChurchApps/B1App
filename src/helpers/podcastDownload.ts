@@ -323,6 +323,82 @@ export async function preparePodcastDownload(feedUrl: string, guid: string, deps
   };
 }
 
+// Sermon downloads. The Api's /sermons/public/download endpoint decides what may be downloaded (published sermons
+// only) and signs B1 uploads so they save under the sermon title; those go straight to storage. Audio hosted
+// elsewhere (anchor.fm, etc.) only gets a plain redirect, which browsers play in a new tab under the host's file
+// name, so it is relayed here with the sermon title instead, as the podcast element does for feed episodes.
+const SERMON_ID = /^[A-Za-z0-9_-]{1,40}$/;
+
+export type SermonDownloadResult = DownloadResult | { redirect: string };
+
+export interface SermonDownloadDeps {
+  resolveDownload?: (churchId: string, sermonId: string) => Promise<{ status: number; location: string | null }>;
+  fetchTitle?: (churchId: string, sermonId: string) => Promise<string>;
+  fetchHop?: (url: string) => Promise<Hop>;
+  lookup?: LookupFn;
+}
+
+async function defaultResolveDownload(churchId: string, sermonId: string): Promise<{ status: number; location: string | null }> {
+  try {
+    const res = await fetch(contentApiBase() + "/sermons/public/download/" + encodeURIComponent(churchId) + "/" + encodeURIComponent(sermonId), {
+      redirect: "manual",
+      signal: AbortSignal.timeout(8000)
+    });
+    await res.body?.cancel().catch(() => undefined);
+    return { status: res.status, location: res.headers.get("location") };
+  } catch {
+    throw new PodcastDownloadError("Unable to download this sermon", 502);
+  }
+}
+
+async function defaultFetchTitle(churchId: string, sermonId: string): Promise<string> {
+  try {
+    const res = await fetch(contentApiBase() + "/sermons/public/" + encodeURIComponent(churchId), {
+      signal: AbortSignal.timeout(8000),
+      headers: { Accept: "application/json" }
+    });
+    const sermons: unknown = await res.json();
+    if (!Array.isArray(sermons)) return "";
+    const found = sermons.find((s) => s && typeof s === "object" && (s as { id?: unknown }).id === sermonId) as { title?: unknown } | undefined;
+    return typeof found?.title === "string" ? found.title : "";
+  } catch {
+    return "";
+  }
+}
+
+// A storage link the Api signed with its own Content-Disposition already downloads under the sermon title.
+export function isSignedDownload(location: string): boolean {
+  return /[?&]response-content-disposition=/i.test(location);
+}
+
+export async function prepareSermonDownload(churchId: string, sermonId: string, deps: SermonDownloadDeps = {}): Promise<SermonDownloadResult> {
+  if (!SERMON_ID.test(churchId || "") || !SERMON_ID.test(sermonId || "")) throw new PodcastDownloadError("Sermon not found", 404);
+  const resolved = await (deps.resolveDownload ?? defaultResolveDownload)(churchId, sermonId);
+  if (resolved.status === 404) throw new PodcastDownloadError("Sermon not found", 404);
+  if (resolved.status < 300 || resolved.status >= 400 || !resolved.location) throw new PodcastDownloadError("Unable to download this sermon", 502);
+  const location = resolved.location;
+  if (isSignedDownload(location)) return { redirect: location };
+  let audio: Hop;
+  try {
+    audio = await followAudio(location, deps.fetchHop ?? defaultFetchHop, deps.lookup);
+  } catch {
+    // Nothing has been sent yet, so fall back to the plain redirect: the browser can still open the file itself
+    // (a self-hosted install's own uploads, or a host that refuses this server).
+    return { redirect: location };
+  }
+  const title = await (deps.fetchTitle ?? defaultFetchTitle)(churchId, sermonId);
+  const contentType = audio.contentType || "audio/mpeg";
+  return {
+    body: audio.body as ReadableStream<Uint8Array>,
+    headers: {
+      "Content-Type": contentType,
+      "Content-Disposition": contentDisposition(episodeFilename(title || "sermon", contentType, location)),
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff"
+    }
+  };
+}
+
 // Church-saved image URLs (the favicon behind the PWA icon and store screenshots) are
 // fetched by this server too, so they get the same address guards as episode files.
 // No redirects, a small size cap, and raster images only: SVG never reaches sharp.
