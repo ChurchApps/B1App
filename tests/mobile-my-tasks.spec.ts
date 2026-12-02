@@ -246,6 +246,28 @@ test.describe.serial("Mobile my cards and tasks", () => {
     }
   });
 
+  // ChurchAppsSupport#1735: a note notification on a task the member created for someone else opens it in B1 Admin, not an empty My Tasks.
+  test("a task deep link the member only created hands off to B1 Admin", async ({ page }) => {
+    const created = await (await ctx.post(`${API}/doing/tasks`, {
+      headers,
+      data: [{ title: "Follow up with Donald Clark on ushers", status: "Open", assignedToType: "person", assignedToId: "PER00000027", assignedToLabel: "Michael Davis", createdByType: "person", createdById: DEMO_PERSON, createdByLabel: "Demo User", associatedWithType: "person", associatedWithId: "PER00000080", associatedWithLabel: "Donald Clark" }]
+    })).json();
+    const othersTaskId = created[0].id;
+    // B1 Admin is not running under test; answer its sign-in page so the handoff can land.
+    await page.route((url) => url.pathname.endsWith("/login") && url.searchParams.get("returnUrl") === `/serving/tasks/${othersTaskId}`, (route) => route.fulfill({ contentType: "text/html", body: "<h1>B1 Admin</h1>" }));
+    try {
+      await page.goto(`/mobile/myTasks?task=${othersTaskId}`);
+      await expect.poll(() => {
+        const url = new URL(page.url());
+        return url.pathname.endsWith("/login") ? `${url.searchParams.get("churchId")} ${url.searchParams.get("returnUrl")}` : "";
+      }, { timeout: 30000 }).toBe(`CHU00000001 /serving/tasks/${othersTaskId}`);
+      await expect(page.getByRole("heading", { name: "B1 Admin" })).toBeVisible();
+    } finally {
+      const task = await (await ctx.get(`${API}/doing/tasks/${othersTaskId}`, { headers })).json();
+      await ctx.post(`${API}/doing/tasks`, { headers, data: [{ ...task, status: "Closed", dateClosed: new Date().toISOString() }] });
+    }
+  });
+
   // ChurchAppsSupport#1635: tapping a "New Assignment" notification did nothing.
   test("a task assignment notification opens the task", async ({ page }) => {
     const marker = `New Assignment: Call Donald Clark about ushers ${Date.now()}`;

@@ -7,6 +7,8 @@ import { Locale } from "@churchapps/apphelper";
 import type { TaskInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
+import { adminLoginUrl } from "@/helpers/adminUrl";
 import { BackVerb, PageHead, Plate, PlateSection, QuietEmpty, RowList, SignInPrompt } from "../kit";
 import { useMyCards, useMyTasks } from "../../helpers/myRecords";
 import { MyTaskSheet, TaskRow } from "./CardSheet";
@@ -26,12 +28,17 @@ export const MyTasksPage = (_props: Props) => {
   const router = useRouter();
   const deepLinkId = useSearchParams()?.get("task");
 
+  const churchId = context?.userChurch?.church?.id;
+  const jwt = context?.userChurch?.jwt;
+
   // A task notification lands here with ?task=<id>; open that task once the lists load (#1635).
+  // A task that is not the member's own (e.g. one they created for someone else) opens in B1 Admin instead (#1735).
   useEffect(() => {
-    if (!deepLinkId || loading) return;
+    if (!deepLinkId || loading || !personId) return;
     const match = [...cards, ...tasks].find((t) => t.id === deepLinkId);
     if (match) setOpen(match);
-  }, [deepLinkId, loading, cards, tasks]);
+    else if (churchId && jwt) window.location.replace(adminLoginUrl(EnvironmentHelper.Common.B1AdminRoot, churchId, jwt, "/serving/tasks/" + encodeURIComponent(deepLinkId)));
+  }, [deepLinkId, loading, personId, cards, tasks, churchId, jwt]);
 
   const closeSheet = () => {
     setOpen(null);
