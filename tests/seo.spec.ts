@@ -135,6 +135,32 @@ test.describe("SEO", () => {
     }
   });
 
+  // The "Download audio" link relays the whole file through this server; a crawler following it on every sermon page
+  // would pull every sermon's audio, so robots.txt keeps it off the download routes.
+  test("robots.txt keeps crawlers off the sermon audio download link", async ({ request }) => {
+    const api = await getApi("demo", "ContentApi");
+    const title = "Seo download sermon " + Date.now();
+    const publishDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const saved = await apiCall(api, "post", `${MAIN_API}/content/sermons`, [{ churchId: api.churchId, title, audioUrl: `https://example.com/${Date.now()}.mp3`, publishDate, playlistId: SEED_PLAYLISTS.SUNDAY_SERMONS.id }]);
+    expect(saved.ok()).toBeTruthy();
+    const sermonId = (await saved.json())[0].id as string;
+    try {
+      await request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+      const html = await (await request.get("/sermons/" + sermonId)).text();
+      const href = html.match(/data-testid="sermon-download"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*data-testid="sermon-download"/)?.slice(1).find(Boolean);
+      expect(href).toBeTruthy();
+      const robots = await (await request.get("/robots.txt")).text();
+      const disallowed = robots.split("\n").filter((l) => l.startsWith("Disallow:")).map((l) => l.slice(9).trim()).filter(Boolean);
+      for (const path of [new URL(href!, "http://x").pathname, "/api/podcast/download"]) {
+        expect(disallowed.some((d) => path.startsWith(d)), path).toBe(true);
+      }
+      expect(disallowed, "the rest of the site stays crawlable").not.toContain("/");
+    } finally {
+      await apiCall(api, "delete", `${MAIN_API}/content/sermons/${sermonId}`);
+      await request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+    }
+  });
+
   test("a video sermon describes itself as a VideoObject", async ({ request }) => {
     const video = jsonLdBlocks(await (await request.get("/sermons/SER00000007")).text()).find((b) => b["@type"] === "VideoObject");
     expect(video?.embedUrl).toContain("youtube.com/embed/");
