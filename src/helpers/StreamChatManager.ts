@@ -1,4 +1,3 @@
-import Cookies from "js-cookie";
 import { ChatHelper } from "./ChatHelper";
 import { ChatUserInterface, StreamConfigInterface, StreamingServiceExtendedInterface } from "./interfaces";
 import { ApiHelper, ConversationStore, PresenceStore, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
@@ -60,7 +59,7 @@ export class StreamChatManager {
     if (SocketHelper.socketId) {
       ApiHelper.postAnonymous("/connections/setName", { socketId: SocketHelper.socketId, name: displayName }, "MessagingApi");
     }
-    Cookies.set("displayName", displayName);
+    ChatHelper.setDisplayNameCookie(displayName);
     const [firstName, ...rest] = displayName.split(" ");
     ChatHelper.current.user = { ...ChatHelper.current.user, firstName, lastName: rest.join(" ") };
     return ChatHelper.current.user;
