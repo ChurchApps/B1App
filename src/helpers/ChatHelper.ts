@@ -1,15 +1,29 @@
-import Cookies from "js-cookie";
 import { ChatStateInterface, ChatUserInterface } from ".";
 
 export class ChatHelper {
 
   static current: ChatStateInterface = { mainConversation: null, hostConversation: null, user: { firstName: "", lastName: "", isHost: false } };
 
+  static getDisplayNameCookie(): string | undefined {
+    const entry = document.cookie.split("; ").find((c) => c.startsWith("displayName="));
+    if (!entry) return undefined;
+    const value = entry.slice("displayName=".length);
+    try {
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  }
+
+  static setDisplayNameCookie(name: string) {
+    document.cookie = "displayName=" + encodeURIComponent(name) + "; path=/";
+  }
+
   static getUser(): ChatUserInterface {
-    let name = Cookies.get("displayName");
+    let name = ChatHelper.getDisplayNameCookie();
     if (!name) {
       name = `Anonymous${1000 + Math.floor(Math.random() * 9000)}`;
-      Cookies.set("displayName", name);
+      ChatHelper.setDisplayNameCookie(name);
     }
     const [firstName, ...rest] = name.split(" ");
     const user: ChatUserInterface = { firstName, lastName: rest.join(" "), isHost: false };
