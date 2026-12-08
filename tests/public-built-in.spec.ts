@@ -144,6 +144,15 @@ test.describe("Public built-in routes", () => {
     await expect(page.getByTestId("votd-day-dialog")).toBeVisible();
   });
 
+  // SEC00000022 is the demo footer block's second section, styled with 16px top/bottom padding (demo.sql).
+  test("/sermons footer keeps the spacing set on its footer block", async ({ page }) => {
+    await page.goto("/sermons");
+    const footerSection = page.locator("#section-SEC00000022");
+    await expect(footerSection).toBeVisible({ timeout: 15000 });
+    await expect(footerSection).toHaveCSS("padding-top", "16px");
+    await expect(footerSection).toHaveCSS("padding-bottom", "16px");
+  });
+
   test("/this-page-does-not-exist returns 404", async ({ page }) => {
     const response = await page.goto("/this-page-does-not-exist");
     expect(response?.status()).toBe(404);
