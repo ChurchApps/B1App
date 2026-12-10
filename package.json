@@ -29,7 +29,7 @@
     "postinstall": "node -e \"const fs=require('fs'),p=require('path'),a='node_modules/@churchapps/apphelper/dist/';const cp=(files,d)=>{fs.mkdirSync(d,{recursive:true});for(const f of files.filter(x=>fs.existsSync(x)))fs.copyFileSync(f,p.join(d,p.basename(f)))};const loc=a+'public/locales/';cp(fs.existsSync(loc)?fs.readdirSync(loc,{recursive:true}).map(f=>loc+f).filter(f=>fs.statSync(f).isFile()):[],'public/apphelper/locales');cp([a+'markdown/components/htmlEditor/editor.css'],'public/apphelper/css');cp(['node_modules/react-cropper/node_modules/cropperjs/dist/cropper.css'],'public/css');cp([a+'website/styles/animations.css',a+'website/styles/pages.css'],'src/styles/vendor');cp([a+'markdown/components/markdownEditor/editor.css'],'public/apphelper/css/markdown');const img=a+'markdown/components/markdownEditor/images';if(fs.existsSync(img))fs.cpSync(img,'public/apphelper/css/markdown/images',{recursive:true});\""
   },
   "dependencies": {
-    "@churchapps/apphelper": "^1.16.0",
+    "@churchapps/apphelper": "^1.16.1",
     "@churchapps/content-providers": "^0.18.4",
     "@churchapps/helpers": "^2.18.2",
     "@emotion/react": "^11.14.0",
