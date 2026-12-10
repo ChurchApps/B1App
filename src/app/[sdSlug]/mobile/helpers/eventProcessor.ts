@@ -1,5 +1,8 @@
 import { EventHelper, type EventInterface } from "@churchapps/helpers";
-import { RRule } from "rrule";
+import * as rrule from "rrule";
+
+// Bundlers load rrule's ESM build; Node (the unit tests) loads its CJS build under `default`.
+const RRule: typeof rrule.RRule = rrule.RRule ?? (rrule as unknown as { default: typeof rrule }).default.RRule;
 
 const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const endOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
@@ -11,7 +14,8 @@ export class EventProcessor {
     return data.map((d: EventInterface) => {
       const ev = { ...d };
       ev.start = ev.start ? new Date(ev.start) : new Date();
-      ev.end = ev.end ? new Date(ev.end) : new Date();
+      // A missing end stays unset; formatTimeRange and eventDayKeys treat it as a single day.
+      ev.end = ev.end ? new Date(ev.end) : undefined;
       return ev;
     });
   }
@@ -54,7 +58,10 @@ export class EventProcessor {
         }
         return true;
       }
-      return eventStart >= startRange && eventStart <= endRange;
+      // Keep an event that overlaps the month, including one that began in the month before.
+      if (!event.end) return eventStart >= startRange && eventStart <= endRange;
+      const eventEnd = new Date(event.end);
+      return eventStart <= endRange && (eventEnd > startRange || eventStart >= startRange);
     });
 
     const expandedEvents: EventInterface[] = [];
@@ -62,22 +69,27 @@ export class EventProcessor {
     for (const event of relevantEvents) {
       try {
         if (event.recurrenceRule) {
-          const dates = this.getRange(event, startRange, endRange);
+          const hasEnd = !!event.end;
+          const eventDuration = hasEnd ? new Date(event.end!).getTime() - new Date(event.start!).getTime() : 0;
+          // Start the search one event-length early so an occurrence that runs into this month is included.
+          const searchStart = eventDuration > 0 ? new Date(startRange.getTime() - eventDuration) : startRange;
+          const dates = this.getRange(event, searchStart, endRange);
+          // Occurrences that start in the month are capped at 31; carry-ins from before the month do not count.
+          const inMonth = dates.filter((date) => date >= startRange).slice(0, 31);
+          const carryIn = dates.filter((date) => date < startRange && date.getTime() + eventDuration > startRange.getTime());
 
-          const limitedDates = dates.slice(0, 31);
-          const eventDuration = new Date(event.end!).getTime() - new Date(event.start!).getTime();
-          limitedDates.forEach((date: Date) => {
+          [...carryIn, ...inMonth].forEach((date: Date) => {
             expandedEvents.push({
               ...event,
               start: date,
-              end: new Date(date.getTime() + eventDuration)
+              end: hasEnd ? new Date(date.getTime() + eventDuration) : undefined
             });
           });
         } else {
           expandedEvents.push({
             ...event,
             start: new Date(event.start!),
-            end: new Date(event.end!)
+            end: event.end ? new Date(event.end) : undefined
           });
         }
       } catch {

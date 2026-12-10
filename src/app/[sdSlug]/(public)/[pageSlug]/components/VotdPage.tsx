@@ -26,7 +26,7 @@ type DayEntry = { date: Date; verse: DailyVerse | null };
 
 const imageUrl = (date: Date, shape: string) => `https://votd.org/v1/${getDayOfYear(date)}/${shape}.jpg`;
 
-export function VotdPage() {
+export function VotdPage({ churchName }: { churchName?: string }) {
   const [shape, setShape] = useState("16x9");
   const [today, setToday] = useState<Date | null>(null);
   const [verse, setVerse] = useState<DailyVerse | null>(null);
@@ -83,8 +83,8 @@ export function VotdPage() {
     return (
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", mt: 2 }}>
         <Button variant="contained" startIcon={<ShareIcon />} onClick={async () => report(await shareVerseText(v, day, SHARE_SHAPE))}>{Locale.label("mobile.votd.share")}</Button>
-        <Button variant="outlined" startIcon={<ImageIcon />} onClick={async () => report(await shareVerseImage(v, day, SHARE_SHAPE))}>{Locale.label("mobile.votd.shareImage")}</Button>
-        <Button variant="text" startIcon={<DownloadIcon />} onClick={async () => report(await downloadVerseImage(day, SHARE_SHAPE))}>{Locale.label("mobile.votd.download")}</Button>
+        <Button variant="outlined" startIcon={<ImageIcon />} onClick={async () => report(await shareVerseImage(v, day, SHARE_SHAPE, churchName))}>{Locale.label("mobile.votd.shareImage")}</Button>
+        <Button variant="text" startIcon={<DownloadIcon />} onClick={async () => report(await downloadVerseImage(day, SHARE_SHAPE, churchName))}>{Locale.label("mobile.votd.download")}</Button>
       </Stack>
     );
   };

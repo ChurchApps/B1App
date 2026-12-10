@@ -17,7 +17,7 @@ import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
 import { getFirstDayOfWeek } from "@/helpers/firstDayOfWeek";
 import { mobileTheme } from "../mobileTheme";
 import { expandMonthEvents, expandUpcomingEvents, upcomingKindMeta, type UpcomingKind } from "../HomeTeasers";
-import { MonthGrid, isoDate, startOfMonth } from "../MonthGrid";
+import { MonthGrid, eventDayKeys, isoDate, startOfMonth } from "../MonthGrid";
 import { memberGivingYearLimit } from "../../helpers/givingYears";
 import { attendanceSubtitle, attendanceTitle, useMyAttendance, useMyCards, useMyFormSubmissions, useMyGroups, useMyRegistrations, useMyTasks } from "../../helpers/myRecords";
 import { formatRelative, deriveNotificationUrl, getInitials } from "../util";
@@ -32,6 +32,7 @@ interface Props {
 interface UpcomingItem {
   kind: UpcomingKind;
   date: Date;
+  end?: Date;
   title: string;
   subtitle?: string;
   href: string;
@@ -252,9 +253,12 @@ export const MePage = ({ config }: Props) => {
     items.sort((a, b) => a.date.getTime() - b.date.getTime());
     const map: Record<string, UpcomingItem[]> = {};
     items.forEach((i) => {
-      const key = isoDate(i.date);
-      if (!map[key]) map[key] = [];
-      map[key].push(i);
+      // A multi-day event shows on every day it covers.
+      const keys = i.kind === "event" ? eventDayKeys(i.date, i.end, currentMonth) : [isoDate(i.date)];
+      keys.forEach((key) => {
+        if (!map[key]) map[key] = [];
+        map[key].push(i);
+      });
     });
     return map;
   }, [fixedItems, timeline, currentMonth]);
