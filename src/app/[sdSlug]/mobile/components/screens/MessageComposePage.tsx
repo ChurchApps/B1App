@@ -6,6 +6,7 @@ import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import type { PersonInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
+import { isActivePerson } from "@/helpers/activePeople";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import type { PrivateMessageListRow } from "../NotificationBellMenu";
 import { Highlight, PageHead, PersonAvatar, Plate, PlateSection, QuietEmpty, Row, RowList, SearchField, SignInPrompt } from "../kit";
@@ -56,7 +57,7 @@ export const MessageComposePage = ({ config: _config }: Props) => {
     let found: PersonInterface[] = [];
     try {
       const data: PersonInterface[] = await ApiHelper.get(`/people/search/?term=${encodeURIComponent(term)}`, "MembershipApi");
-      found = (Array.isArray(data) ? data : []).filter((p) => (p as { allowDirectMessages?: boolean }).allowDirectMessages !== false);
+      found = (Array.isArray(data) ? data : []).filter((p) => (p as { allowDirectMessages?: boolean }).allowDirectMessages !== false && isActivePerson(p));
     } catch {
       found = [];
     }

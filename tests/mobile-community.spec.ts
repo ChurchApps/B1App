@@ -199,3 +199,46 @@ test.describe("Private messages turned off for one person", () => {
     await expect(page.getByText("Private messages are turned off for this person.")).toBeVisible({ timeout: 15000 });
   });
 });
+
+// ChurchAppsSupport#1742: the app never lists Inactive or Deceased people, even to staff with View People.
+test.describe("Inactive and deceased people in the directory", () => {
+  const API = process.env.API_BASE || "http://localhost:8084";
+  const last = "Zzinactive" + Date.now().toString().slice(-6);
+  const ids: string[] = [];
+  let headers: Record<string, string>;
+
+  test.beforeAll(async () => {
+    const ctx = await request.newContext();
+    const body = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const churches: { church?: { id?: string }; apis?: { keyName: string; jwt: string }[] }[] = body.userChurches || [];
+    const jwt = churches.find((c) => c.church?.id === DEMO_CHURCH.ID)?.apis?.find((a) => a.keyName === "MembershipApi")?.jwt;
+    headers = { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" };
+    for (const [first, membershipStatus] of [["Zara", "Member"], ["Zacchaeus", "Inactive"], ["Zebedee", "Deceased"]]) {
+      const [p] = await (await ctx.post(`${API}/membership/people`, { headers, data: [{ name: { first, last }, contactInfo: {}, membershipStatus }] })).json();
+      ids.push(p.id);
+    }
+    await ctx.dispose();
+  });
+
+  test.afterAll(async () => {
+    const ctx = await request.newContext();
+    for (const id of ids) await ctx.delete(`${API}/membership/people/${id}`, { headers }).catch(() => { });
+    await ctx.dispose();
+  });
+
+  test("an admin's directory leaves out Inactive and Deceased people, in the list, the search and the count", async ({ page }) => {
+    const ctx = await request.newContext();
+    const everyone: { id: string; membershipStatus?: string }[] = await (await ctx.get(`${API}/membership/people`, { headers })).json();
+    await ctx.dispose();
+    const activeCount = new Set(everyone.filter((p) => !["Inactive", "Deceased"].includes(p.membershipStatus || "")).map((p) => p.id)).size;
+
+    await page.goto("/mobile/community");
+    const main = page.locator("main");
+    await expect(main).toContainText(`${activeCount} people`, { timeout: 30000 });
+    const search = page.getByRole("textbox", { name: /Search Members/i });
+    await search.fill(last);
+    await expect(main).toContainText(`Zara ${last}`, { timeout: 15000 });
+    await expect(main.getByText(`Zacchaeus ${last}`)).toHaveCount(0);
+    await expect(main.getByText(`Zebedee ${last}`)).toHaveCount(0);
+  });
+});

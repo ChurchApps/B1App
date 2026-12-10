@@ -6,6 +6,7 @@ import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { Permissions, type PersonInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
+import { isActivePerson } from "@/helpers/activePeople";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { parseMembershipStatuses, resolveBaseStatus } from "@/helpers/MembershipStatuses";
 import { mobileTheme } from "../mobileTheme";
@@ -51,7 +52,7 @@ export const CommunityPage = ({ config }: Props) => {
     queryFn: async () => {
       const data = await ApiHelper.get("/people", "MembershipApi");
       const list = Array.isArray(data) ? (data as PersonInterface[]) : [];
-      return Array.from(new Map(list.map((p) => [p.id, p])).values());
+      return Array.from(new Map(list.map((p) => [p.id, p])).values()).filter(isActivePerson);
     },
     enabled: canViewDirectory,
     staleTime: 10 * 60 * 1000,

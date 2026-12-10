@@ -8,6 +8,7 @@ import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
 import SearchIcon from "@mui/icons-material/Search";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { MarkdownEditor } from "@churchapps/apphelper/markdown";
+import { isActivePerson } from "@/helpers/activePeople";
 import { mobileTheme } from "../mobileTheme";
 import { PersonAvatar, PlateSection, QuietEmpty, Row, RowList, StatusBadge, TextLink } from "../kit";
 
@@ -15,6 +16,7 @@ interface Person {
   id: string;
   name: { display?: string };
   photo?: string;
+  membershipStatus?: string;
 }
 
 interface GroupMember {
@@ -201,7 +203,7 @@ export const GroupAttendanceTab = ({ groupId, members, initialDate, onSaved }: P
         `/people/search/?term=${encodeURIComponent(term)}`,
         "MembershipApi"
       );
-      setSearchResults(Array.isArray(data) ? data : []);
+      setSearchResults(Array.isArray(data) ? data.filter(isActivePerson) : []);
     } catch {
       setSearchResults([]);
     } finally {
