@@ -25,7 +25,7 @@ interface UpcomingAssignment {
   serviceDate: string | Date;
 }
 
-export interface UpcomingEvent { key: string; eventId?: string; date: Date; title: string; href: string; photoUrl?: string }
+export interface UpcomingEvent { key: string; eventId?: string; date: Date; end?: Date; title: string; href: string; photoUrl?: string }
 
 export type UpcomingKind = "serving" | "event" | "registration";
 export type HomeUpcomingEvent = UpcomingEvent & { kind: "event" | "registration" };
@@ -85,7 +85,8 @@ const expandMonth = (normalized: ReturnType<typeof EventProcessor.updateTime>, m
     const key = `evt-${e.id}-${date.getTime()}`;
     if (seen.has(key)) return;
     seen.add(key);
-    items.push({ key, eventId: e.id, date, title: e.title || Locale.label("mobile.me.event"), href: e.groupId ? `/mobile/groups/${e.groupId}?activeTab=events` : "/mobile/groups", photoUrl: e.photoUrl || undefined });
+    const end = e.end ? new Date(e.end as Date | string) : undefined;
+    items.push({ key, eventId: e.id, date, end: end && !isNaN(end.getTime()) ? end : undefined, title: e.title || Locale.label("mobile.me.event"), href: e.groupId ? `/mobile/groups/${e.groupId}?activeTab=events` : "/mobile/groups", photoUrl: e.photoUrl || undefined });
   });
   return items;
 };
