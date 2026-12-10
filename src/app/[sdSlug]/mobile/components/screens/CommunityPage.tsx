@@ -8,6 +8,7 @@ import { Permissions, type PersonInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { isActivePerson } from "@/helpers/activePeople";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { parseMembershipStatuses, resolveBaseStatus } from "@/helpers/MembershipStatuses";
 import { mobileTheme } from "../mobileTheme";
 import { LoadErrorAlert } from "../LoadErrorAlert";
 import { Eyebrow, Highlight, PageHead, PersonAvatar, Plate, QuietEmpty, Row, RowList, SearchField } from "../kit";
@@ -30,7 +31,6 @@ export const CommunityPage = ({ config }: Props) => {
   const tc = mobileTheme.colors;
   const context = useContext(UserContext);
   const loggedIn = !!context?.user?.firstName;
-  const membershipStatus = context?.userChurch?.person?.membershipStatus?.toLowerCase();
   const [searchText, setSearchText] = React.useState("");
 
   const churchId = UserHelper.currentUserChurch?.church?.id || config?.church?.id;
@@ -40,6 +40,8 @@ export const CommunityPage = ({ config }: Props) => {
     enabled: loggedIn && !!churchId
   });
 
+  // A church's own status ranks as the built-in status it behaves like.
+  const membershipStatus = resolveBaseStatus(context?.userChurch?.person?.membershipStatus, parseMembershipStatuses(publicSettings?.membershipStatuses)).toLowerCase();
   // Staff with People View see everyone in B1Admin, so the Api lets them past the directory setting too.
   const canViewPeople = loggedIn && UserHelper.checkAccess(Permissions.membershipApi.people.view);
   const canViewDirectory = canViewPeople || (loggedIn && (STATUS_RANK[membershipStatus as string] ?? -1) >= (REQUIRED_RANK[publicSettings?.directoryVisibility as string] ?? REQUIRED_RANK.Members));
