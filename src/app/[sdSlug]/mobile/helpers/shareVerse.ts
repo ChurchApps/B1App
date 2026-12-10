@@ -17,6 +17,57 @@ const fetchVerseImage = async (day: number, shape: string, name: string) => {
   return new File([blob], name, { type: "image/jpeg" });
 };
 
+const BRAND_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+
+// ChurchAppsSupport#1782: draws the church name in a soft dark band along the bottom of the picture.
+// Any failure returns the original file, so branding never makes a share fail.
+export const brandVerseImage = async (file: File, churchName?: string): Promise<File> => {
+  const name = (churchName || "").trim();
+  if (!name) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const { width, height } = bitmap;
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0);
+    bitmap.close?.();
+
+    const bandHeight = Math.round(height * 0.14);
+    const gradient = ctx.createLinearGradient(0, height - bandHeight, 0, height);
+    gradient.addColorStop(0, "rgba(0,0,0,0)");
+    gradient.addColorStop(1, "rgba(0,0,0,0.6)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, height - bandHeight, width, bandHeight);
+
+    const maxWidth = width * 0.9;
+    const minSize = 18;
+    let size = Math.max(minSize, Math.round(width * 0.032));
+    const setFont = () => { ctx.font = `bold ${size}px ${BRAND_FONT}`; };
+    setFont();
+    while (size > minSize && ctx.measureText(name).width > maxWidth) { size -= 1; setFont(); }
+    let text = name;
+    if (ctx.measureText(text).width > maxWidth) {
+      while (text.length > 1 && ctx.measureText(text + "…").width > maxWidth) text = text.slice(0, -1);
+      text = text.trimEnd() + "…";
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.shadowColor = "rgba(0,0,0,0.5)";
+    ctx.shadowBlur = Math.round(size / 4);
+    ctx.fillText(text, width / 2, height - Math.max(12, Math.round(size * 0.9)));
+
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    if (!blob) return file;
+    return new File([blob], file.name, { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+};
+
 const saveFile = (file: File) => {
   const objectUrl = URL.createObjectURL(file);
   const link = document.createElement("a");
@@ -51,9 +102,9 @@ export const shareVerseText = async (verse: DailyVerse | null, day: number, shap
 };
 
 // Shares the picture as a file; downloads it where file sharing isn't supported.
-export const shareVerseImage = async (verse: DailyVerse | null, day: number, shape: string): Promise<ShareResult> => {
+export const shareVerseImage = async (verse: DailyVerse | null, day: number, shape: string, churchName?: string): Promise<ShareResult> => {
   try {
-    const file = await fetchVerseImage(day, shape, "verse-of-the-day.jpg");
+    const file = await brandVerseImage(await fetchVerseImage(day, shape, "verse-of-the-day.jpg"), churchName);
     const nav = navigator;
     if (nav.canShare?.({ files: [file] }) && nav.share) {
       await nav.share({ files: [file], text: verseShareText(verse) });
@@ -66,9 +117,9 @@ export const shareVerseImage = async (verse: DailyVerse | null, day: number, sha
   }
 };
 
-export const downloadVerseImage = async (day: number, shape: string): Promise<ShareResult> => {
+export const downloadVerseImage = async (day: number, shape: string, churchName?: string): Promise<ShareResult> => {
   try {
-    saveFile(await fetchVerseImage(day, shape, `votd-${day}.jpg`));
+    saveFile(await brandVerseImage(await fetchVerseImage(day, shape, `votd-${day}.jpg`), churchName));
     return "downloaded";
   } catch {
     return "failed";

@@ -1,6 +1,6 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, request } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
-import { SEED_PLAYLISTS } from "./helpers/fixtures";
+import { DEMO_CHURCH, SEED_PLAYLISTS } from "./helpers/fixtures";
 import { getApi, apiCall } from "./helpers/api";
 
 test.describe("Mobile content screens", () => {
@@ -270,6 +270,76 @@ test.describe("Mobile content screens", () => {
       await expect(page.getByRole("button", { name: "Listen" })).toHaveCount(0);
     } finally {
       await apiCall(api, "delete", contentUrl(`/sermons/${sermonId}`));
+    }
+  });
+});
+
+// ChurchAppsSupport#1782: with B1Admin's "Add church name to shared Verse of the Day images" on, Share image adds the name.
+test.describe.serial("Mobile votd church name", () => {
+  const API = process.env.API_BASE || "http://localhost:8084";
+  const BASE_URL = process.env.BASE_URL || "http://grace.localtest.me:3301";
+
+  const setVotdChurchName = async (on: boolean) => {
+    const ctx = await request.newContext();
+    const login = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const headers = { Authorization: `Bearer ${(login.userChurches as { church?: { id: string }; jwt: string }[]).find((c) => c.church?.id === DEMO_CHURCH.ID)!.jwt}` };
+    const all = (await (await ctx.get(`${API}/membership/settings`, { headers })).json()) as { keyName: string }[];
+    const row = all.find((s) => s.keyName === "mobileVotdChurchName") || { churchId: DEMO_CHURCH.ID, keyName: "mobileVotdChurchName" };
+    const res = await ctx.post(`${API}/membership/settings`, { headers, data: [{ ...row, public: 1, value: `${on}` }] });
+    expect(res.ok()).toBeTruthy();
+    await ctx.post(`${BASE_URL}/api/revalidate/${DEMO_CHURCH.SUBDOMAIN}`);
+    await ctx.dispose();
+  };
+
+  // Shares today's picture and returns the shared bytes next to the plain picture from the same-origin proxy.
+  const shareToday = async (page: import("@playwright/test").Page) => {
+    type Shared = { files: { name: string; type: string; bytes: number[] }[] };
+    await page.addInitScript(() => {
+      const w = window as unknown as { __shared: Shared[] };
+      w.__shared = [];
+      Object.defineProperty(navigator, "canShare", { configurable: true, value: (data?: ShareData) => !!data?.files?.length });
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async (data: ShareData) => {
+          const files = await Promise.all((data.files || []).map(async (f: File) => ({ name: f.name, type: f.type, bytes: Array.from(new Uint8Array(await f.arrayBuffer())) })));
+          w.__shared.push({ files });
+        }
+      });
+    });
+    await page.goto("/mobile/votd");
+    await page.getByTestId("votd-share-image").click({ timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __shared: Shared[] }).__shared.length), { timeout: 20000 }).toBe(1);
+    const shared = (await page.evaluate(() => (window as unknown as { __shared: Shared[] }).__shared[0])).files;
+    expect(shared).toHaveLength(1);
+    expect(shared[0].name).toBe("verse-of-the-day.jpg");
+    expect(shared[0].type).toBe("image/jpeg");
+    const { day, shape } = await page.evaluate(() => {
+      const now = new Date();
+      const d = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000);
+      const ratio = window.innerWidth / window.innerHeight;
+      const diffs = { "1x1": Math.abs(ratio - 1), "16x9": Math.abs(ratio - 1.777), "9x16": Math.abs(ratio - 0.5625) };
+      const s = diffs["16x9"] < diffs["1x1"] ? "16x9" : diffs["9x16"] < diffs["1x1"] ? "9x16" : "1x1";
+      return { day: d, shape: s };
+    });
+    const plain = await page.request.get(`/mobile/votd-image/${day}/${shape}`);
+    expect(plain.ok()).toBeTruthy();
+    return { shared: Buffer.from(shared[0].bytes), plain: await plain.body() };
+  };
+
+  test("off by default: Share image sends the picture unchanged", async ({ page }) => {
+    await setVotdChurchName(false);
+    const { shared, plain } = await shareToday(page);
+    expect(shared.equals(plain)).toBe(true);
+  });
+
+  test("on: Share image adds the church name to the picture", async ({ page }) => {
+    await setVotdChurchName(true);
+    try {
+      const { shared, plain } = await shareToday(page);
+      expect(shared.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))).toBe(true);
+      expect(shared.equals(plain)).toBe(false);
+    } finally {
+      await setVotdChurchName(false);
     }
   });
 });
