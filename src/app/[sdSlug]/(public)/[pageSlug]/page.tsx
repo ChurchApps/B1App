@@ -90,7 +90,7 @@ export default async function Home({ params }: { params: PageParams }) {
 
     if (!pageData?.url) {
       switch (pageSlug) {
-        case "votd": result = wrapDefaultPage(<VotdPage />); break;
+        case "votd": result = wrapDefaultPage(<VotdPage churchName={(config.appearance as Record<string, string> | undefined)?.mobileVotdChurchName === "true" ? config.church?.name : undefined} />); break;
         case "bible": result = wrapDefaultPage(<BiblePage />); break;
         case "donate": result = wrapDefaultPage(<DonatePage config={config} />); break;
         case "stream": result = wrapDefaultPage(<StreamPage config={config} />); break;

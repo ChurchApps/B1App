@@ -77,7 +77,7 @@ export function ScreenRouter({ pageSlug, config }: Props) {
     case "plans":
     case "plan": return <PlansPage config={config} />;
     case "songs": return <SongsPage config={config} />;
-    case "votd": return <VotdPage />;
+    case "votd": return <VotdPage config={config} />;
     case "bible": return <BiblePage />;
     case "notifications": return <NotificationsPage config={config} />;
     case "notificationPrefs": return <NotificationPrefsPage />;

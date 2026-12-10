@@ -7,6 +7,7 @@ import ImageIcon from "@mui/icons-material/Image";
 import DownloadIcon from "@mui/icons-material/Download";
 import { Locale } from "@churchapps/apphelper";
 import { DateHelper } from "@churchapps/helpers";
+import type { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
 import { BackVerb, PageHead, Plate, PlateSection, Row, RowList, Sheet, TextLink, useSliceView } from "../kit";
 import { getDayOfYear, loadDailyVerse, type DailyVerse } from "../../helpers/dailyVerses";
@@ -29,8 +30,10 @@ const getShape = () => {
   return "1x1";
 };
 
-export const VotdPage = () => {
+export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
   const tc = mobileTheme.colors;
+  const appearance = config?.appearance as Record<string, string> | undefined;
+  const brandName = appearance?.mobileVotdChurchName === "true" ? (config?.church?.name || "") : "";
   const [verse, setVerse] = useState<DailyVerse | null>(null);
   const [day, setDay] = useState<number | null>(null);
   const [shape, setShape] = useState("9x16");
@@ -98,10 +101,10 @@ export const VotdPage = () => {
       </Button>
       {withImage && (
         <>
-          <Button variant="outlined" onClick={async () => report(await shareVerseImage(v, d, shape))} startIcon={<ImageIcon />} data-testid="votd-share-image">
+          <Button variant="outlined" onClick={async () => report(await shareVerseImage(v, d, shape, brandName))} startIcon={<ImageIcon />} data-testid="votd-share-image">
             {Locale.label("mobile.votd.shareImage")}
           </Button>
-          <Button variant="text" onClick={async () => report(await downloadVerseImage(d, shape))} startIcon={<DownloadIcon />}>
+          <Button variant="text" onClick={async () => report(await downloadVerseImage(d, shape, brandName))} startIcon={<DownloadIcon />}>
             {Locale.label("mobile.votd.download")}
           </Button>
         </>
