@@ -158,25 +158,37 @@ export const MobileLoginScreen = ({ config }: Props) => {
     }
   };
 
+  // Offers to create an account when the email has none. Returns true when it did. Throws if the check fails.
+  const promptIfNoAccount = async (): Promise<boolean> => {
+    const resp: CheckEmailResponseInterface = await ApiHelper.postAnonymous(
+      "/users/checkEmail",
+      { email },
+      "MembershipApi"
+    );
+    if (resp.exists) return false;
+    const match = resp.peopleMatches?.[0];
+    setNoAccountPrompt({
+      email,
+      firstName: match?.firstName,
+      lastName: match?.lastName,
+      churchId: resp.peopleMatches?.length === 1 ? match?.churchId : undefined,
+      churchName: resp.peopleMatches?.length === 1 ? match?.churchName : undefined
+    });
+    return true;
+  };
+
+  // The Api says "emailed" for every address and sends nothing when there is no account, so check first.
+  const hasNoAccount = async (): Promise<boolean> => {
+    try {
+      return await promptIfNoAccount();
+    } catch {
+      return false;
+    }
+  };
+
   const handleLoginFailure = async () => {
     try {
-      const resp: CheckEmailResponseInterface = await ApiHelper.postAnonymous(
-        "/users/checkEmail",
-        { email },
-        "MembershipApi"
-      );
-      if (resp.exists) {
-        showError(Locale.label("mobile.login.errInvalidLogin"));
-      } else {
-        const match = resp.peopleMatches?.[0];
-        setNoAccountPrompt({
-          email,
-          firstName: match?.firstName,
-          lastName: match?.lastName,
-          churchId: resp.peopleMatches?.length === 1 ? match?.churchId : undefined,
-          churchName: resp.peopleMatches?.length === 1 ? match?.churchName : undefined
-        });
-      }
+      if (!(await promptIfNoAccount())) showError(Locale.label("mobile.login.errInvalidLogin"));
     } catch {
       showError(Locale.label("mobile.login.errInvalidLogin"));
     }
@@ -255,6 +267,7 @@ export const MobileLoginScreen = ({ config }: Props) => {
     if (!email || !EMAIL_REGEX.test(email)) { showError(Locale.label("mobile.login.errValidEmail")); return; }
     setLoading(true);
     try {
+      if (await hasNoAccount()) return;
       const resp: ResetPasswordResponseInterface = await ApiHelper.postAnonymous("/users/forgot", { userEmail: email }, "MembershipApi");
       if (resp?.emailed) goToVerify();
       else showError(Locale.label("mobile.login.errNoAccount"));
@@ -270,6 +283,7 @@ export const MobileLoginScreen = ({ config }: Props) => {
     if (!email || !EMAIL_REGEX.test(email)) { showError(Locale.label("mobile.login.errValidEmail")); return; }
     setLoading(true);
     try {
+      if (await hasNoAccount()) return;
       const resp: { emailed?: boolean; errors?: string[] } = await ApiHelper.postAnonymous("/users/requestLoginCode", { email }, "MembershipApi");
       if (resp?.emailed) goToVerify("login");
       else showError(resp?.errors?.[0] || Locale.label("mobile.login.errGeneric"));
