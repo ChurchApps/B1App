@@ -15,7 +15,7 @@ import type { PersonInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
 import { mobileTheme } from "../mobileTheme";
-import { MonthGrid, endOfMonth, isoDate, startOfMonth } from "../MonthGrid";
+import { MonthGrid, endOfMonth, eventDayKeys, isoDate, startOfMonth } from "../MonthGrid";
 import { EventProcessor } from "../../helpers/eventProcessor";
 import { useMyRegistrations } from "../../helpers/myRecords";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
@@ -95,14 +95,18 @@ const formatDay = (d: Date) => d.toLocaleDateString(DateHelper.locale, { weekday
 
 const formatTimeRange = (start?: string | Date, end?: string | Date, allDay?: boolean) => {
   if (!start) return "";
-  if (allDay) return Locale.label("mobile.group.allDay");
   const s = new Date(start);
-  if (isNaN(s.getTime())) return "";
+  if (isNaN(s.getTime())) return allDay ? Locale.label("mobile.group.allDay") : "";
+  const e = end ? new Date(end) : null;
+  const hasEnd = !!e && !isNaN(e.getTime());
+  // An end at exactly midnight still belongs to the day before.
+  const lastDay = hasEnd && e! > s ? new Date(e!.getTime() - 1) : s;
+  const multiDay = isoDate(lastDay) !== isoDate(s);
+  if (allDay) return multiDay ? `${formatDay(s)} – ${formatDay(lastDay)}` : Locale.label("mobile.group.allDay");
   const fmt = (d: Date) => d.toLocaleTimeString(DateHelper.locale, { hour: "numeric", minute: "2-digit" });
-  if (!end) return fmt(s);
-  const e = new Date(end);
-  if (isNaN(e.getTime())) return fmt(s);
-  return `${fmt(s)} – ${fmt(e)}`;
+  if (!hasEnd) return fmt(s);
+  if (multiDay) return `${formatDay(s)}, ${fmt(s)} – ${formatDay(e!)}, ${fmt(e!)}`;
+  return `${fmt(s)} – ${fmt(e!)}`;
 };
 
 const rsvpOptions = (): { value: RsvpResponse; label: string; tone: BadgeTone }[] => [
@@ -345,12 +349,14 @@ export const GroupCalendarTab = ({ groupId, canManage, isMember, onAddEvent, onE
       if (!e.start) return;
       const d = new Date(e.start);
       if (isNaN(d.getTime())) return;
-      const key = isoDate(d);
-      if (!map[key]) map[key] = [];
-      map[key].push(e);
+      // A multi-day event belongs on every day it covers, not just the day it starts.
+      eventDayKeys(d, e.end ? new Date(e.end) : undefined, currentMonth).forEach((key) => {
+        if (!map[key]) map[key] = [];
+        map[key].push(e);
+      });
     });
     return map;
-  }, [filteredEvents]);
+  }, [filteredEvents, currentMonth]);
 
   const selectedEvents = eventsByDate[selected] || [];
 

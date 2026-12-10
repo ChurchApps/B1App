@@ -12,6 +12,20 @@ export const isoDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}
 export const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 export const endOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
 
+// Day keys an event covers within the given month. An end at exactly midnight belongs to the day before.
+export const eventDayKeys = (start: Date, end: Date | undefined, month: Date): string[] => {
+  const first = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  let last = first;
+  if (end && !isNaN(end.getTime()) && end > start) {
+    const e = new Date(end.getTime() - 1);
+    last = new Date(e.getFullYear(), e.getMonth(), e.getDate());
+  }
+  const from = first < startOfMonth(month) ? startOfMonth(month) : first;
+  const keys: string[] = [];
+  for (let d = from; d <= last && d <= endOfMonth(month); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) keys.push(isoDate(d));
+  return keys;
+};
+
 interface Props {
   month: Date;
   eventDays: Record<string, unknown[]>;

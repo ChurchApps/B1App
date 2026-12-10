@@ -54,7 +54,9 @@ export class EventProcessor {
         }
         return true;
       }
-      return eventStart >= startRange && eventStart <= endRange;
+      // Keep an event that overlaps the month, including one that began in the month before.
+      const eventEnd = event.end ? new Date(event.end) : eventStart;
+      return eventStart <= endRange && (eventEnd > startRange || eventStart >= startRange);
     });
 
     const expandedEvents: EventInterface[] = [];
@@ -62,10 +64,13 @@ export class EventProcessor {
     for (const event of relevantEvents) {
       try {
         if (event.recurrenceRule) {
-          const dates = this.getRange(event, startRange, endRange);
+          const eventDuration = new Date(event.end!).getTime() - new Date(event.start!).getTime();
+          // Start the search one event-length early so an occurrence that runs into this month is included.
+          const searchStart = eventDuration > 0 ? new Date(startRange.getTime() - eventDuration) : startRange;
+          const dates = this.getRange(event, searchStart, endRange)
+            .filter((date) => date >= startRange || date.getTime() + eventDuration > startRange.getTime());
 
           const limitedDates = dates.slice(0, 31);
-          const eventDuration = new Date(event.end!).getTime() - new Date(event.start!).getTime();
           limitedDates.forEach((date: Date) => {
             expandedEvents.push({
               ...event,
