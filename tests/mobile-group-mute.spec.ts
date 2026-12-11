@@ -7,13 +7,14 @@ const GROUP = "GRP00000025";
 const RACHEL = "PER00000069";
 
 type Mute = { personId?: string; entityType?: string; entityId?: string; level?: string };
-type LoginBody = { userChurches?: { church?: { id?: string }; apis?: { keyName?: string; jwt?: string }[] }[] };
+type LoginBody = { userChurches?: { church?: { id?: string }; jwt?: string; apis?: { keyName?: string; jwt?: string }[] }[] };
 
 async function messagingJwt(ctx: APIRequestContext, email: string): Promise<string> {
   const res = await ctx.post(`${API}/membership/users/login`, { data: { email, password: "password" } });
   if (!res.ok()) throw new Error(`login ${email} failed: ${res.status()}`);
   const uc = (((await res.json()) as LoginBody).userChurches || []).find((c) => c.church?.id === CHURCH_ID);
-  const jwt = uc?.apis?.find((a) => a.keyName === "MessagingApi")?.jwt;
+  // Members without an explicit MessagingApi role permission use the church JWT, matching UserHelper.setupApiHelper in the browser.
+  const jwt = uc?.apis?.find((a) => a.keyName === "MessagingApi")?.jwt || uc?.jwt;
   if (!jwt) throw new Error(`MessagingApi JWT not present for ${email}`);
   return jwt;
 }
