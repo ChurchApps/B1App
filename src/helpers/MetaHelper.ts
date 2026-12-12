@@ -20,11 +20,13 @@ export class MetaHelper {
       }
     };
 
-    if (appearance?.favicon_16x16) {
+    // The 16x16 copy is made in the admin's browser and can be missing; fall back to the 400x400.
+    const favicon = appearance?.favicon_16x16 || appearance?.favicon_400x400;
+    if (favicon) {
       metadata.icons = {
-        icon: appearance.favicon_16x16,
-        shortcut: appearance.favicon_16x16,
-        apple: appearance.favicon_400x400 || appearance.favicon_16x16
+        icon: favicon,
+        shortcut: favicon,
+        apple: appearance?.favicon_400x400 || favicon
       };
     }
 
