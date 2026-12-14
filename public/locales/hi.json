@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "जोड़ें",
-    "addLinks": "लिंक जोड़ें",
-    "addLinksInfo": "लिंक Google Drive, होस्टेड पाठ PDF, इत्यादि का हो सकता है।",
-    "addedLinks": "जोड़े गए लिंक",
     "confirmDelete": "क्या आप वाकई '{}' को हटाना चाहते हैं?",
     "deleteFileLabel": "फ़ाइल {} हटाएं",
     "deleteLinkLabel": "लिंक {} हटाएं",
-    "files": "फ़ाइलें",
-    "linkText": "लिंक पाठ",
-    "linkTextLabel": "लिंक प्रदर्शन पाठ",
-    "linkUrl": "लिंक URL",
-    "linkUrlLabel": "लिंक URL",
     "noDescription": "कोई विवरण प्रदान नहीं किया गया।",
     "noGroups": "कोई समूह नहीं मिला",
-    "storageInfo": "PDFs और अन्य आमतौर पर आवश्यक दस्तावेज़ों को संग्रहित करने के लिए 100 MB संग्रहण स्थान मुफ़्त प्रदान किया जाता है। यदि अतिरिक्त स्थान की आवश्यकता हो, तो हम फ़ाइलों को संग्रहित करने के लिए Google Drive या Dropbox का उपयोग करने का सुझाव देते हैं।",
-    "upload": "अपलोड करें",
-    "uploadedFiles": "अपलोड की गई फ़ाइलें",
     "usedSpace": "उपयोग किया गया स्थान: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "कृपया मान्य पाठ दर्ज करें",
-      "linkUrl": "कृपया लिंक दर्ज करें",
-      "unauthorized": "लिंक जोड़ने के लिए अनधिकृत"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "सभी कैंपस",

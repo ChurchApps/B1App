@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Toevoegen",
-    "addLinks": "Links toevoegen",
-    "addLinksInfo": "Link kan zijn van Google Drive, gehoste les-PDF, enz.",
-    "addedLinks": "Toegevoegde links",
     "confirmDelete": "Weet u zeker dat u '{}' wilt verwijderen?",
     "deleteFileLabel": "Bestand {} verwijderen",
     "deleteLinkLabel": "Link {} verwijderen",
-    "files": "Bestanden",
-    "linkText": "Linktekst",
-    "linkTextLabel": "Weergavetekst van link",
-    "linkUrl": "Link-URL",
-    "linkUrlLabel": "URL van link",
     "noDescription": "Geen beschrijving opgegeven.",
     "noGroups": "Geen groepen gevonden",
-    "storageInfo": "Er is gratis 100 MB opslagruimte beschikbaar voor het opslaan van PDF's en andere veelgebruikte documenten. Wij raden aan om Google Drive of Dropbox te gebruiken om bestanden op te slaan als er meer ruimte nodig is.",
-    "upload": "Uploaden",
-    "uploadedFiles": "Geüploade bestanden",
     "usedSpace": "Gebruikte ruimte: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Voer geldige tekst in",
-      "linkUrl": "Voer een link in",
-      "unauthorized": "Geen toestemming om links toe te voegen"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Alle locaties",

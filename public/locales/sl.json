@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Dodaj",
-    "addLinks": "Dodaj povezave",
-    "addLinksInfo": "Povezava je lahko do Google Drive, gostujočega PDF-ja lekcije itd.",
-    "addedLinks": "Dodane povezave",
     "confirmDelete": "Ali ste prepričani, da želite izbrisati '{}'?",
     "deleteFileLabel": "Izbriši datoteko {}",
     "deleteLinkLabel": "Izbriši povezavo {}",
-    "files": "Datoteke",
-    "linkText": "Besedilo povezave",
-    "linkTextLabel": "Prikazno besedilo povezave",
-    "linkUrl": "URL povezave",
-    "linkUrlLabel": "URL povezave",
     "noDescription": "Opis ni naveden.",
     "noGroups": "Skupine niso najdene",
-    "storageInfo": "Brezplačno je na voljo 100 MB prostora za shranjevanje PDF-jev in drugih dokumentov, ki jih običajno potrebujete. Če potrebujete dodaten prostor, priporočamo uporabo Google Drive ali Dropbox.",
-    "upload": "Naloži",
-    "uploadedFiles": "Naložene datoteke",
     "usedSpace": "Porabljen prostor: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Vnesite veljavno besedilo",
-      "linkUrl": "Vnesite povezavo",
-      "unauthorized": "Niste pooblaščeni za dodajanje povezav"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Vse lokacije",

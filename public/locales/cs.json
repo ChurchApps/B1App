@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Přidat",
-    "addLinks": "Přidat odkazy",
-    "addLinksInfo": "Odkaz může být na Google Drive, hostované PDF lekce atd.",
-    "addedLinks": "Přidané odkazy",
     "confirmDelete": "Opravdu chcete smazat '{}'?",
     "deleteFileLabel": "Smazat soubor {}",
     "deleteLinkLabel": "Smazat odkaz {}",
-    "files": "Soubory",
-    "linkText": "Text odkazu",
-    "linkTextLabel": "Zobrazený text odkazu",
-    "linkUrl": "URL odkazu",
-    "linkUrlLabel": "URL odkazu",
     "noDescription": "Není uveden žádný popis.",
     "noGroups": "Nebyly nalezeny žádné skupiny",
-    "storageInfo": "Pro ukládání PDF a dalších běžně potřebných dokumentů je zdarma poskytnuto 100 MB úložného prostoru. Pokud potřebujete další prostor, doporučujeme použít Google Drive nebo Dropbox.",
-    "upload": "Nahrát",
-    "uploadedFiles": "Nahrané soubory",
     "usedSpace": "Využité místo: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Zadejte prosím platný text",
-      "linkUrl": "Zadejte prosím odkaz",
-      "unauthorized": "Nemáte oprávnění přidávat odkazy"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Všechny pobočky",

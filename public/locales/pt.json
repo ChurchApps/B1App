@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Adicionar",
-    "addLinks": "Adicionar Links",
-    "addLinksInfo": "O link pode ser do Google Drive, PDF de Lição Hospedada, etc.",
-    "addedLinks": "Links Adicionados",
     "confirmDelete": "Tem certeza de que deseja excluir '{}'?",
     "deleteFileLabel": "Excluir arquivo {}",
     "deleteLinkLabel": "Excluir link {}",
-    "files": "Arquivos",
-    "linkText": "Texto do Link",
-    "linkTextLabel": "Texto de exibição do link",
-    "linkUrl": "URL do Link",
-    "linkUrlLabel": "URL do Link",
     "noDescription": "Nenhuma Descrição Fornecida.",
     "noGroups": "Nenhum grupo encontrado",
-    "storageInfo": "São fornecidos 100 MB de espaço de armazenamento gratuitamente para armazenar PDFs e outros documentos comumente necessários. Sugerimos usar o Google Drive ou Dropbox para armazenar arquivos se for necessário espaço adicional.",
-    "upload": "Carregar",
-    "uploadedFiles": "Arquivos Carregados",
     "usedSpace": "Espaço usado: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Por favor, insira um texto válido",
-      "linkUrl": "Por favor, insira o link",
-      "unauthorized": "Não autorizado a adicionar links"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Todos os campi",

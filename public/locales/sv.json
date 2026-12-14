@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Lägg till",
-    "addLinks": "Lägg till länkar",
-    "addLinksInfo": "Länkar kan vara till Google Drive, värd-PDF för lektion, etc.",
-    "addedLinks": "Tillagda länkar",
     "confirmDelete": "Är du säker på att du vill ta bort '{}'?",
     "deleteFileLabel": "Ta bort filen {}",
     "deleteLinkLabel": "Ta bort länken {}",
-    "files": "Filer",
-    "linkText": "Länktext",
-    "linkTextLabel": "Visningstext för länk",
-    "linkUrl": "Länk-URL",
-    "linkUrlLabel": "URL för länk",
     "noDescription": "Ingen beskrivning angiven.",
     "noGroups": "Inga grupper hittades",
-    "storageInfo": "100 MB lagringsutrymme tillhandahålls gratis för att lagra PDF-filer och andra dokument som ofta behövs. Vi rekommenderar att använda Google Drive eller Dropbox för att lagra filer om mer utrymme behövs.",
-    "upload": "Ladda upp",
-    "uploadedFiles": "Uppladdade filer",
     "usedSpace": "Använt utrymme: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Vänligen ange giltig text",
-      "linkUrl": "Vänligen ange länk",
-      "unauthorized": "Inte behörig att lägga till länkar"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Alla campus",

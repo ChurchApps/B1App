@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Pridėti",
-    "addLinks": "Pridėti nuorodas",
-    "addLinksInfo": "Nuoroda gali būti į Google Drive, talpinamą pamokos PDF ir pan.",
-    "addedLinks": "Pridėtos nuorodos",
     "confirmDelete": "Ar tikrai norite ištrinti '{}'?",
     "deleteFileLabel": "Ištrinti failą {}",
     "deleteLinkLabel": "Ištrinti nuorodą {}",
-    "files": "Failai",
-    "linkText": "Nuorodos tekstas",
-    "linkTextLabel": "Rodomas nuorodos tekstas",
-    "linkUrl": "Nuorodos URL",
-    "linkUrlLabel": "Nuorodos URL",
     "noDescription": "Aprašymas nepateiktas.",
     "noGroups": "Grupių nerasta",
-    "storageInfo": "100 MB saugyklos vietos suteikiama nemokamai PDF ir kitiems dažnai reikalingiems dokumentams saugoti. Jei reikia daugiau vietos, siūlome failus saugoti Google Drive arba Dropbox.",
-    "upload": "Įkelti",
-    "uploadedFiles": "Įkelti failai",
     "usedSpace": "Užimta vieta: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Įveskite tinkamą tekstą",
-      "linkUrl": "Įveskite nuorodą",
-      "unauthorized": "Neturite teisės pridėti nuorodų"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Visi padaliniai",

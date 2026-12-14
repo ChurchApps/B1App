@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "添加",
-    "addLinks": "添加链接",
-    "addLinksInfo": "链接可以是 Google Drive、托管课程 PDF 等。",
-    "addedLinks": "已添加链接",
     "confirmDelete": "您确定要删除“{}”吗？",
     "deleteFileLabel": "删除文件 {}",
     "deleteLinkLabel": "删除链接 {}",
-    "files": "文件",
-    "linkText": "链接文本",
-    "linkTextLabel": "链接显示文本",
-    "linkUrl": "链接 URL",
-    "linkUrlLabel": "链接 URL",
     "noDescription": "未提供描述。",
     "noGroups": "未找到小组",
-    "storageInfo": "免费提供 100 MB 存储空间，用于存储常用的 PDF 和其他文档。如需更多空间，建议使用 Google Drive 或 Dropbox 存储文件。",
-    "upload": "上传",
-    "uploadedFiles": "已上传文件",
     "usedSpace": "已用空间：{} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "请输入有效的文本",
-      "linkUrl": "请输入链接",
-      "unauthorized": "无权添加链接"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "所有分堂",

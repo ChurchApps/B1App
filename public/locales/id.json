@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Tambah",
-    "addLinks": "Tambah Tautan",
-    "addLinksInfo": "Tautan dapat berupa Google Drive, Pelajaran PDF yang di-host, dll.",
-    "addedLinks": "Tautan Ditambahkan",
     "confirmDelete": "Apakah Anda yakin ingin menghapus '{}'?",
     "deleteFileLabel": "Hapus berkas {}",
     "deleteLinkLabel": "Hapus tautan {}",
-    "files": "Berkas",
-    "linkText": "Teks Tautan",
-    "linkTextLabel": "Teks tampilan tautan",
-    "linkUrl": "URL Tautan",
-    "linkUrlLabel": "URL tautan",
     "noDescription": "Tidak Ada Deskripsi.",
     "noGroups": "Tidak ada grup ditemukan",
-    "storageInfo": "Disediakan ruang penyimpanan 100 MB secara gratis untuk menyimpan PDF dan dokumen lain yang umum dibutuhkan. Kami menyarankan menggunakan Google Drive atau Dropbox untuk menyimpan berkas jika diperlukan ruang tambahan.",
-    "upload": "Unggah",
-    "uploadedFiles": "Berkas yang Diunggah",
     "usedSpace": "Ruang terpakai: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Silakan masukkan teks yang valid",
-      "linkUrl": "Silakan masukkan tautan",
-      "unauthorized": "Tidak diizinkan untuk menambahkan tautan"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Semua kampus",
