@@ -116,30 +116,13 @@
     "nav": "Lábléc"
   },
   "groups": {
-    "add": "Hozzáadás",
-    "addLinks": "Linkek hozzáadása",
-    "addLinksInfo": "A link lehet Google Drive, tárolt lecke PDF stb.",
-    "addedLinks": "Hozzáadott linkek",
     "confirmDelete": "Biztosan törölni szeretnéd a(z) '{}' elemet?",
     "deleteFileLabel": "{} fájl törlése",
     "deleteLinkLabel": "{} link törlése",
-    "files": "Fájlok",
-    "linkText": "Link szövege",
-    "linkTextLabel": "Link megjelenítendő szövege",
-    "linkUrl": "Link URL",
-    "linkUrlLabel": "Link URL-je",
     "noDescription": "Nincs leírás megadva.",
     "noGroups": "Nem található csoport",
-    "storageInfo": "100 MB tárhely áll ingyenesen rendelkezésre PDF-ek és más gyakran használt dokumentumok tárolására. Javasoljuk a Google Drive vagy Dropbox használatát, ha további tárhelyre van szükség.",
-    "upload": "Feltöltés",
-    "uploadedFiles": "Feltöltött fájlok",
     "usedSpace": "Használt tárhely: {} / 100MB",
-    "usedSpaceUnlimited": "Felhasznált tárhely: {}",
-    "validate": {
-      "linkText": "Kérjük, adj meg érvényes szöveget",
-      "linkUrl": "Kérjük, adj meg linket",
-      "unauthorized": "Nincs jogosultságod linkek hozzáadásához"
-    }
+    "usedSpaceUnlimited": "Felhasznált tárhely: {}"
   },
   "groupsPage": {
     "allCampuses": "Összes helyszín",

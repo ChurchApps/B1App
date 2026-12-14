@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "إضافة",
-    "addLinks": "إضافة روابط",
-    "addLinksInfo": "يمكن أن يكون الرابط لـ Google Drive أو ملف PDF لدرس مستضاف، إلخ.",
-    "addedLinks": "الروابط المُضافة",
     "confirmDelete": "هل أنت متأكد أنك تريد حذف '{}'؟",
     "deleteFileLabel": "حذف الملف {}",
     "deleteLinkLabel": "حذف الرابط {}",
-    "files": "الملفات",
-    "linkText": "نص الرابط",
-    "linkTextLabel": "نص عرض الرابط",
-    "linkUrl": "عنوان الرابط",
-    "linkUrlLabel": "عنوان URL للرابط",
     "noDescription": "لم يتم تقديم وصف.",
     "noGroups": "لم يتم العثور على مجموعات",
-    "storageInfo": "تتوفر مساحة تخزين بحجم 100 ميجابايت مجانًا لتخزين ملفات PDF والمستندات الأخرى الشائعة. نقترح استخدام Google Drive أو Dropbox لتخزين الملفات إذا كنت بحاجة إلى مساحة إضافية.",
-    "upload": "رفع",
-    "uploadedFiles": "الملفات المرفوعة",
     "usedSpace": "المساحة المستخدمة: {} / 100 ميجابايت",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "يرجى إدخال نص صالح",
-      "linkUrl": "يرجى إدخال الرابط",
-      "unauthorized": "غير مصرح بإضافة روابط"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "كل الفروع",

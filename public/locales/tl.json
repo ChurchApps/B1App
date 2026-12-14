@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Idagdag",
-    "addLinks": "Magdagdag ng Mga Link",
-    "addLinksInfo": "Ang link ay maaaring mula sa Google Drive, Hosted Lesson PDF, atbp.",
-    "addedLinks": "Naidagdag na mga Link",
     "confirmDelete": "Sigurado ka bang gusto mong burahin ang '{}'?",
     "deleteFileLabel": "Burahin ang file na {}",
     "deleteLinkLabel": "Burahin ang link na {}",
-    "files": "Mga File",
-    "linkText": "Link Text",
-    "linkTextLabel": "Link display text",
-    "linkUrl": "Link URL",
-    "linkUrlLabel": "Link URL",
     "noDescription": "Walang Ibinigay na Paglalarawan.",
     "noGroups": "Walang nakitang grupo",
-    "storageInfo": "Ang 100 MB ng storage space ay ibinibigay nang libre para sa pag-iimbak ng mga PDF at iba pang dokumentong karaniwang kailangan. Iminumungkahi naming gamitin ang Google Drive o Dropbox para mag-store ng mga file kung kailangan ng dagdag na espasyo.",
-    "upload": "Mag-upload",
-    "uploadedFiles": "Mga Na-upload na File",
     "usedSpace": "Nagamit na espasyo: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Pakilagay ang valid na text",
-      "linkUrl": "Pakilagay ang link",
-      "unauthorized": "Walang awtoridad na magdagdag ng mga link"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Lahat ng campus",

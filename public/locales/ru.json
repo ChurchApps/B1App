@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Добавить",
-    "addLinks": "Добавить ссылки",
-    "addLinksInfo": "Ссылка может быть на Google Drive, размещённый PDF урока и т.д.",
-    "addedLinks": "Добавленные ссылки",
     "confirmDelete": "Вы уверены, что хотите удалить '{}'?",
     "deleteFileLabel": "Удалить файл {}",
     "deleteLinkLabel": "Удалить ссылку {}",
-    "files": "Файлы",
-    "linkText": "Текст ссылки",
-    "linkTextLabel": "Отображаемый текст ссылки",
-    "linkUrl": "URL ссылки",
-    "linkUrlLabel": "URL ссылки",
     "noDescription": "Описание не указано.",
     "noGroups": "Группы не найдены",
-    "storageInfo": "Бесплатно предоставляется 100 МБ дискового пространства для хранения PDF и других часто необходимых документов. Если требуется дополнительное место, мы рекомендуем использовать Google Drive или Dropbox.",
-    "upload": "Загрузить",
-    "uploadedFiles": "Загруженные файлы",
     "usedSpace": "Использовано: {} / 100МБ",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Пожалуйста, введите корректный текст",
-      "linkUrl": "Пожалуйста, введите ссылку",
-      "unauthorized": "Нет прав для добавления ссылок"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Все кампусы",

@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Lisää",
-    "addLinks": "Lisää linkkejä",
-    "addLinksInfo": "Linkki voi olla Google Drivesta, isännöidystä oppituntipalvelusta (PDF) jne.",
-    "addedLinks": "Lisätyt linkit",
     "confirmDelete": "Haluatko varmasti poistaa kohteen '{}'?",
     "deleteFileLabel": "Poista tiedosto {}",
     "deleteLinkLabel": "Poista linkki {}",
-    "files": "Tiedostot",
-    "linkText": "Linkin teksti",
-    "linkTextLabel": "Linkin näyttöteksti",
-    "linkUrl": "Linkin URL",
-    "linkUrlLabel": "Linkin URL-osoite",
     "noDescription": "Kuvausta ei ole annettu.",
     "noGroups": "Ryhmiä ei löytynyt",
-    "storageInfo": "100 MB tallennustilaa tarjotaan ilmaiseksi PDF-tiedostojen ja muiden yleisesti tarvittavien asiakirjojen tallentamiseen. Suosittelemme käyttämään Google Drivea tai Dropboxia tiedostojen tallentamiseen, jos tarvitaan lisää tilaa.",
-    "upload": "Lataa",
-    "uploadedFiles": "Ladatut tiedostot",
     "usedSpace": "Käytetty tila: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Anna kelvollinen teksti",
-      "linkUrl": "Anna linkki",
-      "unauthorized": "Ei oikeutta lisätä linkkejä"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Kaikki toimipisteet",

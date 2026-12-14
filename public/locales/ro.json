@@ -116,30 +116,13 @@
     "nav": "Subsol"
   },
   "groups": {
-    "add": "Adaugă",
-    "addLinks": "Adaugă linkuri",
-    "addLinksInfo": "Linkul poate fi de exemplu spre Google Drive sau spre un PDF cu lecția.",
-    "addedLinks": "Linkuri adăugate",
     "confirmDelete": "Sigur doriți să ștergeți „{}”?",
     "deleteFileLabel": "Șterge fișierul {}",
     "deleteLinkLabel": "Șterge linkul {}",
-    "files": "Fișiere",
-    "linkText": "Textul linkului",
-    "linkTextLabel": "Textul afișat al linkului",
-    "linkUrl": "Adresa linkului",
-    "linkUrlLabel": "Adresa linkului",
     "noDescription": "Nu există descriere.",
     "noGroups": "Nu s-au găsit grupuri",
-    "storageInfo": "Pentru PDF-uri și alte documente uzuale aveți gratuit 100 MB de spațiu de stocare. Un administrator al bisericii poate conecta Google Drive, Dropbox, OneDrive sau un bucket S3 pentru mai mult spațiu.",
-    "upload": "Încarcă",
-    "uploadedFiles": "Fișiere încărcate",
     "usedSpace": "Spațiu folosit: {} / 100 MB",
-    "usedSpaceUnlimited": "Spațiu folosit: {}",
-    "validate": {
-      "linkText": "Vă rugăm să introduceți un text valid",
-      "linkUrl": "Vă rugăm să introduceți linkul",
-      "unauthorized": "Nu aveți dreptul să adăugați linkuri"
-    }
+    "usedSpaceUnlimited": "Spațiu folosit: {}"
   },
   "groupsPage": {
     "allCampuses": "Toate locațiile",
