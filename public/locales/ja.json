@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "追加",
-    "addLinks": "リンクを追加",
-    "addLinksInfo": "リンクはGoogleドライブ、ホスト済みレッスンPDFなどが利用できます。",
-    "addedLinks": "追加されたリンク",
     "confirmDelete": "'{}' を削除してもよろしいですか?",
     "deleteFileLabel": "ファイル {} を削除",
     "deleteLinkLabel": "リンク {} を削除",
-    "files": "ファイル",
-    "linkText": "リンクテキスト",
-    "linkTextLabel": "リンク表示テキスト",
-    "linkUrl": "リンクURL",
-    "linkUrlLabel": "リンクURL",
     "noDescription": "説明はありません。",
     "noGroups": "グループが見つかりません",
-    "storageInfo": "PDFやその他よく必要となる文書の保存用に、無料で100MBのストレージが提供されます。追加の容量が必要な場合は、GoogleドライブまたはDropboxの利用をお勧めします。",
-    "upload": "アップロード",
-    "uploadedFiles": "アップロード済みファイル",
     "usedSpace": "使用容量: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "有効なテキストを入力してください",
-      "linkUrl": "リンクを入力してください",
-      "unauthorized": "リンクを追加する権限がありません"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "すべてのキャンパス",

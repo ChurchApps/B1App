@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Ekle",
-    "addLinks": "Bağlantı Ekle",
-    "addLinksInfo": "Bağlantı, Google Drive, Barındırılan Ders PDF'i vb. olabilir.",
-    "addedLinks": "Eklenen Bağlantılar",
     "confirmDelete": "'{}' öğesini silmek istediğinize emin misiniz?",
     "deleteFileLabel": "{} dosyasını sil",
     "deleteLinkLabel": "{} bağlantısını sil",
-    "files": "Dosyalar",
-    "linkText": "Bağlantı Metni",
-    "linkTextLabel": "Bağlantı görünen metni",
-    "linkUrl": "Bağlantı URL'si",
-    "linkUrlLabel": "Bağlantı URL'si",
     "noDescription": "Açıklama Sağlanmadı.",
     "noGroups": "Grup bulunamadı",
-    "storageInfo": "PDF ve diğer yaygın belgeleri saklamak için ücretsiz olarak 100 MB depolama alanı sağlanır. Ek alana ihtiyaç duyulması halinde dosyaları depolamak için Google Drive veya Dropbox kullanmanızı öneririz.",
-    "upload": "Yükle",
-    "uploadedFiles": "Yüklenen Dosyalar",
     "usedSpace": "Kullanılan alan: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Lütfen geçerli bir metin girin",
-      "linkUrl": "Lütfen bağlantı girin",
-      "unauthorized": "Bağlantı eklemek için yetkiniz yok"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Tüm kampüsler",

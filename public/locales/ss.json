@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Engeta",
-    "addLinks": "Engeta Tixhumanisi",
-    "addLinksInfo": "Sixhumanisi singaba seGoogle Drive, iphepha lesifundvo lesibekiwe, njll.",
-    "addedLinks": "Tixhumanisi Letengetiwe",
     "confirmDelete": "Ucinisekile yini kutsi ufuna kususa '{}'?",
     "deleteFileLabel": "Susa lifayela {}",
     "deleteLinkLabel": "Susa sixhumanisi {}",
-    "files": "Emafayela",
-    "linkText": "Umbhalo Wesixhumanisi",
-    "linkTextLabel": "Umbhalo lovelako wesixhumanisi",
-    "linkUrl": "I-URL Yesixhumanisi",
-    "linkUrlLabel": "I-URL yesixhumanisi",
     "noDescription": "Akukho Sichachiso Lesinikeziwe.",
     "noGroups": "Akukho emacembu latfolakele",
-    "storageInfo": "I-100 MB yendzawo yekugcina inikelwa mahhala kute kugcinwe ema-PDF nalamanye emadokhumende lavamise kudzingeka. Sincoma kusebentisa iGoogle Drive nome iDropbox kugcina emafayela nangabe kudzingeka indzawo lengetiwe.",
-    "upload": "Layisha",
-    "uploadedFiles": "Emafayela Lalayishiwe",
     "usedSpace": "Indzawo lesetjentisiwe: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Sicela ufake umbhalo losebentako",
-      "linkUrl": "Sicela ufake sixhumanisi",
-      "unauthorized": "Awukavunyelwa kwengeta tixhumanisi"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Onkhe emakhampasi",

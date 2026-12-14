@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Legg til",
-    "addLinks": "Legg til lenker",
-    "addLinksInfo": "Lenken kan være til Google Drive, en hostet PDF-leksjon, osv.",
-    "addedLinks": "Lagt til lenker",
     "confirmDelete": "Er du sikker på at du vil slette '{}'?",
     "deleteFileLabel": "Slett fil {}",
     "deleteLinkLabel": "Slett lenke {}",
-    "files": "Filer",
-    "linkText": "Lenketekst",
-    "linkTextLabel": "Visningstekst for lenke",
-    "linkUrl": "Lenke-URL",
-    "linkUrlLabel": "URL for lenke",
     "noDescription": "Ingen beskrivelse oppgitt.",
     "noGroups": "Ingen grupper funnet",
-    "storageInfo": "100 MB lagringsplass tilbys gratis for lagring av PDF-er og andre vanlige dokumenter. Vi anbefaler å bruke Google Drive eller Dropbox for å lagre filer hvis det trengs mer plass.",
-    "upload": "Last opp",
-    "uploadedFiles": "Opplastede filer",
     "usedSpace": "Brukt plass: {} / 100 MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Vennligst skriv inn gyldig tekst",
-      "linkUrl": "Vennligst skriv inn lenke",
-      "unauthorized": "Ikke autorisert til å legge til lenker"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Alle steder",

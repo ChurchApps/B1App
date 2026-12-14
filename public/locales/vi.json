@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Thêm",
-    "addLinks": "Thêm liên kết",
-    "addLinksInfo": "Liên kết có thể là Google Drive, PDF bài học được lưu trữ, v.v.",
-    "addedLinks": "Liên kết đã thêm",
     "confirmDelete": "Bạn có chắc chắn muốn xóa '{}' không?",
     "deleteFileLabel": "Xóa tệp {}",
     "deleteLinkLabel": "Xóa liên kết {}",
-    "files": "Tệp",
-    "linkText": "Văn bản liên kết",
-    "linkTextLabel": "Văn bản hiển thị của liên kết",
-    "linkUrl": "URL liên kết",
-    "linkUrlLabel": "URL liên kết",
     "noDescription": "Không có mô tả.",
     "noGroups": "Không tìm thấy nhóm nào",
-    "storageInfo": "Cung cấp miễn phí 100 MB dung lượng lưu trữ để lưu PDF và các tài liệu thường dùng. Chúng tôi khuyên bạn dùng Google Drive hoặc Dropbox nếu cần thêm dung lượng.",
-    "upload": "Tải lên",
-    "uploadedFiles": "Tệp đã tải lên",
     "usedSpace": "Dung lượng đã dùng: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Vui lòng nhập văn bản hợp lệ",
-      "linkUrl": "Vui lòng nhập liên kết",
-      "unauthorized": "Không có quyền thêm liên kết"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Tất cả cơ sở",

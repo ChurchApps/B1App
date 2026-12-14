@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Додати",
-    "addLinks": "Додати посилання",
-    "addLinksInfo": "Це може бути посилання на Google Drive, розміщений PDF уроку тощо.",
-    "addedLinks": "Додані посилання",
     "confirmDelete": "Ви впевнені, що бажаєте видалити '{}'?",
     "deleteFileLabel": "Видалити файл {}",
     "deleteLinkLabel": "Видалити посилання {}",
-    "files": "Файли",
-    "linkText": "Текст посилання",
-    "linkTextLabel": "Текст для відображення посилання",
-    "linkUrl": "URL посилання",
-    "linkUrlLabel": "URL посилання",
     "noDescription": "Опис не надано.",
     "noGroups": "Груп не знайдено",
-    "storageInfo": "Безкоштовно надається 100 МБ дискового простору для зберігання PDF та інших документів. Якщо потрібно більше місця, рекомендуємо використовувати Google Drive або Dropbox.",
-    "upload": "Завантажити",
-    "uploadedFiles": "Завантажені файли",
     "usedSpace": "Використано: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Будь ласка, введіть коректний текст",
-      "linkUrl": "Будь ласка, введіть посилання",
-      "unauthorized": "Немає прав для додавання посилань"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Усі кампуси",

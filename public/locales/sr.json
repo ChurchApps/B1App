@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Додај",
-    "addLinks": "Додај везе",
-    "addLinksInfo": "Веза може бити Google Drive, хостована PDF лекција, итд.",
-    "addedLinks": "Додате везе",
     "confirmDelete": "Да ли сте сигурни да желите да обришете '{}'?",
     "deleteFileLabel": "Обриши датотеку {}",
     "deleteLinkLabel": "Обриши везу {}",
-    "files": "Датотеке",
-    "linkText": "Текст везе",
-    "linkTextLabel": "Приказни текст везе",
-    "linkUrl": "URL везе",
-    "linkUrlLabel": "URL везе",
     "noDescription": "Опис није наведен.",
     "noGroups": "Нема пронађених група",
-    "storageInfo": "100 MB простора за складиштење је бесплатно обезбеђено за чување PDF-ова и других докумената који су често потребни. Препоручујемо коришћење Google Drive-а или Dropbox-а за чување датотека уколико је потребан додатни простор.",
-    "upload": "Отпреми",
-    "uploadedFiles": "Отпремљене датотеке",
     "usedSpace": "Искоришћен простор: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Молимо унесите ваљан текст",
-      "linkUrl": "Молимо унесите везу",
-      "unauthorized": "Немате овлашћење за додавање веза"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Све локације",

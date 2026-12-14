@@ -116,30 +116,13 @@
     "nav": "Footer"
   },
   "groups": {
-    "add": "Tilføj",
-    "addLinks": "Tilføj links",
-    "addLinksInfo": "Link kan være Google Drive, hostet undervisnings-PDF osv.",
-    "addedLinks": "Tilføjede links",
     "confirmDelete": "Er du sikker på, at du vil slette '{}'?",
     "deleteFileLabel": "Slet fil {}",
     "deleteLinkLabel": "Slet link {}",
-    "files": "Filer",
-    "linkText": "Linktekst",
-    "linkTextLabel": "Linkets visningstekst",
-    "linkUrl": "Link-URL",
-    "linkUrlLabel": "Link-URL",
     "noDescription": "Ingen beskrivelse angivet.",
     "noGroups": "Ingen grupper fundet",
-    "storageInfo": "100 MB lagerplads stilles gratis til rådighed til opbevaring af PDF'er og andre almindeligt nødvendige dokumenter. Vi anbefaler at bruge Google Drive eller Dropbox til at gemme filer, hvis der er behov for yderligere plads.",
-    "upload": "Upload",
-    "uploadedFiles": "Uploadede filer",
     "usedSpace": "Brugt plads: {} / 100MB",
-    "usedSpaceUnlimited": "Used space: {}",
-    "validate": {
-      "linkText": "Indtast venligst gyldig tekst",
-      "linkUrl": "Indtast venligst link",
-      "unauthorized": "Ikke autoriseret til at tilføje links"
-    }
+    "usedSpaceUnlimited": "Used space: {}"
   },
   "groupsPage": {
     "allCampuses": "Alle campusser",
