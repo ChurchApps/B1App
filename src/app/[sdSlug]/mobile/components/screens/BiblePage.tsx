@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Box, Button } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { mobileTheme } from "../mobileTheme";
 import { PageHead, Plate, PlateSection, QuietEmpty } from "../kit";
 import { useMobileThemeMode } from "../MobileThemeProvider";
+import { BibleLink, highlightBibleVerses, parseBibleLink } from "@/helpers/bibleLink";
 
 const STORAGE_KEY = "b1.mobile.bible.selection";
 
@@ -94,12 +96,23 @@ export const BiblePage = () => {
   const [selection, setSelection] = useState<Selection>(DEFAULT_SELECTION);
   const [yv, setYv] = useState<YouVersionModule | null>(null);
   const { mode } = useMobileThemeMode();
+  const searchParams = useSearchParams();
+  const [linked, setLinked] = useState<BibleLink | null>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     const initialize = async () => {
-      setSelection(loadSelection());
+      // A link (?book=REV&chapter=21&verse=5-7&version=59) wins over the saved passage and becomes the last-read one.
+      const link = parseBibleLink(searchParams);
+      const saved = loadSelection();
+      setSelection({
+        book: link.book || saved.book,
+        chapter: link.chapter || saved.chapter,
+        versionId: link.versionId || saved.versionId
+      });
+      if (link.verseStart) setLinked(link);
       setIsClient(true);
 
       try {
@@ -129,6 +142,12 @@ export const BiblePage = () => {
   useEffect(() => {
     if (isClient) saveSelection(selection);
   }, [isClient, selection]);
+
+  useEffect(() => {
+    if (!yv || !linked?.verseStart || !contentRef.current) return;
+    if ((linked.book && linked.book !== selection.book) || (linked.chapter && linked.chapter !== selection.chapter)) return;
+    return highlightBibleVerses(contentRef.current, linked.verseStart, linked.verseEnd || linked.verseStart);
+  }, [yv, linked, selection.book, selection.chapter]);
 
   const apiKey = process.env.NEXT_PUBLIC_YOUVERSION_API_KEY || "";
 
@@ -160,10 +179,11 @@ export const BiblePage = () => {
                   }
                 >
                   <yv.BibleReader.Toolbar border="bottom" />
-                  <Box sx={{
+                  <Box ref={contentRef} sx={{
                     flex: 1,
                     overflowY: "auto",
-                    p: `${mobileTheme.spacing.md}px`
+                    p: `${mobileTheme.spacing.md}px`,
+                    "& .b1-verse-link": { backgroundColor: "rgba(255, 193, 7, 0.3)", borderRadius: "2px" }
                   }}>
                     <yv.BibleReader.Content />
                   </Box>
