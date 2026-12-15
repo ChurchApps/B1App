@@ -52,6 +52,18 @@ test.describe("Mobile content screens", () => {
     expect(errors.filter((e) => /YouVersion/i.test(e))).toEqual([]);
   });
 
+  test("bible screen opens a linked passage over the saved one", async ({ page }) => {
+    await page.goto("/mobile/bible");
+    await page.evaluate(() => localStorage.setItem("b1.mobile.bible.selection", JSON.stringify({ book: "GEN", chapter: "1", versionId: 111 })));
+    await page.goto("/mobile/bible?book=REV&chapter=21&verse=5-7");
+    const fallback = page.getByRole("link", { name: "Open Bible.com" });
+    const reader = page.locator("[data-yv-sdk]").first();
+    await expect(fallback.or(reader)).toBeVisible({ timeout: 30000 });
+    // The linked chapter becomes the member's last-read one; the translation stays theirs.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("b1.mobile.bible.selection"))).toBe(JSON.stringify({ book: "REV", chapter: "21", versionId: 111 }));
+    if (await reader.isVisible()) await expect(page.locator('.yv-v[v="5"]').first()).toHaveClass(/b1-verse-link/, { timeout: 20000 });
+  });
+
   test("stream screen renders", async ({ page }) => {
     await page.goto("/mobile/stream");
     await expect(mobileLogoutButton(page)).toBeVisible();
