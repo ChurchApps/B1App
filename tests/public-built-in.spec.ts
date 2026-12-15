@@ -75,6 +75,20 @@ test.describe("Public built-in routes", () => {
     else await expect(fallback).toHaveAttribute("href", "https://www.bible.com");
   });
 
+  test("/bible opens a linked passage and tints the verses", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/bible?book=REV&chapter=21&verse=5-7");
+    const prev = page.getByTestId("bible-previous-chapter-button");
+    const fallback = page.getByRole("link", { name: "Open Bible.com" });
+    await expect(prev.or(fallback)).toBeVisible({ timeout: 30000 });
+    if (await prev.isVisible()) {
+      await expect(page.locator('.yv-v[v="5"]').first()).toHaveClass(/b1-verse-link/, { timeout: 20000 });
+      await expect(page.locator('.yv-v[v="4"]').first()).not.toHaveClass(/b1-verse-link/);
+    } else await expect(fallback).toHaveAttribute("href", "https://www.bible.com");
+    expect(errors).toEqual([]);
+  });
+
   test("/votd renders verse-of-the-day page", async ({ page }) => {
     await page.goto("/votd");
     await expect(page).toHaveURL(/\/votd/);
