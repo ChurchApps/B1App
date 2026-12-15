@@ -3,7 +3,8 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Skeleton } from "@mui/material";
-import { Locale } from "@churchapps/apphelper";
+import { useQuery } from "@tanstack/react-query";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 import type { TaskInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
@@ -32,13 +33,32 @@ export const MyTasksPage = (_props: Props) => {
   const jwt = context?.userChurch?.jwt;
 
   // A task notification lands here with ?task=<id>; open that task once the lists load (#1635).
-  // A task that is not the member's own (e.g. one they created for someone else) opens in B1 Admin instead (#1735).
+  const listMatch = deepLinkId && !loading ? [...cards, ...tasks].find((t) => t.id === deepLinkId) : undefined;
+  // A card that is not the member's own (e.g. assigned to their spouse) still opens here when they may view it (#1806).
+  const needsLookup = !!deepLinkId && !loading && !!personId && !listMatch;
+  const { data: linked, isFetched: linkedFetched } = useQuery<TaskInterface | null>({
+    queryKey: ["/tasks/" + deepLinkId, "DoingApi", "deepLink"],
+    queryFn: async () => (await ApiHelper.get("/tasks/" + deepLinkId, "DoingApi")) || null,
+    enabled: needsLookup,
+    retry: false
+  });
+  const [handingOff, setHandingOff] = useState(false);
+
+  // A plain task that is not the member's own (e.g. one they created for someone else) opens in B1 Admin instead (#1735).
   useEffect(() => {
     if (!deepLinkId || loading || !personId) return;
-    const match = [...cards, ...tasks].find((t) => t.id === deepLinkId);
-    if (match) setOpen(match);
-    else if (churchId && jwt) window.location.replace(adminLoginUrl(EnvironmentHelper.Common.B1AdminRoot, churchId, jwt, "/serving/tasks/" + encodeURIComponent(deepLinkId)));
-  }, [deepLinkId, loading, personId, cards, tasks, churchId, jwt]);
+    if (listMatch) { setOpen(listMatch); return; }
+    if (!linkedFetched) return;
+    if (linked?.id === deepLinkId && linked.workflowId) setOpen(linked);
+    else if (churchId && jwt) {
+      setHandingOff(true);
+      window.location.replace(adminLoginUrl(EnvironmentHelper.Common.B1AdminRoot, churchId, jwt, "/serving/tasks/" + encodeURIComponent(deepLinkId)));
+    }
+  }, [
+    deepLinkId, loading, personId, listMatch, linked, linkedFetched, churchId, jwt
+  ]);
+  // Hold the skeleton until a deep link is resolved, so the empty message does not flash before a hand-off.
+  const resolving = needsLookup && (!linkedFetched || handingOff);
 
   const closeSheet = () => {
     setOpen(null);
@@ -52,8 +72,8 @@ export const MyTasksPage = (_props: Props) => {
       <BackVerb label={Locale.label("mobile.me.backToMe")} href="/mobile/me" />
       <PageHead title={Locale.label("mobile.screenTitles.myTasks")} />
       <Plate>
-        {loading && <PlateSection>{[0, 1, 2].map((i) => <Skeleton key={i} variant="text" height={44} />)}</PlateSection>}
-        {!loading && cards.length + tasks.length === 0 && <PlateSection><QuietEmpty>{Locale.label("mobile.me.noAssignments")}</QuietEmpty></PlateSection>}
+        {(loading || resolving) && <PlateSection>{[0, 1, 2].map((i) => <Skeleton key={i} variant="text" height={44} />)}</PlateSection>}
+        {!loading && !resolving && cards.length + tasks.length === 0 && <PlateSection><QuietEmpty>{Locale.label("mobile.me.noAssignments")}</QuietEmpty></PlateSection>}
         {!loading && cards.length > 0 && (
           <PlateSection title={Locale.label("mobile.card.cards")}>
             <RowList>{cards.map((t) => <TaskRow key={t.id} task={t} onOpen={setOpen} />)}</RowList>

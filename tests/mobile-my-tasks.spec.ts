@@ -268,6 +268,31 @@ test.describe.serial("Mobile my cards and tasks", () => {
     }
   });
 
+  // ChurchAppsSupport#1806: the "Open card" email link for a card assigned to someone else opens the card in the app.
+  test("a card deep link for someone else's card opens it in the app", async ({ page }) => {
+    const card = await (await ctx.post(`${API}/doing/tasks/addToWorkflow`, {
+      headers,
+      data: { workflowId: "WFL00000002", stepId: "WFS00000005", associatedWith: { type: "person", id: "PER00000080", label: "Donald Clark" } }
+    })).json();
+    const othersCardId = card.id;
+    await ctx.post(`${API}/doing/tasks/${othersCardId}/reassign`, { headers, data: { assignedToType: "person", assignedToId: "PER00000027", assignedToLabel: "Michael Davis" } });
+    let leftForAdmin = false;
+    await page.route((url) => url.pathname.endsWith("/login") && !!url.searchParams.get("returnUrl"), (route) => { leftForAdmin = true; return route.fulfill({ contentType: "text/html", body: "<h1>B1 Admin</h1>" }); });
+    try {
+      await page.goto(`/mobile/myTasks?task=${othersCardId}`);
+      await expect(mobileSignedInChrome(page)).toBeVisible({ timeout: 30000 });
+      const sheet = page.getByRole("dialog");
+      await expect(sheet.getByRole("heading", { name: "Donald Clark" })).toBeVisible({ timeout: 30000 });
+      await expect(sheet.getByText("Assigned to", { exact: true })).toBeVisible();
+      await expect(sheet.getByText("Michael Davis", { exact: true })).toBeVisible();
+      await expect(page.getByText("Nothing is assigned to you right now.")).toHaveCount(0);
+      expect(leftForAdmin).toBe(false);
+      await expect(page).toHaveURL(/\/mobile\/myTasks/);
+    } finally {
+      await ctx.post(`${API}/doing/tasks/${othersCardId}/remove`, { headers, data: {} });
+    }
+  });
+
   // ChurchAppsSupport#1635: tapping a "New Assignment" notification did nothing.
   test("a task assignment notification opens the task", async ({ page }) => {
     const marker = `New Assignment: Call Donald Clark about ushers ${Date.now()}`;

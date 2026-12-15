@@ -122,6 +122,10 @@ const CardSheet = ({ task, onClose }: { task: TaskInterface; onClose: () => void
   const outcomes = (board.data?.routes || []).filter((r) => r.stepId === card.stepId && r.trigger === "onComplete");
   const routesReady = !canViewBoard || board.isFetched;
   const contactItems = useContactItems(card);
+  // A card opened from a link may be someone else's; the Api lets only Tasks Edit or the assignee complete or snooze it.
+  const context = useContext(UserContext);
+  const personId = context?.userChurch?.person?.id || UserHelper.currentUserChurch?.person?.id;
+  const canChange = UserHelper.checkAccess(Permissions.doingApi.tasks.edit) || (card.assignedToType?.toLowerCase() === "person" && !!card.assignedToId && card.assignedToId === personId);
 
   const run = async (path: string, body: Record<string, unknown>, close: boolean) => {
     setBusy(true);
@@ -145,24 +149,27 @@ const CardSheet = ({ task, onClose }: { task: TaskInterface; onClose: () => void
         { label: Locale.label("mobile.card.due"), value: card.dueDate ? DateHelper.prettyDate(new Date(card.dueDate)) : undefined },
         { label: Locale.label("mobile.card.snoozedUntilLabel"), value: isSnoozed(card) ? <span data-testid="card-snoozed-until">{DateHelper.prettyDate(new Date(card.snoozedUntil as Date))}</span> : undefined },
         { label: Locale.label("mobile.card.about"), value: card.associatedWithLabel || card.associatedWithId ? <AboutParty task={card} /> : undefined },
+        { label: Locale.label("mobile.card.assignedTo"), value: card.assignedToLabel ? <AssignedTo task={card} /> : undefined },
         ...contactItems,
         { label: Locale.label("mobile.card.created"), value: card.dateCreated ? DateHelper.prettyDateTime(new Date(card.dateCreated)) : undefined }
       ]} />
 
-      <Box sx={{ mt: "16px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-        {outcomes.length === 0 && routesReady && (
-          <Button variant="contained" disabled={busy} onClick={() => run("complete", {}, true)}>{Locale.label("mobile.card.complete")}</Button>
-        )}
-        {outcomes.map((o) => (
-          <Button key={o.id} variant="contained" disabled={busy} onClick={() => run("complete", { routeId: o.id }, true)}>{o.label}</Button>
-        ))}
-      </Box>
-      <Box sx={{ mt: "12px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
-        <Typography component="span" sx={{ fontSize: 14, color: tc.textSecondary, mr: "4px" }}>{Locale.label("mobile.card.snooze")}</Typography>
-        {SNOOZE_DAYS.map((d) => (
-          <Button key={d} size="small" variant="outlined" disabled={busy} onClick={() => run("snooze", { days: d }, false)}>{snoozeLabel(d)}</Button>
-        ))}
-      </Box>
+      {canChange && <>
+        <Box sx={{ mt: "16px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+          {outcomes.length === 0 && routesReady && (
+            <Button variant="contained" disabled={busy} onClick={() => run("complete", {}, true)}>{Locale.label("mobile.card.complete")}</Button>
+          )}
+          {outcomes.map((o) => (
+            <Button key={o.id} variant="contained" disabled={busy} onClick={() => run("complete", { routeId: o.id }, true)}>{o.label}</Button>
+          ))}
+        </Box>
+        <Box sx={{ mt: "12px", display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
+          <Typography component="span" sx={{ fontSize: 14, color: tc.textSecondary, mr: "4px" }}>{Locale.label("mobile.card.snooze")}</Typography>
+          {SNOOZE_DAYS.map((d) => (
+            <Button key={d} size="small" variant="outlined" disabled={busy} onClick={() => run("snooze", { days: d }, false)}>{snoozeLabel(d)}</Button>
+          ))}
+        </Box>
+      </>}
       {error && <Typography sx={{ color: tc.error, fontSize: 14, mt: "8px" }}>{error}</Typography>}
 
       <NotesBlock task={card} onCreated={(conversationId) => { setCard((c) => ({ ...c, conversationId })); invalidateMyTasks(queryClient); }} />
