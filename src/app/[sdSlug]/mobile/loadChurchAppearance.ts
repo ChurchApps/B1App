@@ -1,4 +1,5 @@
 import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
+import { churchLookupTtl } from "@/helpers/publicSite";
 
 export interface ChurchAppearance {
   churchId?: string;
@@ -19,7 +20,7 @@ export async function loadChurchAppearance(sdSlug: string): Promise<ChurchAppear
   try {
     const churchRes = await fetch(
       `${base}/churches/lookup/?subDomain=${encodeURIComponent(sdSlug)}`,
-      { next: { revalidate: 3600 } }
+      { next: { revalidate: churchLookupTtl(3600) } }
     );
     if (!churchRes.ok) return {};
     const church = await churchRes.json();

@@ -4,7 +4,7 @@ import type { AppearanceInterface } from "@churchapps/apphelper";
 import { GlobalStyleInterface, PageInterface } from "./interfaces";
 import { cache, startTransition } from "react";
 import { revalidate } from "@/app/actions";
-import { isPublicSiteHidden } from "./publicSite";
+import { churchLookupTtl, isPublicSiteHidden } from "./publicSite";
 import { notFound } from "next/navigation";
 
 export interface ColorsInterface { primary: string, contrast: string, header: string }
@@ -49,11 +49,11 @@ export interface ConfigurationInterface {
 const CONFIG_REVALIDATE_SECONDS = process.env.NODE_ENV === "production" ? 300 : 0;
 
 
-export const fetchCached = async <T>(path: string, apiName: string, tag: string): Promise<T> => {
+export const fetchCached = async <T>(path: string, apiName: string, tag: string, revalidate = CONFIG_REVALIDATE_SECONDS): Promise<T> => {
   const apiConfig = ApiHelper.getConfig(apiName);
   if (!apiConfig) throw new Error("Unconfigured API: " + apiName);
   const url = apiConfig.url + path;
-  const response = await fetch(url, { next: { revalidate: CONFIG_REVALIDATE_SECONDS, tags: [tag] } } as RequestInit);
+  const response = await fetch(url, { next: { revalidate, tags: [tag] } } as RequestInit);
   if (!response.ok) throw new Error(response.status + " " + response.statusText + " for " + url);
   return response.json();
 };
@@ -81,7 +81,7 @@ export class ConfigHelper {
   static load = cache(async (keyName: string, navCategory: string = "b1Tab"): Promise<ConfigurationInterface> => {
     // Without a subdomain the lookup hits //churches/lookup/ and 404s (Sentry B1-APP-95/94).
     if (!keyName) throw new Error("ConfigHelper.load called without a church subdomain");
-    const church: ChurchInterface = await fetchCached("/churches/lookup/?subDomain=" + keyName, "MembershipApi", keyName);
+    const church: ChurchInterface = await fetchCached("/churches/lookup/?subDomain=" + keyName, "MembershipApi", keyName, churchLookupTtl(CONFIG_REVALIDATE_SECONDS));
     // An unknown subdomain comes back as {} (200). Every later call would ask for /…/undefined (Sentry B1-APP-EP).
     if (!church?.id) notFound();
     const siteId = (church as ChurchInterface & { siteId?: string }).siteId || "";
