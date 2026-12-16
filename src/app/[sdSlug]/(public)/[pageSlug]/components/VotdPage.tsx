@@ -7,7 +7,7 @@ import DownloadIcon from "@mui/icons-material/Download";
 import { Locale } from "@churchapps/apphelper";
 import { DateHelper } from "@churchapps/helpers";
 import { useState, useEffect } from "react";
-import { getDayOfYear, loadDailyVerse, type DailyVerse } from "../../../mobile/helpers/dailyVerses";
+import { dailyReference, getDayOfYear, loadDailyVerse, type DailyVerse } from "../../../mobile/helpers/dailyVerses";
 import { AutoScrollStrip } from "@/components/elements/AutoScrollStrip";
 import { downloadVerseImage, groupByMonth, pastDatesThisYear, shareVerseImage, shareVerseText, type ShareResult } from "../../../mobile/helpers/shareVerse";
 
@@ -98,12 +98,17 @@ export function VotdPage({ churchName }: { churchName?: string }) {
 
   const togglePast = () => {
     if (past) { setPast(null); return; }
-    const dates = pastDatesThisYear();
-    setPast(dates.map((date) => ({ date, verse: null })));
-    Promise.all(dates.map((d) => loadDailyVerse(d).catch((): DailyVerse | null => null))).then((verses) => {
-      setPast((current) => (current ? dates.map((date, i) => ({ date, verse: verses[i] })) : current));
-    });
+    setPast(pastDatesThisYear().map(date => ({ date, verse: dailyReference(date) })));
   };
+
+  useEffect(() => {
+    if (!selected || selected.verse?.text) return;
+    let cancelled = false;
+    loadDailyVerse(selected.date).then(verse => {
+      if (!cancelled && verse.text) setSelected({ date: selected.date, verse });
+    });
+    return () => { cancelled = true; };
+  }, [selected]);
 
   return (
     <Container sx={{ py: 3 }}>
@@ -124,7 +129,7 @@ export function VotdPage({ churchName }: { churchName?: string }) {
             </Grid>
             <Grid size={{ xs: 12, md: 5 }}>
               <Typography data-testid="votd-today-text" sx={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: { xs: 22, md: 28 }, lineHeight: 1.4 }}>
-                {verse ? <>&ldquo;{verse.text}&rdquo;</> : null}
+                {verse?.text ? <>&ldquo;{verse.text}&rdquo;</> : null}
               </Typography>
               {verse && <Typography sx={{ mt: 1.5, fontWeight: 600 }}>{verse.reference}</Typography>}
               <Typography sx={{ mt: 0.5, color: "text.secondary" }}>{longDate(today)}</Typography>
@@ -190,7 +195,7 @@ export function VotdPage({ churchName }: { churchName?: string }) {
               <Typography id="votd-day-title" sx={{ color: "text.secondary" }}>{longDate(selected.date)}</Typography>
               {selected.verse && (
                 <>
-                  <Typography sx={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 22, lineHeight: 1.4, mt: 1 }}>&ldquo;{selected.verse.text}&rdquo;</Typography>
+                  <Typography sx={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 22, lineHeight: 1.4, mt: 1 }}>{selected.verse.text && <>&ldquo;{selected.verse.text}&rdquo;</>}</Typography>
                   <Typography sx={{ mt: 1, fontWeight: 600 }}>{selected.verse.reference}</Typography>
                 </>
               )}

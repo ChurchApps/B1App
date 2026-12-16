@@ -111,7 +111,7 @@
       "specs": ["stream-countdown.spec.ts", "realtime-stream-chat.spec.ts", "mobile-content.spec.ts", "public-built-in.spec.ts"]
     },
     "bible": {
-      "src": ["src/app/[sdSlug]/(public)/[pageSlug]/components/BiblePage.tsx", "src/app/[sdSlug]/(public)/[pageSlug]/components/VotdPage.tsx", "src/app/[sdSlug]/mobile/components/screens/BiblePage.tsx", "src/app/[sdSlug]/mobile/components/screens/VotdPage.tsx", "src/app/[sdSlug]/mobile/components/screens/LessonsPage.tsx", "src/app/[sdSlug]/mobile/votd-image/**", "src/app/[sdSlug]/mobile/helpers/dailyVerses.ts", "src/app/[sdSlug]/mobile/helpers/shareVerse.ts", "src/helpers/bibleLink.ts"],
+      "src": ["src/app/[sdSlug]/(public)/[pageSlug]/components/BiblePage.tsx", "src/app/[sdSlug]/(public)/[pageSlug]/components/VotdPage.tsx", "src/app/[sdSlug]/mobile/components/screens/BiblePage.tsx", "src/app/[sdSlug]/mobile/components/screens/VotdPage.tsx", "src/app/[sdSlug]/mobile/components/screens/LessonsPage.tsx", "src/app/[sdSlug]/mobile/votd-image/**", "src/app/[sdSlug]/mobile/helpers/dailyVerses.ts", "src/app/[sdSlug]/mobile/helpers/dailyReferences.json", "src/app/[sdSlug]/mobile/helpers/shareVerse.ts", "src/helpers/bibleLink.ts"],
       "specs": ["public-built-in.spec.ts", "mobile-content.spec.ts", "seo.spec.ts"]
     },
     "blog": {
