@@ -267,7 +267,8 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
   const MAIN_API = process.env.API_BASE || "http://localhost:8084";
   const DEMO_PERSON_ID = "PER00000082";
   const CONVERTED_NOTE = "Converted at current exchange rates";
-  const rates: Record<string, number> = { EUR: 0.8 };
+  const useLiveRates = process.env.LIVE_EXCHANGE_RATES === "1";
+  const fixedRates: Record<string, number> = { EUR: 0.8 };
   let batchId: string;
   let expectedYtd: string;
   let expectedAllTime: string;
@@ -289,15 +290,30 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const batchRes = await ctx.post(`${MAIN_API}/giving/donationbatches`, { ...auth, data: [{ name: "Zacchaeus Euro Gift", batchDate: today }] });
+    expect(batchRes.ok()).toBeTruthy();
     batchId = (await batchRes.json())[0].id;
     const donationRes = await ctx.post(`${MAIN_API}/giving/donations`, {
       ...auth,
       data: [{ batchId, personId: DEMO_PERSON_ID, donationDate: today, amount: 100, currency: "eur", method: "Card", status: "complete" }]
     });
+    expect(donationRes.ok()).toBeTruthy();
     const donationId = (await donationRes.json())[0].id;
-    await ctx.post(`${MAIN_API}/giving/funddonations`, { ...auth, data: [{ donationId, fundId: "FUN00000001", amount: 100 }] });
+    const fundRes = await ctx.post(`${MAIN_API}/giving/funddonations`, { ...auth, data: [{ donationId, fundId: "FUN00000001", amount: 100 }] });
+    expect(fundRes.ok()).toBeTruthy();
 
-    const gifts: any[] = await (await ctx.get(`${MAIN_API}/giving/donations/my`, auth)).json();
+    let rates = fixedRates;
+    if (useLiveRates) {
+      const ratesRes = await ctx.get(`${MAIN_API}/giving/donations/exchange-rates`, auth);
+      expect(ratesRes.ok()).toBeTruthy();
+      const table = await ratesRes.json();
+      expect(table.base).toBe("usd");
+      expect(table.rates?.EUR, "Api could not load EUR rates from Frankfurter").toBeGreaterThan(0);
+      rates = table.rates;
+    }
+
+    const giftsRes = await ctx.get(`${MAIN_API}/giving/donations/my`, auth);
+    expect(giftsRes.ok()).toBeTruthy();
+    const gifts: any[] = await giftsRes.json();
     const year = new Date().getFullYear();
     const amountOf = (d: any) => Number(d.fund?.amount ?? d.amount ?? 0);
     const converted = (d: any) => ((d.currency || "usd").toLowerCase() === "usd" ? amountOf(d) : Number((amountOf(d) / rates[d.currency.toUpperCase()]).toFixed(2)));
@@ -318,9 +334,10 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
   });
 
   test.beforeEach(async ({ page }) => {
+    if (useLiveRates) return;
     await page.route("**/giving/donations/exchange-rates", (route) => route.fulfill({
       headers: { "Access-Control-Allow-Origin": "*" },
-      json: { base: "usd", rates }
+      json: { base: "usd", rates: fixedRates }
     }));
   });
 

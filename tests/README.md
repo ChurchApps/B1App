@@ -1,5 +1,7 @@
 # Tests
 
+The mixed-currency giving browser specs use a fixed exchange rate by default. With outbound access to Frankfurter from the local Api, set `LIVE_EXCHANGE_RATES=1` when running `mobile-donate.spec.ts` to exercise the real exchange-rate endpoint.
+
 Three tiers, picked by when they run:
 
 | Tier | When | Command |
