@@ -5,6 +5,9 @@ import { DEMO_CHURCH } from "./helpers/fixtures";
 const API = process.env.API_BASE || "http://localhost:8084";
 const BASE_URL = process.env.BASE_URL || "http://grace.localtest.me:3301";
 
+// The registered-event test inserts a new earliest event for the same member.
+test.describe.configure({ mode: "default" });
+
 // The demo church's nav has no Groups/Plans links, and Home only teases features the church turned on.
 test.describe.serial("Mobile home teasers", () => {
   let ctx: APIRequestContext;

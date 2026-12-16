@@ -73,7 +73,13 @@ test.describe("Mobile sign-in with an emailed code", () => {
     await page.clock.install();
     await openEmailCode(page);
     await expect.poll(() => requested.length, { timeout: 20000 }).toBe(1);
-    await page.clock.runFor(31_000);
+    // React schedules each tick after rendering the previous one. Wait for the
+    // code screen first, then advance the clock between renders.
+    await expect(page.getByRole("button", { name: /Resend in/ })).toBeDisabled();
+    await expect.poll(async () => {
+      await page.clock.runFor(1000);
+      return page.getByRole("button", { name: "Resend code" }).isVisible();
+    }, { intervals: [10], timeout: 10000 }).toBe(true);
     await page.getByText("Resend code").click();
     await expect.poll(() => requested.length, { timeout: 20000 }).toBe(2);
     expect(resetCalls).toEqual([]);

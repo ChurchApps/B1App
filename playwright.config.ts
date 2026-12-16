@@ -19,9 +19,14 @@ const messagingSocket = process.env.NEXT_PUBLIC_MESSAGING_API_SOCKET || "ws://lo
 // silently slowing it down.
 const useDevServer = !!process.env.PW_DEV_SERVER;
 
+// These files change site settings, save the same member's full profile or
+// modify the same join request. Serial blocks alone do not coordinate separate files.
+const sharedFixtureSpecs = /(hide-public-site|mobile-profile(-household-edit|-edit-no-approval|-remove-photo)?|mobile-donate|mobile-groups-join(-requests)?)\.spec\.ts$/;
+
 export default defineConfig({
   testDir: "./tests",
-  testMatch: /.*\.spec\.ts/,
+  // Playwright ignores positional file filters on project dependencies.
+  testMatch: process.env.PW_AFFECTED_SPECS ? JSON.parse(process.env.PW_AFFECTED_SPECS) : /.*\.spec\.ts/,
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
@@ -69,6 +74,9 @@ export default defineConfig({
       env: {
         ...(useDevServer ? {} : { PW_NO_ISR: "1" }),
         NEXT_PUBLIC_STAGE: "dev",
+        // Google reCAPTCHA v2 public test site key for the local guest donation forms.
+        NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
+        NEXT_PUBLIC_BYPASS_RECAPTCHA: "true",
         NEXT_PUBLIC_API_BASE: apiBase,
         NEXT_PUBLIC_LESSONS_API: lessonsApiBase,
         // Localhost socket for consolidated subscription stack and cross-user realtime tests
@@ -83,9 +91,8 @@ export default defineConfig({
   projects: [
     {
       // Use test.describe.serial(...) for dependent test chains.
-      // hide-public-site turns the church site off for the whole file; keep it out of this project.
       name: "chromium",
-      testIgnore: /hide-public-site\.spec\.ts/,
+      testIgnore: sharedFixtureSpecs,
       use: {
         ...devices["Desktop Chrome"],
         headless: true
@@ -93,10 +100,10 @@ export default defineConfig({
       fullyParallel: true
     },
     {
-      // Runs after the other specs so a hidden public site cannot blank their pages or sitemap.
       name: "hidden-site",
       dependencies: ["chromium"],
-      testMatch: /hide-public-site\.spec\.ts/,
+      workers: 1,
+      testMatch: sharedFixtureSpecs,
       use: {
         ...devices["Desktop Chrome"],
         headless: true

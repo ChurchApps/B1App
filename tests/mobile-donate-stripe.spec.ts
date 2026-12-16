@@ -240,10 +240,12 @@ test.describe.serial("Stripe member donations (real test-mode charges)", () => {
 test.describe("Stripe guest (unauthenticated) donation", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  // Needs NEXT_PUBLIC_BYPASS_RECAPTCHA=true and live Stripe test keys.
-  test.fixme("a guest can donate with the test card", async ({ page }) => {
+  test("a guest can donate with the test card", async ({ page }) => {
     const diag = captureDiagnostics(page);
+    const gatewayResponse = page.waitForResponse((res) => res.url().includes("/giving/donate/gateways/"));
     await page.goto("/mobile/donate");
+    const { gateways } = await (await gatewayResponse).json();
+    test.skip(gateways?.length !== 1 || gateways[0].provider !== "Stripe" || !gateways[0].publicKey?.startsWith("pk_test_"), "Requires the demo Stripe test gateway");
     await page.locator('input[name="firstName"]').waitFor({ state: "visible", timeout: 30000 });
     await page.locator('input[name="firstName"]').fill("Guest");
     await page.locator('input[name="lastName"]').fill("Donor");
@@ -254,7 +256,13 @@ test.describe("Stripe guest (unauthenticated) donation", () => {
     await page.frameLocator('iframe[title="Secure expiration date input frame"]').locator('[name="exp-date"]').fill("1234");
     await page.frameLocator('iframe[title="Secure CVC input frame"]').locator('[name="cvc"]').fill("123");
 
-    await page.getByRole("button", { name: "Donate", exact: true }).click();
+    // The three hosted fields report completion asynchronously to the parent page.
+    await expect(page.locator(".StripeElement--complete")).toHaveCount(3);
+    const donate = page.getByRole("button", { name: "Donate", exact: true });
+    await donate.focus();
+    const charge = page.waitForResponse((res) => res.url().includes("/giving/donate/charge") && res.request().method() === "POST", { timeout: 45000 });
+    await donate.press("Enter");
+    expect((await charge).ok()).toBeTruthy();
 
     let ok = true;
     await expect(page.getByText(/thank you/i).first()).toBeVisible({ timeout: 45000 }).catch(() => { ok = false; });

@@ -21,6 +21,21 @@ describe("isNoindexStage", () => {
     assert.equal(isNoindexStage("demo"), true);
     assert.equal(isNoindexStage("prod"), false);
     assert.equal(isNoindexStage(""), false);
-    assert.equal(isNoindexStage(undefined), false);
+  });
+
+  it("uses the configured stage only when one is not supplied", () => {
+    const env = process.env;
+    try {
+      process.env = { ...env };
+      delete process.env.NEXT_STAGE;
+      delete process.env.NEXT_PUBLIC_STAGE;
+      assert.equal(isNoindexStage(), false);
+      process.env.NEXT_STAGE = "staging";
+      assert.equal(isNoindexStage(), true);
+      process.env.NEXT_PUBLIC_STAGE = "prod";
+      assert.equal(isNoindexStage(), false);
+    } finally {
+      process.env = env;
+    }
   });
 });

@@ -60,7 +60,7 @@ test.describe.serial("My Registrations: answer the event's questions later", () 
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel(QUESTION).fill("Large");
     const linked = page.waitForResponse((r) => r.url().includes(`/registrations/${regId}`) && r.request().method() === "PUT", { timeout: 20000 });
-    await dialog.getByRole("button", { name: /^Save$/i }).click();
+    await dialog.getByRole("button", { name: /^Submit$/i }).click();
     expect((await linked).ok()).toBeTruthy();
 
     await expect(answer).toHaveCount(0, { timeout: 15000 });
