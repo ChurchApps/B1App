@@ -284,10 +284,12 @@ test.describe("Registration status and messages", () => {
   test("registering again for an event shows the server's reason", async ({ page }) => {
     const eventId = await createEvent(page, a, { title: "Already Registered " + Date.now() });
     try {
-      const reg = await apiPost(page, "/content/registrations/register", { churchId: CHURCH, eventId, personId: a.personId }, a);
-      expect(reg.ok(), "registered the demo member").toBeTruthy();
       await page.goto("/mobile/register/" + eventId);
       await page.getByRole("button", { name: /Continue/i }).click();
+      // Register in another tab after the client-side duplicate check, exercising the server refusal.
+      await expect(page.getByRole("button", { name: /Complete Registration/i })).toBeVisible();
+      const reg = await apiPost(page, "/content/registrations/register", { churchId: CHURCH, eventId, personId: a.personId }, a);
+      expect(reg.ok(), "registered the demo member").toBeTruthy();
       await page.getByRole("button", { name: /Complete Registration/i }).click();
       await expect(page.getByText("Already registered for this event")).toBeVisible({ timeout: 20000 });
       await expect(page.getByText(/Registration failed/)).toHaveCount(0);

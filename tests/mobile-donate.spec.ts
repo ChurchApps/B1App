@@ -1,6 +1,9 @@
 import { test, expect, request, type APIRequestContext, type Page } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
 
+// These groups change the same church settings, including the statement year.
+test.describe.configure({ mode: "default" });
+
 test.describe("Mobile donate", () => {
   test("donate page loads for authenticated user", async ({ page }) => {
     await page.goto("/mobile/donate");

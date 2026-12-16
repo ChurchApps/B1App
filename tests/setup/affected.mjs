@@ -129,5 +129,7 @@ const files = full ? [] : [...picked].sort().map((s) => `${specDir}/${s}`);
 if (args.includes("--list")) { console.log(full ? "(all specs)" : files.join("\n")); process.exit(0); }
 
 console.log(full ? "running every spec" : `running ${files.length} of ${allSpecs.length} spec files`);
+// Apply the same file selection to the chromium dependency of the shared settings specs.
+if (files.length) process.env.PW_AFFECTED_SPECS = JSON.stringify(files.map((file) => "**/" + file));
 const r = spawnSync("npx", ["playwright", "test", ...files, ...passThrough], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
 process.exit(r.status ?? 1);

@@ -43,3 +43,35 @@ describe("EventProcessor.expandEventsForMonth", () => {
     assert.equal(result[0].end, undefined);
   });
 });
+
+describe("EventProcessor month boundaries", () => {
+  it("keeps the last overnight occurrence when UNTIL is in the prior month", () => {
+    const start = new Date(2026, 10, 1, 22);
+    const end = new Date(2026, 10, 2, 2);
+    const events = EventProcessor.updateTime([{ start, end, recurrenceRule: "FREQ=DAILY;UNTIL=20261130T230000Z" }]);
+    const result = EventProcessor.expandEventsForMonth(events, december);
+    assert.deepEqual(starts(result), [new Date(2026, 10, 30, 22).getTime()]);
+  });
+
+  it("does not turn an event with no start into a new occurrence today", () => {
+    assert.deepEqual(EventProcessor.updateTime([{ id: "missing" }, null, { start: "bad" }]), []);
+  });
+});
+
+describe("mobile recurring calendar dates", () => {
+  it("applies date-only exceptions even after a malformed exception list", () => {
+    const daily = { start: new Date(2026, 11, 1, 9), recurrenceRule: "FREQ=DAILY;COUNT=3" };
+    const events = EventProcessor.updateTime([{ ...daily, exceptionDates: "[]" }, { ...daily, exceptionDates: ["2026-12-02"] }]);
+    const result = EventProcessor.expandEventsForMonth(events, december);
+    assert.deepEqual(result.map((e) => new Date(e.start!).getDate()), [1, 2, 3, 1, 3]);
+  });
+
+  it("keeps the exclusive all-day end on the right day across spring and fall", () => {
+    for (const start of [new Date(2026, 2, 1), new Date(2026, 9, 25)]) {
+      const offset = (days: number) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + days);
+      const event = { start, end: offset(1), allDay: true, recurrenceRule: "FREQ=WEEKLY;COUNT=2" };
+      const results = EventProcessor.expandEventsForMonth([event], offset(7));
+      assert.equal(results.at(-1)?.end?.getTime(), offset(8).getTime());
+    }
+  });
+});

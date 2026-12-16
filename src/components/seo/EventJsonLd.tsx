@@ -1,7 +1,7 @@
 import React from "react";
 import { EventHelper } from "@churchapps/helpers";
 import type { EventInterface, ChurchInterface } from "@churchapps/helpers";
-import { buildOccurrences, type Occurrence } from "@/helpers/EventOccurrences";
+import { buildOccurrences, eventPageId, type Occurrence } from "@/helpers/EventOccurrences";
 import { fetchCached, type ConfigurationInterface } from "@/helpers/ConfigHelper";
 import type { PageInterface } from "@/helpers/interfaces";
 import { collectCuratedCalendarIds } from "./pageElements";
@@ -41,10 +41,13 @@ export async function EventJsonLd({ config, pageData, sdSlug }: Props) {
     if (calendarIds.length === 0) return null;
 
     const eventMap = new Map<string, EventInterface>();
-    for (const calendarId of calendarIds) {
-      const events = await fetchCached<EventInterface[]>("/curatedEvents/public/calendar/" + church.id + "/" + calendarId, "ContentApi", sdSlug);
-      if (Array.isArray(events)) {
-        for (const event of events) if (event?.id && !eventMap.has(event.id)) eventMap.set(event.id, event);
+    const calendars = await Promise.all(calendarIds.map((calendarId) =>
+      fetchCached<EventInterface[]>("/curatedEvents/public/calendar/" + church.id + "/" + calendarId, "ContentApi", sdSlug).catch(() => null)));
+    for (const events of calendars) {
+      if (!Array.isArray(events)) continue;
+      for (const event of events) {
+        const id = event && eventPageId(event);
+        if (id && !eventMap.has(id)) eventMap.set(id, event);
       }
     }
     if (eventMap.size === 0) return null;

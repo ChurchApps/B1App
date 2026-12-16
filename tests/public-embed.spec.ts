@@ -146,13 +146,14 @@ test.describe("Embed pages: content", () => {
 
   test("an embed page reports its height, and only its height, to the page that frames it", async ({ page }) => {
     // A same-origin page stands in for the church's website: 'self' is always an allowed frame ancestor.
-    await page.route("**/embed-host-test", (route) => route.fulfill({
-      contentType: "text/html",
-      body: `<!doctype html><title>Host</title>
-<iframe id="b1" src="/embed/forms/FRM00000004" title="Form" style="width:100%;border:0" height="50"></iframe>
-<script>window.b1Messages = []; window.addEventListener("message", function (e) { window.b1Messages.push({ origin: e.origin, data: e.data }); });</script>`
-    }));
-    await page.goto("/embed-host-test");
+    // A synthetic route response has no loopback address, so Chromium blocks its local iframe.
+    await page.goto("/robots.txt");
+    await page.evaluate(() => {
+      const host = window as unknown as { b1Messages: HostMessage[] };
+      host.b1Messages = [];
+      window.addEventListener("message", (e) => host.b1Messages.push({ origin: e.origin, data: e.data }));
+      document.body.innerHTML = '<iframe id="b1" src="/embed/forms/FRM00000004" title="Form" style="width:100%;border:0" height="50"></iframe>';
+    });
     await expect(page.frameLocator("#b1").getByTestId("embed-page")).toBeVisible({ timeout: 30000 });
 
     const heights = () => page.evaluate(() => (window as unknown as { b1Messages: HostMessage[] }).b1Messages.filter((m) => m.data?.type === "b1-embed-height"));

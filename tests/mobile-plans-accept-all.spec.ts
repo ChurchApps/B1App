@@ -57,7 +57,8 @@ test.describe("Mobile plans Accept all", () => {
 
     await needsReply.getByTestId("plans-accept-all").click();
     await expect(needsReply.getByText(/AcceptAll Usher|AcceptAll Greeter/)).toHaveCount(0, { timeout: 15000 });
-    await expect(page.getByRole("alert")).toHaveCount(0);
+    // Next's route announcer is also an alert, even when empty.
+    await expect(needsReply.getByRole("alert")).toHaveCount(0);
     expect(await statusOf(ids[0])).toBe("Accepted");
     expect(await statusOf(ids[1])).toBe("Accepted");
   });

@@ -110,7 +110,9 @@ test.describe.serial("Registration payment options (pay later, deposit, self-can
     await item.getByRole("button", { name: /Complete payment/i }).click();
     await expect(page.getByTestId("reg-total")).toHaveText("$150.00", { timeout: 20000 });
     const select = page.getByTestId("reg-payment-method-select");
-    if (!(await select.count())) await fillStripeCard(page);
+    // The balance total renders before payment methods finish loading.
+    await expect(select.or(page.locator(STRIPE_CARD_FRAME)).first()).toBeVisible({ timeout: 20000 });
+    if (!(await select.isVisible())) await fillStripeCard(page);
     await page.getByTestId("reg-pay-button").click();
     await expect.poll(async () => Number((await myReg(page, eventId))?.amountPaid), { timeout: 60000 }).toBe(200);
   });

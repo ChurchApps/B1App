@@ -7,6 +7,9 @@ import { apiCall, getApi, type ApiHandle } from "./helpers/api";
 const MAIN_API = process.env.API_BASE || "http://localhost:8084";
 const URL_PATH = "/spec-group-only";
 
+// Both tests use the same page. Create and delete it once across storage states.
+test.describe.configure({ mode: "default" });
+
 let api: ApiHandle;
 let pageId: string | undefined;
 
