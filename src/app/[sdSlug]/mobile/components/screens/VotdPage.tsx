@@ -10,7 +10,7 @@ import { DateHelper } from "@churchapps/helpers";
 import type { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
 import { BackVerb, PageHead, Plate, PlateSection, Row, RowList, Sheet, TextLink, useSliceView } from "../kit";
-import { getDayOfYear, loadDailyVerse, type DailyVerse } from "../../helpers/dailyVerses";
+import { dailyReference, getDayOfYear, loadDailyVerse, type DailyVerse } from "../../helpers/dailyVerses";
 import { downloadVerseImage, groupByMonth, pastDatesThisYear, shareVerseImage, shareVerseText, type ShareResult } from "../../helpers/shareVerse";
 
 const daysAgo = (n: number) => {
@@ -42,7 +42,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
   const [shareMessage, setShareMessage] = useState<string | null>(null);
   const [week, setWeek] = useState<{ date: Date; verse: DailyVerse }[]>([]);
   const [selected, setSelected] = useState<{ date: Date; verse: DailyVerse } | null>(null);
-  const [past, setPast] = useState<{ date: Date; verse: DailyVerse | null }[]>([]);
+  const [past, setPast] = useState<{ date: Date; verse: DailyVerse }[]>([]);
   const [view, setView] = useSliceView();
   const showPast = view === "past";
 
@@ -72,14 +72,17 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
 
   useEffect(() => {
     if (!showPast || day === null) return;
+    setPast(pastDatesThisYear().map(date => ({ date, verse: dailyReference(date) })));
+  }, [showPast, day]);
+
+  useEffect(() => {
+    if (!selected || selected.verse.text) return;
     let cancelled = false;
-    const dates = pastDatesThisYear();
-    setPast(dates.map((date) => ({ date, verse: null })));
-    Promise.all(dates.map((d) => loadDailyVerse(d).catch((): DailyVerse | null => null))).then((verses) => {
-      if (!cancelled) setPast(dates.map((date, i) => ({ date, verse: verses[i] })));
+    loadDailyVerse(selected.date).then(verse => {
+      if (!cancelled && verse.text) setSelected({ date: selected.date, verse });
     });
     return () => { cancelled = true; };
-  }, [showPast, day]);
+  }, [selected]);
 
   const imageUrl = useMemo(() => (day === null ? "" : `https://votd.org/v1/${day}/${shape}.jpg`), [day, shape]);
   const showImage = !!imageUrl && !imageError;
@@ -132,7 +135,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
             {selected.date.toLocaleDateString(DateHelper.locale, { weekday: "long", month: "long", day: "numeric" })}
           </Typography>
           <Typography sx={{ fontFamily: mobileTheme.fonts.serif, fontStyle: "italic", fontSize: 19, lineHeight: "28px", color: tc.text }}>
-            &ldquo;{selected.verse.text}&rdquo;
+            {selected.verse.text && <>&ldquo;{selected.verse.text}&rdquo;</>}
           </Typography>
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", mt: "16px" }}>
             {shareActions(selected.verse, getDayOfYear(selected.date))}
@@ -156,7 +159,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
                   <Row
                     key={entry.date.toDateString()}
                     data-testid="votd-past-row"
-                    onClick={entry.verse ? () => setSelected({ date: entry.date, verse: entry.verse! }) : undefined}
+                    onClick={() => setSelected(entry)}
                     title={shortDate(entry.date)}
                     subtitle={entry.verse?.reference}
                     chevron
@@ -193,7 +196,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
           {verse && (
             <>
               <Typography sx={{ fontFamily: mobileTheme.fonts.serif, fontStyle: "italic", fontSize: 24, lineHeight: "34px", color: tc.text, maxWidth: 640 }}>
-                &ldquo;{verse.text}&rdquo;
+                {verse.text && <>&ldquo;{verse.text}&rdquo;</>}
               </Typography>
               <Typography sx={{ mt: "8px", fontSize: 14, fontWeight: 600, color: tc.textSecondary }}>
                 {verse.reference}
@@ -210,7 +213,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
                   data-testid="votd-week-row"
                   onClick={() => setSelected(entry)}
                   title={entry.verse.reference}
-                  subtitle={`${shortDate(entry.date)} · ${entry.verse.text}`}
+                  subtitle={[shortDate(entry.date), entry.verse.text].filter(Boolean).join(" · ")}
                   chevron
                 />
               ))}

@@ -5,7 +5,7 @@ export type ShareResult = "shared" | "copied" | "downloaded" | "failed" | "cance
 
 const isAbort = (e: unknown) => (e as Error)?.name === "AbortError";
 
-export const verseShareText = (verse: DailyVerse | null) => (verse ? `"${verse.text}" — ${verse.reference}` : "Verse of the Day");
+export const verseShareText = (verse: DailyVerse | null) => (verse?.text ? `"${verse.text}" — ${verse.reference}` : verse?.reference || "Verse of the Day");
 
 export const verseImageUrl = (day: number, shape: string) => `https://votd.org/v1/${day}/${shape}.jpg`;
 
