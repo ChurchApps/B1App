@@ -261,12 +261,13 @@ test.describe.serial("Mobile donate statement disclaimer and statement year", ()
 });
 
 // Mixed-currency giving: each gift keeps its own currency in the history list, but the Year-to-Date and
-// history totals are converted into the church currency (USD on Grace) with the Api's own exchange rates.
-// The expected figures are rebuilt from the Api's gifts + read-only rate table, so they follow the live rate.
+// history totals are converted into the church currency (USD on Grace). Use a fixed rate
+// table so these browser assertions can run without contacting the exchange rate provider.
 test.describe.serial("Mobile donate mixed-currency totals", () => {
   const MAIN_API = process.env.API_BASE || "http://localhost:8084";
   const DEMO_PERSON_ID = "PER00000082";
   const CONVERTED_NOTE = "Converted at current exchange rates";
+  const rates: Record<string, number> = { EUR: 0.8 };
   let batchId: string;
   let expectedYtd: string;
   let expectedAllTime: string;
@@ -296,14 +297,10 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
     const donationId = (await donationRes.json())[0].id;
     await ctx.post(`${MAIN_API}/giving/funddonations`, { ...auth, data: [{ donationId, fundId: "FUN00000001", amount: 100 }] });
 
-    const table = await (await ctx.get(`${MAIN_API}/giving/donations/exchange-rates`, auth)).json();
-    expect(table.base).toBe("usd");
-    expect(table.rates?.EUR, "Api could not load EUR rates from frankfurter").toBeGreaterThan(0);
-
     const gifts: any[] = await (await ctx.get(`${MAIN_API}/giving/donations/my`, auth)).json();
     const year = new Date().getFullYear();
     const amountOf = (d: any) => Number(d.fund?.amount ?? d.amount ?? 0);
-    const converted = (d: any) => ((d.currency || "usd").toLowerCase() === "usd" ? amountOf(d) : Number((amountOf(d) / table.rates[d.currency.toUpperCase()]).toFixed(2)));
+    const converted = (d: any) => ((d.currency || "usd").toLowerCase() === "usd" ? amountOf(d) : Number((amountOf(d) / rates[d.currency.toUpperCase()]).toFixed(2)));
     const thisYear = gifts.filter((d) => new Date(d.donationDate).getFullYear() === year);
     expectedYtd = usd(thisYear.reduce((sum, d) => sum + converted(d), 0));
     rawYtd = usd(thisYear.reduce((sum, d) => sum + amountOf(d), 0));
@@ -318,6 +315,13 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
     const auth = await apiAuth(ctx);
     await ctx.delete(`${MAIN_API}/giving/donationbatches/${batchId}`, auth);
     await ctx.dispose();
+  });
+
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/giving/donations/exchange-rates", (route) => route.fulfill({
+      headers: { "Access-Control-Allow-Origin": "*" },
+      json: { base: "usd", rates }
+    }));
   });
 
   test("Giving plate year-to-date total converts the euro gift and says so", async ({ page }) => {
