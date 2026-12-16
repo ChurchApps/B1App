@@ -208,10 +208,10 @@ test.describe("Mobile group event share", () => {
       await expect(page.locator("main").getByText(title)).toBeVisible({ timeout: 20000 });
       const share = page.getByTestId(`group-event-share-${eventId}`).first();
       await expect(share).toBeVisible();
-      await share.scrollIntoViewIfNeeded();
-      await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
+      // Click auto-scrolls and retries if the calendar remounts while data loads.
       await share.click();
       await expect(page.getByText("Link copied to clipboard")).toBeVisible();
+      await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
       const copied = await page.evaluate(() => (window as any).__copied as string);
       expect(copied).toContain(title);
       expect(copied).toMatch(new RegExp(`/events/${eventId}$`));
@@ -251,20 +251,29 @@ test.describe("Mobile group event registration (leader)", () => {
     await dialog.getByLabel(/^Capacity$/).fill("42");
     await dialog.getByLabel(/^Tags$/).fill("e2e,test");
 
+    const saving = page.waitForResponse(r => new URL(r.url()).pathname === "/content/events" && r.request().method() === "POST");
     await dialog.getByRole("button", { name: /^Save$/ }).click();
-    await expect(dialog).toBeHidden({ timeout: 10000 });
+    const saved = await saving;
+    expect(saved.ok()).toBeTruthy();
+    const eventId = (await saved.json())[0]?.id;
+    expect(eventId).toBeTruthy();
+    try {
+      await expect(dialog).toBeHidden({ timeout: 10000 });
+      // A recurring event may be listed before ours and opens a different dialog.
+      const editEvent = page.getByRole("button", { name: /^Edit event$/i });
+      const card = page.locator("main div").filter({ hasText: titleMarker }).filter({ has: editEvent }).last();
+      await expect(card).toBeVisible({ timeout: 15000 });
+      await card.getByRole("button", { name: /^Edit event$/i }).click();
 
-    const eventRow = page.locator("main").getByText(titleMarker).first();
-    await eventRow.waitFor({ state: "visible", timeout: 15000 });
-    const editBtn = page.getByRole("button", { name: /^Edit event$/i }).first();
-    await editBtn.click();
-
-    const editDialog = page.getByRole("dialog");
-    await expect(editDialog).toBeVisible({ timeout: 5000 });
-    // Locale key renders "Edit event" (lowercase) vs. "New Event"; use case-insensitive match.
-    await expect(editDialog.getByText(/^Edit event$/i)).toBeVisible();
-    await expect(editDialog.getByRole("switch", { name: /Registration/i })).toBeChecked();
-    await expect(editDialog.getByLabel(/^Capacity$/)).toHaveValue("42");
+      const editDialog = page.getByRole("dialog");
+      await expect(editDialog.getByText(/^Edit event$/i)).toBeVisible();
+      await expect(editDialog.getByTestId("event-title-input")).toHaveValue(titleMarker);
+      await expect(editDialog.getByRole("switch", { name: /Registration/i })).toBeChecked();
+      await expect(editDialog.getByLabel(/^Capacity$/)).toHaveValue("42");
+    } finally {
+      const headers = await membershipHeaders(page.request);
+      await page.request.delete(`${MAIN_API}/content/events/${eventId}`, { headers });
+    }
   });
 });
 

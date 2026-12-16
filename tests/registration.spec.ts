@@ -312,8 +312,12 @@ test.describe("Registration page in the visitor's time zone", () => {
 
   test("shows the event time in local time without a hydration error", async ({ page }) => {
     await page.goto("/register/EVT00000015");
-    // VBS starts 2027-03-10 09:00 UTC, which is 3:00 AM in Chicago.
-    await expect(page.locator("h1", { hasText: "Vacation Bible School" }).locator("xpath=following-sibling::*[1]")).toContainText("3:00 AM", { timeout: 15000 });
+    // Demo event dates move with each reset. Convert the seeded instant in the visitor's zone.
+    const response = await page.request.get(API_BASE + "/content/events/public/" + CHURCH_ID + "/EVT00000015");
+    expect(response.ok()).toBeTruthy();
+    const start = new Date((await response.json()).start);
+    const localTime = start.toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
+    await expect(page.locator("h1", { hasText: "Vacation Bible School" }).locator("xpath=following-sibling::*[1]")).toContainText(localTime, { timeout: 15000 });
     await page.waitForTimeout(1500);
     const overlay = await page.evaluate(() => document.querySelector("nextjs-portal")?.shadowRoot?.textContent || "");
     expect(overlay).not.toMatch(/Hydration failed/);

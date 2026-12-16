@@ -16,7 +16,7 @@ const cache = new Map<string, { site: string | null; exp: number }>();
 // Kept short because the admin's revalidate call can't clear this per-instance map; dev/test read it fresh.
 interface SiteSettings { hidden: boolean; frameAncestors: string[] }
 const NO_SETTINGS: SiteSettings = { hidden: false, frameAncestors: [] };
-const SETTINGS_TTL = process.env.NODE_ENV === "production" ? 60_000 : 0;
+const SETTINGS_TTL = process.env.NODE_ENV === "production" && !process.env.PW_NO_ISR ? 60_000 : 0;
 const settingsCache = new Map<string, { settings: SiteSettings; exp: number }>();
 
 export const config = { matcher: ["/((?!_next/|api/|.*\\..*).*)", "/sitemap.xml", "/robots.txt", "/manifest.webmanifest"] };
@@ -44,6 +44,14 @@ const cacheSettings = (subDomain: string, settings: SiteSettings) => {
   return settings;
 };
 
+// A confirmed miss is an empty object. Let malformed or truncated responses
+// reach the caller's fallback without persisting them as a miss.
+const readLookup = async (response: Response) => {
+  const data = await response.json();
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid site lookup response");
+  return data;
+};
+
 // One lookup serves the hidden-site gate and the embed frame policy. Only confirmed answers are cached; 5xx blips
 // and errors serve the site rather than lock everyone out, and leave embed routes on the default frame policy.
 const loadSiteSettings = async (subDomain: string): Promise<SiteSettings> => {
@@ -53,11 +61,11 @@ const loadSiteSettings = async (subDomain: string): Promise<SiteSettings> => {
     const churchRes = await fetch(apiBase() + "/churches/lookup/?subDomain=" + encodeURIComponent(subDomain), { signal: AbortSignal.timeout(3000) });
     if (churchRes.status === 404) return cacheSettings(subDomain, NO_SETTINGS);
     if (!churchRes.ok) return NO_SETTINGS;
-    const church = await churchRes.json().catch((): null => null);
+    const church = await readLookup(churchRes);
     if (!church?.id) return cacheSettings(subDomain, NO_SETTINGS);
     const settingsRes = await fetch(apiRoot() + "/content/settings/public/" + encodeURIComponent(church.id), { signal: AbortSignal.timeout(3000) });
     if (!settingsRes.ok) return NO_SETTINGS;
-    const settings = await settingsRes.json().catch((): null => null);
+    const settings = await readLookup(settingsRes);
     return cacheSettings(subDomain, { hidden: isPublicSiteHidden(settings), frameAncestors: embedFrameAncestors(settings?.embedDomains) });
   } catch { return NO_SETTINGS; }
 };
@@ -80,7 +88,7 @@ const lookupSite = async (host: string) => {
     try {
       const res = await fetch(apiBase() + "/domains/public/lookup/" + encodeURIComponent(host), { signal: AbortSignal.timeout(3000) });
       if (res.ok) {
-        const data = await res.json().catch((): null => null);
+        const data = await readLookup(res);
         if (data?.subDomain) entry.site = data.subDomain + ".b1.church";
         entry.exp = Date.now() + CACHE_TTL;
         if (cache.size >= CACHE_MAX) cache.clear();

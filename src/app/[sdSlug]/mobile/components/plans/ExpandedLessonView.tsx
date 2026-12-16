@@ -92,7 +92,8 @@ export const ExpandedLessonView: React.FC<Props> = ({ instructions, lessonName, 
     const container = scrollContainerRef.current;
     const target = document.getElementById(domId);
     if (container && target) {
-      container.scrollTo({ top: offsetInContainer(container, target) - 8, behavior: "smooth" });
+      // A smooth scroll reports intermediate sections and can redirect a second tap back to the first target.
+      container.scrollTo({ top: offsetInContainer(container, target) - 8, behavior: "instant" });
     }
   };
 

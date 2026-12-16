@@ -63,7 +63,11 @@ test.describe("Event location on the public event page", () => {
       const rooms = page.getByTestId("event-rooms");
       await expect(location).toHaveText("City Park, shelter 3");
       await expect(rooms).toContainText("Sanctuary");
-      expect((await location.boundingBox())!.y).toBeLessThan((await rooms.boundingBox())!.y);
+      // The public page can remount during hydration, briefly detaching either row.
+      await expect.poll(async () => {
+        const [place, booked] = await Promise.all([location.boundingBox(), rooms.boundingBox()]);
+        return place && booked ? booked.y - place.y : 0;
+      }, { message: "The location should appear above the booked rooms" }).toBeGreaterThan(0);
 
       const icsHref = await page.getByTestId("event-add-to-calendar").getAttribute("href");
       const ics = await ctx.get(icsHref!);

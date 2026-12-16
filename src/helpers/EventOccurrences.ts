@@ -1,24 +1,40 @@
 import { EventHelper } from "@churchapps/helpers";
 import type { EventInterface } from "@churchapps/helpers";
+import { exceptionDayKeys, recurrenceBounds } from "./recurrenceDates.js";
 
 export interface Occurrence { event: EventInterface; start: Date; end: Date; }
 
 // Expands recurring events into concrete dates within [now, windowEnd]; call EventHelper.ensureInitialized() first.
 export const buildOccurrences = (events: EventInterface[], now: Date, windowEnd: Date, perEvent = 5): Occurrence[] => {
   const result: Occurrence[] = [];
+  if (perEvent <= 0 || windowEnd < now) return result;
+  // EventHelper builds the rule in floating UTC. Search whole local days and
+  // check the actual timestamps below, including across daylight saving changes.
+  const through = new Date(Date.UTC(windowEnd.getFullYear(), windowEnd.getMonth(), windowEnd.getDate(), 23, 59, 59, 999));
   for (const event of events) {
-    if (!event.start) continue;
+    if (!event?.start) continue;
     const baseStart = new Date(event.start);
-    if (isNaN(baseStart.getTime())) continue;
+    if (isNaN(baseStart.getTime()) || baseStart > windowEnd) continue;
     const baseEnd = event.end ? new Date(event.end) : new Date(baseStart.getTime() + 60 * 60 * 1000);
-    const durationMs = Math.max(0, baseEnd.getTime() - baseStart.getTime());
+    if (isNaN(baseEnd.getTime())) continue;
 
     if (event.recurrenceRule) {
-      let dates: Date[] = [];
-      try { dates = EventHelper.getRange(event, new Date(now.getTime() - durationMs), windowEnd) || []; } catch { dates = []; }
-      const excluded = new Set((event.exceptionDates || []).map((d) => EventHelper.calendarDateKey(d)));
-      for (const d of dates.filter((d) => !excluded.has(EventHelper.calendarDateKey(d))).slice(0, perEvent)) {
-        result.push({ event, start: d, end: new Date(d.getTime() + durationMs) });
+      const { earliest, endFor } = recurrenceBounds(baseStart, baseEnd, event.allDay, now);
+      const from = new Date(Date.UTC(earliest.getFullYear(), earliest.getMonth(), earliest.getDate()));
+      const excluded = exceptionDayKeys(event.exceptionDates);
+      let remaining = perEvent;
+      try {
+        // Stop expanding as soon as the requested number of occurrences is found.
+        EventHelper.getFullRRule(event).between(from, through, true, (date: Date) => {
+          const start = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), baseStart.getHours(), baseStart.getMinutes(), baseStart.getSeconds());
+          if (start > windowEnd) return false;
+          const end = endFor(start);
+          if (end < now || excluded.has(EventHelper.calendarDateKey(start))) return true;
+          result.push({ event, start, end });
+          return --remaining > 0;
+        });
+      } catch {
+        // Skip malformed recurrence rules.
       }
     } else if (baseEnd >= now) {
       result.push({ event, start: baseStart, end: baseEnd });

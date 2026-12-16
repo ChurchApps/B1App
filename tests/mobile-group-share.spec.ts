@@ -9,6 +9,14 @@ const GROUP_SLUG = "adult-bible-class";
 test.describe("Mobile group share", () => {
   test("shows the group link as a QR code and copies it", async ({ page }) => {
     await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+    // Chromium does not expose the clipboard on HTTP *.localtest.me origins.
+    await page.addInitScript(() => {
+      if (navigator.clipboard) return;
+      let text = "";
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async (value: string) => { text = value; }, readText: async () => text }
+      });
+    });
     await page.goto(`/mobile/groups/${GROUP_ID}`);
     await page.getByTestId("group-share-button").click();
     const sheet = page.getByTestId("group-share-sheet");

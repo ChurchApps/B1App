@@ -187,9 +187,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/apphelper@npm:^1.17.2":
-  version: 1.17.2
-  resolution: "@churchapps/apphelper@npm:1.17.2"
+"@churchapps/apphelper@npm:^1.18.0":
+  version: 1.18.0
+  resolution: "@churchapps/apphelper@npm:1.18.0"
   dependencies:
     "@emotion/cache": "npm:^11.14.0"
     "@emotion/react": "npm:^11.14.0"
@@ -243,7 +243,7 @@ __metadata:
       optional: true
     react-google-recaptcha:
       optional: true
-  checksum: 10c0/80caa1a7816b599e06f4f0a1b46f519f03043c75a8c3b34d77048f0448d0b7d73ae1d36f299ea581c7b8ba02b1e111d537cf3990b7a3959d84485dd029ebcb22
+  checksum: 10c0/9e3a45bf91d4d595a1cbb2be1e231b43f25d882083fa977458cc6cb848572dd86e9fbb4f6a3de197d81afb046332aac0e003dc4cde250cac1c47125fd9c75e4e
   languageName: node
   linkType: hard
 
@@ -254,9 +254,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@churchapps/helpers@npm:^2.18.2":
-  version: 2.18.2
-  resolution: "@churchapps/helpers@npm:2.18.2"
+"@churchapps/helpers@npm:^2.18.3":
+  version: 2.18.3
+  resolution: "@churchapps/helpers@npm:2.18.3"
   dependencies:
     dayjs: "npm:^1.11.20"
   peerDependencies:
@@ -264,7 +264,7 @@ __metadata:
   peerDependenciesMeta:
     rrule:
       optional: true
-  checksum: 10c0/0287dc46f3aa1f477a5101fd44845aa90e2a5e457cdac8d2972954a949ab354d6be4489c76c3c04fde5086055105ca4405f32eae370055b6043e06f1df3ddf02
+  checksum: 10c0/00d61beaf19a26fc6edb4043a84963dded748be9646bfef0ffae54695dffdbea177cbe7e052625c96e236dc8aa4f1bb9c286f796ad4db6b630e64afc7fa27cf2
   languageName: node
   linkType: hard
 
@@ -4190,9 +4190,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "b1-app@workspace:."
   dependencies:
-    "@churchapps/apphelper": "npm:^1.17.2"
+    "@churchapps/apphelper": "npm:^1.18.0"
     "@churchapps/content-providers": "npm:^0.18.4"
-    "@churchapps/helpers": "npm:^2.18.2"
+    "@churchapps/helpers": "npm:^2.18.3"
     "@emotion/react": "npm:^11.14.0"
     "@emotion/styled": "npm:^11.14.1"
     "@mui/icons-material": "npm:^7.3.11"

@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { ApiHelper } from "@churchapps/apphelper";
-import { EnvironmentHelper } from "@/helpers";
-import { loadPublicSiteHidden } from "@/helpers/publicSiteServer";
+import { loadPublicSiteInfo } from "@/helpers/publicSiteServer";
 import { pageTreePath } from "@/helpers/pageTreePath";
 import { buildOccurrences, eventPageId } from "@/helpers/EventOccurrences";
 import { collectCuratedCalendarIds } from "@/components/seo/pageElements";
@@ -28,9 +27,9 @@ const getBaseUrl = (request: NextRequest, sdSlug: string) => {
 
 export async function GET(request: NextRequest, context: { params: Promise<{ sdSlug: string }> }) {
   const { sdSlug } = await context.params;
-  EnvironmentHelper.init();
   const base = getBaseUrl(request, sdSlug);
-  if (await loadPublicSiteHidden(sdSlug)) {
+  const { church, hidden } = await loadPublicSiteInfo(sdSlug);
+  if (hidden) {
     return new Response("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n</urlset>", { headers: { "Content-Type": "application/xml", "X-Robots-Tag": "noindex, nofollow" } });
   }
   // path -> lastmod (YYYY-MM-DD) when we know when it last changed
@@ -48,33 +47,30 @@ export async function GET(request: NextRequest, context: { params: Promise<{ sdS
     const membershipApi = ApiHelper.getConfig("MembershipApi")?.url;
     const contentApi = ApiHelper.getConfig("ContentApi")?.url;
     const doingApi = ApiHelper.getConfig("DoingApi")?.url;
-    const churchResponse = await fetch(membershipApi + "/churches/lookup/?subDomain=" + sdSlug, { next: { revalidate: 3600, tags: [sdSlug] } } as RequestInit);
-    const church = churchResponse.ok ? await churchResponse.json() : null;
     if (church?.id) {
-      const siteId = church?.siteId || "";
-      // Endpoint added alongside this route; older API deploys 404 and we fall back to the home page.
-      const pagesResponse = await fetch(contentApi + "/pages/public/" + church.id + (siteId ? "?siteId=" + siteId : ""), { next: { revalidate: 3600, tags: [sdSlug] } } as RequestInit);
-      let pages: SitemapPage[] = [];
-      if (pagesResponse.ok) {
-        pages = await pagesResponse.json();
+      const siteId = church.siteId || "";
+      // Independent optional feeds. One unavailable module should not remove other pages.
+      const [pagesResult, posts, redirects, sermons, groups, signupPlans] = await Promise.all([
+        getJson(contentApi + "/pages/public/" + church.id + (siteId ? "?siteId=" + siteId : "")).catch(() => null),
+        siteId ? null : getJson(contentApi + "/posts/public/" + church.id + "?pageSize=50").catch(() => null),
+        getJson(contentApi + "/redirects/public/" + church.id).catch(() => null),
+        getJson(contentApi + "/sermons/public/" + church.id).catch(() => null),
+        getJson(membershipApi + "/groups/public/" + church.id + "/list").catch(() => null),
+        getJson(doingApi + "/plans/public/signup/" + church.id).catch(() => null)
+      ]);
+      const pages: SitemapPage[] = Array.isArray(pagesResult) ? pagesResult : [];
+      if (Array.isArray(pagesResult)) {
         // Without a home page "/" redirects to /mobile (see (public)/page.tsx), which robots.txt disallows.
         if (!pages.some((p) => p.url === "/")) urls.delete("/");
         pages.forEach((p) => { if (p.url?.startsWith("/")) urls.set(p.url, undefined); });
       }
-      if (!siteId) {
-        const postsResponse = await fetch(contentApi + "/posts/public/" + church.id + "?pageSize=50", { next: { revalidate: 3600, tags: [sdSlug] } } as RequestInit);
-        if (postsResponse.ok) {
-          const posts: SitemapPost[] = await postsResponse.json();
-          if (Array.isArray(posts) && posts.length > 0) {
-            const dates = posts.map((p) => toDate(p.publishDate)).filter(Boolean) as string[];
-            urls.set("/blog", dates.sort().pop());
-            posts.forEach((p) => { if (p.slug) urls.set("/blog/" + p.slug, toDate(p.publishDate)); });
-          }
-        }
+      if (Array.isArray(posts) && posts.length > 0) {
+        const dates = posts.map((p: SitemapPost) => toDate(p.publishDate)).filter(Boolean) as string[];
+        urls.set("/blog", dates.sort().pop());
+        posts.forEach((p: SitemapPost) => { if (p.slug) urls.set("/blog/" + p.slug, toDate(p.publishDate)); });
       }
       // A saved redirect replaces a built-in page (see [pageSlug]/page.tsx), so the old path stays out.
-      const redirects: SitemapRedirect[] | null = await getJson(contentApi + "/redirects/public/" + church.id).catch(() => null);
-      const redirected = new Set((Array.isArray(redirects) ? redirects : []).map((r) => (r.fromPath || "").toLowerCase()));
+      const redirected = new Set((Array.isArray(redirects) ? redirects : []).map((r: SitemapRedirect) => (r.fromPath || "").toLowerCase()));
       const addBuiltIn = (path: string, lastmod?: string) => { if (!urls.has(path) && !redirected.has(path)) urls.set(path, lastmod); };
 
       // Event pages are only linked from the calendar tiles, which render in the browser.
@@ -90,9 +86,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ sdS
         occurrences.forEach((o) => { const id = eventPageId(o.event); if (id) urls.set("/events/" + encodeURIComponent(id), undefined); });
       }
 
-      const sermons: SitemapSermon[] | null = await getJson(contentApi + "/sermons/public/" + church.id);
       if (Array.isArray(sermons)) {
-        const recent = sermons
+        const recent = (sermons as SitemapSermon[])
           .filter((s) => s.id)
           .sort((a, b) => new Date(b.publishDate || 0).getTime() - new Date(a.publishDate || 0).getTime())
           .slice(0, 50);
@@ -101,9 +96,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ sdS
       }
 
       // The built-in groups and volunteer pages are only worth listing when they have something on them.
-      const groups = await getJson(membershipApi + "/groups/public/" + church.id + "/list").catch(() => null);
       if (Array.isArray(groups) && groups.length > 0) addBuiltIn("/groups");
-      const signupPlans = await getJson(doingApi + "/plans/public/signup/" + church.id).catch(() => null);
       if (Array.isArray(signupPlans) && signupPlans.length > 0) addBuiltIn("/volunteer");
     }
   } catch { /* fall back to home page only */ }

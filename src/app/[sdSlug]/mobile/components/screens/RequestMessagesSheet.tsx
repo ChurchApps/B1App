@@ -47,7 +47,15 @@ export const RequestMessagesSheet = ({ eventId, title, onClose }: Props) => {
       {isLoading
         ? <Skeleton variant="rounded" height={96} />
         : (
-          <Box data-testid="request-messages">
+          <Box
+            data-testid="request-messages"
+            onMouseDown={(event) => {
+              // Blurring the composer collapses its formatting row and moves Send out from under the pointer.
+              const focused = document.activeElement;
+              if (focused instanceof HTMLTextAreaElement && event.currentTarget.contains(focused)
+                && event.target instanceof Element && event.target.closest("button")) event.preventDefault();
+            }}
+          >
             <Notes key={conversationId || "new"} context={context as UserContextInterface} conversationId={conversationId} createConversation={createConversation} noDisplayBox maxHeight={320} />
           </Box>
         )}
