@@ -29,6 +29,11 @@ const isChurchImage = ({ url }: { url: URL }) =>
 export const isMobilePath = (pathname: string) => /\/mobile(\/|$)/.test(pathname);
 
 export const mobileRuntimeCaching: RuntimeCaching[] = [
+  // Leave hosted Bible responses out of both API and same-origin caches.
+  {
+    matcher: ({ url }) => /^\/(?:api\/)?content\/bibles(?:\/|$)/.test(url.pathname),
+    handler: new NetworkOnly()
+  },
   // Never cache auth exchanges.
   {
     matcher: isAuthApi,

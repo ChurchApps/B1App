@@ -59,10 +59,10 @@ const loadSiteSettings = async (subDomain: string): Promise<SiteSettings> => {
   if (cached && cached.exp >= Date.now()) return cached.settings;
   try {
     const churchRes = await fetch(apiBase() + "/churches/lookup/?subDomain=" + encodeURIComponent(subDomain), { signal: AbortSignal.timeout(3000) });
-    if (churchRes.status === 404) return cacheSettings(subDomain, NO_SETTINGS);
+    if (churchRes.status === 404) return SELF_HOSTED ? NO_SETTINGS : cacheSettings(subDomain, NO_SETTINGS);
     if (!churchRes.ok) return NO_SETTINGS;
     const church = await readLookup(churchRes);
-    if (!church?.id) return cacheSettings(subDomain, NO_SETTINGS);
+    if (!church?.id) return SELF_HOSTED ? NO_SETTINGS : cacheSettings(subDomain, NO_SETTINGS);
     const settingsRes = await fetch(apiRoot() + "/content/settings/public/" + encodeURIComponent(church.id), { signal: AbortSignal.timeout(3000) });
     if (!settingsRes.ok) return NO_SETTINGS;
     const settings = await readLookup(settingsRes);

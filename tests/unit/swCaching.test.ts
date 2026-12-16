@@ -242,6 +242,15 @@ describe("caches the public pages change must not disturb", () => {
     assert.deepEqual(await cachesHolding(loginUrl), []);
   });
 
+  it("never stores hosted or proxied Bible text in the service worker", async () => {
+    for (const origin of ["https://api.churchapps.org", SW_ORIGIN + "/api"]) {
+      const url = origin + "/content/bibles/9879dbb7cfe39e4d-01/verses/MAT.5.6-MAT.5.6";
+      const result = await handle(new Request(url), serving("[]"));
+      assert.equal(result.strategy, "NetworkOnly");
+      assert.deepEqual(await cachesHolding(url), []);
+    }
+  });
+
   it("still routes content API reads through the api-content cache", async () => {
     const contentUrl = "https://api.b1.church/ContentApi/pages/grace";
     const result = await handle(new Request(contentUrl), serving("[]"));
