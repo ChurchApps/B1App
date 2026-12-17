@@ -221,7 +221,7 @@ test.describe.serial("Upcoming events scrolling layout", () => {
     // Two tiles and the 24px gap fill the row.
     const halfRowGap = () => strip.evaluate((el) => Math.abs((el.firstElementChild as HTMLElement).offsetWidth - (el.clientWidth - 24) / 2));
     await expect.poll(halfRowGap, { timeout: 15000 }).toBeLessThanOrEqual(2);
-    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect.poll(() => strip.evaluate((el) => el.scrollWidth > el.clientWidth), { message: "strip overflows once tiles finish layout" }).toBe(true);
     const ratio = await tiles.first().locator("div").first().evaluate((el) => el.getBoundingClientRect().width / el.getBoundingClientRect().height);
     expect(ratio).toBeCloseTo(16 / 9, 1);
   });
@@ -259,7 +259,7 @@ test.describe.serial("Group list scrolling layout", () => {
     await expect.poll(() => tiles.count(), { timeout: 30000 }).toBe(3);
     const rowTops = () => tiles.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     await expect.poll(async () => new Set(await rowTops()).size, { message: "all cards share one row", timeout: 15000 }).toBe(1);
-    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect.poll(() => strip.evaluate((el) => el.scrollWidth > el.clientWidth), { message: "strip overflows once tiles finish layout" }).toBe(true);
     await page.mouse.move(0, 0);
     await expect.poll(() => strip.evaluate((el) => el.scrollLeft), { timeout: 15000 }).toBeGreaterThan(0);
   });
@@ -296,7 +296,7 @@ test.describe.serial("Groups browser scrolling layout", () => {
     await expect.poll(() => tiles.count(), { timeout: 30000 }).toBe(3);
     const rowTops = () => tiles.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
     await expect.poll(async () => new Set(await rowTops()).size, { message: "all cards share one row", timeout: 15000 }).toBe(1);
-    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    await expect.poll(() => strip.evaluate((el) => el.scrollWidth > el.clientWidth), { message: "strip overflows once tiles finish layout" }).toBe(true);
     await page.mouse.move(0, 0);
     await expect.poll(() => strip.evaluate((el) => el.scrollLeft), { timeout: 15000 }).toBeGreaterThan(0);
   });
