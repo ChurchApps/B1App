@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { RRuleEditor } from "@churchapps/apphelper/website";
+import { editorRecurrenceRule } from "@/helpers/recurrenceDates.js";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
 import { navigateBack } from "../util";
@@ -216,7 +217,7 @@ export const RequestEventPage = ({ config }: Props) => {
           {switchRow(Locale.label("mobile.requests.recurring"), recurring, toggleRecurring)}
           {recurring && (
             <Grid container spacing={1}>
-              <RRuleEditor start={rruleStartDate} rRule={rRule || ""} onChange={(next: string) => setRRule(next)} />
+              <RRuleEditor start={rruleStartDate} rRule={editorRecurrenceRule(rRule, rruleStartDate)} onChange={(next: string) => setRRule(next)} />
             </Grid>
           )}
           {error && <Typography sx={{ color: tc.error, fontSize: 14 }}>{error}</Typography>}
