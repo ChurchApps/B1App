@@ -1,14 +1,9 @@
+import { fixtureDate } from "./helpers/api";
 import { test, expect, APIRequestContext } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
 
 // The pickup-code and stale-group-link cases both check Emma in and clear her visits, so run this file in order on one worker.
 test.describe.configure({ mode: "default" });
-
-// The disposable SQLite API stores visits using UTC, even on an evening run in a US time zone.
-async function visitDate(request: APIRequestContext, api: string) {
-  const health = await (await request.get(api + "/health")).json();
-  return health.disposableSQLite === true ? health.timestamp.slice(0, 10) : new Date().toLocaleDateString("en-CA");
-}
 
 test.describe("Mobile checkin", () => {
   test("checkin page loads with logged-in chrome", async ({ page }) => {
@@ -71,7 +66,7 @@ test.describe("Mobile checkin pickup code", () => {
   };
 
   const clearTodaysVisits = async (request: APIRequestContext, jwt: string) => {
-    const today = await visitDate(request, API);
+    const today = await fixtureDate(request);
     const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers: { Authorization: "Bearer " + jwt } })).json();
     for (const v of Array.isArray(visits) ? visits : []) {
       if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers: { Authorization: "Bearer " + jwt } });
@@ -137,7 +132,7 @@ test.describe("Mobile checkin with a stale group link", () => {
   };
 
   const clearTodaysVisits = async (request: APIRequestContext, headers: any) => {
-    const today = await visitDate(request, API);
+    const today = await fixtureDate(request);
     const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers })).json();
     for (const v of Array.isArray(visits) ? visits : []) {
       if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers });
@@ -219,7 +214,7 @@ test.describe("Mobile checkin volunteer ratio", () => {
 
   const clearTodaysVisits = async (request: APIRequestContext) => {
     const headers = await attendanceHeaders(request);
-    const today = await visitDate(request, API);
+    const today = await fixtureDate(request);
     const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers })).json();
     for (const v of Array.isArray(visits) ? visits : []) {
       if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers });
