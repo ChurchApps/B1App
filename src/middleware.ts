@@ -115,6 +115,11 @@ export async function middleware(req: NextRequest) {
     headers.set("x-public-host", claimed);
   }
 
+  const pathname = req.nextUrl.pathname;
+  if (!SELF_HOSTED && pathname === "/install" && (publicHost || host) === "churchapps.org" && (req.method === "GET" || req.method === "HEAD")) {
+    return NextResponse.redirect("https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh", 307);
+  }
+
   let site: string | null = null;
   if (!isInternal) {
     site = await lookupSite(host);
@@ -123,7 +128,6 @@ export async function middleware(req: NextRequest) {
   // Self-hosted: whatever the host, an unmatched request renders the instance's default church.
   if (SELF_HOSTED && !site) headers.set("x-site", (process.env.DEFAULT_CHURCH_SLUG || "church") + ".b1.church");
 
-  const pathname = req.nextUrl.pathname;
   const embed = isEmbedPath(pathname);
   const gated = !isAllowedWhenPublicSiteHidden(pathname) && !hasSession(req);
   // Only an embed route may be framed by the church's own website; every other path keeps the default frame-ancestors.
