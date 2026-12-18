@@ -7,6 +7,7 @@ import type { EventExceptionInterface, EventInterface } from "@churchapps/helper
 import { mobileTheme } from "../mobileTheme";
 import { Sheet, TextLink } from "../kit";
 import { RRuleEditor } from "@churchapps/apphelper/website";
+import { editorRecurrenceRule } from "@/helpers/recurrenceDates.js";
 import { EditRecurringModal } from "../../../../../components/eventCalendar/EditRecurringModal";
 import { MarkdownEditor } from "@churchapps/apphelper/markdown";
 import { EventReminderEdit } from "./EventReminderEdit";
@@ -495,7 +496,7 @@ export const CreateEventModal = ({ open, groupId, initialDateIso, event: eventPr
             <Grid container spacing={1} sx={{ pt: 1 }}>
               <RRuleEditor
                 start={rruleStartDate}
-                rRule={rRule || ""}
+                rRule={editorRecurrenceRule(rRule, rruleStartDate)}
                 onChange={(next: string) => setRRule(next)}
               />
             </Grid>

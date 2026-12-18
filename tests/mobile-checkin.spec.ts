@@ -1,3 +1,4 @@
+import { fixtureDate } from "./helpers/api";
 import { test, expect, APIRequestContext } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
 
@@ -65,7 +66,7 @@ test.describe("Mobile checkin pickup code", () => {
   };
 
   const clearTodaysVisits = async (request: APIRequestContext, jwt: string) => {
-    const today = new Date().toLocaleDateString("en-CA");
+    const today = await fixtureDate(request);
     const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers: { Authorization: "Bearer " + jwt } })).json();
     for (const v of Array.isArray(visits) ? visits : []) {
       if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers: { Authorization: "Bearer " + jwt } });
@@ -131,7 +132,7 @@ test.describe("Mobile checkin with a stale group link", () => {
   };
 
   const clearTodaysVisits = async (request: APIRequestContext, headers: any) => {
-    const today = new Date().toLocaleDateString("en-CA");
+    const today = await fixtureDate(request);
     const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers })).json();
     for (const v of Array.isArray(visits) ? visits : []) {
       if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers });
@@ -213,7 +214,7 @@ test.describe("Mobile checkin volunteer ratio", () => {
 
   const clearTodaysVisits = async (request: APIRequestContext) => {
     const headers = await attendanceHeaders(request);
-    const today = new Date().toLocaleDateString("en-CA");
+    const today = await fixtureDate(request);
     const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers })).json();
     for (const v of Array.isArray(visits) ? visits : []) {
       if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers });
@@ -224,14 +225,15 @@ test.describe("Mobile checkin volunteer ratio", () => {
     await clearTodaysVisits(request);
     try {
       // Elementary (K-2) seeds volunteerRatio 5 / minVolunteers 1 with no volunteers checked in, so the Api answers 409 ratio.
-      const checkin = page.waitForResponse((r) => r.url().includes("/attendance/visits/checkin") && r.request().method() === "POST");
       await page.goto("/mobile/checkin");
       await page.getByTestId("select-service-" + SERVICE + "-button").click({ timeout: 30000 });
       await page.getByTestId("select-member-" + EMMA).click({ timeout: 30000 });
       await page.getByTestId("service-time-SST00000001").click();
       await page.getByText("Elementary (K-2)", { exact: true }).click({ timeout: 30000 });
-      await page.getByTestId("checkin-submit-button").click({ timeout: 30000 });
-      const resp = await checkin;
+      const [resp] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/attendance/visits/checkin") && r.request().method() === "POST"),
+        page.getByTestId("checkin-submit-button").click({ timeout: 30000 })
+      ]);
       expect(resp.status()).toBe(409);
       expect((await resp.json()).error).toBe("ratio");
       const main = page.locator("main");

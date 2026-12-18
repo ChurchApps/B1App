@@ -41,3 +41,15 @@ export function recurrenceBounds(start, end, allDay, windowStart) {
     endFor: (/** @type {Date} */ date) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + days, end.getHours(), end.getMinutes(), end.getSeconds(), end.getMilliseconds())
   };
 }
+
+// The editor parses a partial rule before assigning DTSTART. Without an explicit
+// weekday, rrule otherwise picks the day of the current UTC clock at mount.
+/**
+ * @param {string} rule
+ * @param {Date} start
+ */
+export function editorRecurrenceRule(rule, start) {
+  if (!/(?:^|;)FREQ=WEEKLY(?:;|$)/i.test(rule) || /(?:^|;)BYDAY=/i.test(rule) || !Number.isFinite(start.getTime())) return rule;
+  const weekday = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][start.getDay()];
+  return rule + ";BYDAY=" + weekday;
+}
