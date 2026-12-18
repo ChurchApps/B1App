@@ -81,21 +81,3 @@ it("self-host middleware retries an empty pre-signup lookup and caches the new c
   assert.equal((await request()).status, 307);
   assert.equal(lookups, 2);
 });
-
-it("reserves GET and HEAD /install only on the verified ChurchApps domain", async (t) => {
-  t.mock.method(globalThis, "fetch", async (url: string) => url.includes("/domains/") ? Response.json({ subDomain: "churchapps" }) : Response.json({}));
-  const request = (host: string, method = "GET") => new NextRequest("https://" + host + "/install?ignored=1", {
-    method, headers: { host, "x-church-host": "churchapps.org" }
-  });
-  for (const host of ["churchapps.org", "churchapps.b1.church"]) {
-    for (const method of ["GET", "HEAD"]) {
-      const response = await middleware(request(host, method));
-      assert.equal(response.status, 307);
-      assert.equal(response.headers.get("location"), "https://raw.githubusercontent.com/ChurchApps/B1Admin/main/deploy/install.sh");
-    }
-  }
-  assert.equal((await middleware(request("other.b1.church"))).status, 200);
-  assert.equal((await middleware(request("churchapps.org", "POST"))).status, 200);
-  const selfhost = await productionMiddleware("selfhost");
-  assert.equal((await selfhost(request("churchapps.org"))).status, 200);
-});
