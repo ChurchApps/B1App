@@ -27,6 +27,8 @@ interface Props {
 
 // Semitone of a key's root ("G", "F#m", "Bb"), or undefined when it is not a key.
 const keyIndex = (key?: string) => ChordProHelper.noteMap[(key || "").trim().replace(/\s*(m|min|minor|maj|major)$/i, "")];
+// "m" for a minor key ("Cm", "F# minor"), so changed keys stay minor.
+const minorSuffix = (key?: string) => /^[A-G][#b]?\s*(m|min|minor)$/i.test((key || "").trim()) ? "m" : "";
 
 export const SongDialog: React.FC<Props> = (props) => {
   const [arrangementKey, setArrangementKey] = React.useState<ArrangementKeyInterface | null>(null);
@@ -125,23 +127,24 @@ export const SongDialog: React.FC<Props> = (props) => {
   const getKeySelect = () => {
     const originalKey = songDetail?.keySignature;
     if (!originalKey) return null;
-    const originalIndex = ChordProHelper.noteMap[originalKey];
+    const originalIndex = keyIndex(originalKey);
     if (originalIndex === undefined) return null;
+    const suffix = minorSuffix(originalKey);
     return (
       <Box sx={{ mb: "12px" }}>
         <FilterPills
           label={Locale.label("mobile.plans.keySignature")}
           value={keyOffset}
           onChange={setKeyOffset}
-          options={ChordProHelper.noteNames.map((note: string, index: number) => ({ value: index - originalIndex, label: note }))}
+          options={ChordProHelper.noteNames.map((note: string, index: number) => ({ value: index - originalIndex, label: note + suffix }))}
         />
       </Box>
     );
   };
 
-  const libraryKeyIndex = ChordProHelper.noteMap[songDetail?.keySignature || ""];
+  const libraryKeyIndex = keyIndex(songDetail?.keySignature);
   const shownKey = libraryKeyIndex !== undefined && keyOffset !== planKeyOffset
-    ? ChordProHelper.noteNames[(((libraryKeyIndex + keyOffset) % 12) + 12) % 12]
+    ? ChordProHelper.noteNames[(((libraryKeyIndex + keyOffset) % 12) + 12) % 12] + minorSuffix(songDetail?.keySignature)
     : (arrangementKey?.keySignature || songDetail?.keySignature);
 
   const hasFiles = products?.length > 0 || links.length > 0 || arrangementFiles.length > 0;
