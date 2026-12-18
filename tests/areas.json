@@ -35,7 +35,7 @@
       "specs": ["mobile-shell*.spec.ts", "mobile-keepalive.spec.ts"]
     },
     "mobileHome": {
-      "src": ["src/app/[sdSlug]/mobile/components/DashboardPage.tsx", "src/app/[sdSlug]/mobile/components/HomeTeasers.tsx", "src/app/[sdSlug]/mobile/components/EmptyDashboardPlaceholder.tsx", "src/app/[sdSlug]/mobile/components/NewsCard.tsx", "src/app/[sdSlug]/mobile/components/SermonCard.tsx", "src/helpers/sermonList.ts", "src/app/[sdSlug]/mobile/components/screens/NewsPage.tsx", "src/app/[sdSlug]/mobile/components/details/PostDetail.tsx", "src/components/elements/AutoScrollStrip.tsx", "src/app/[sdSlug]/mobile/helpers/useAutoScroll.ts"],
+      "src": ["src/app/[sdSlug]/mobile/components/DashboardPage.tsx", "src/app/[sdSlug]/mobile/components/HomeTeasers.tsx", "src/app/[sdSlug]/mobile/votd-verse/**", "src/app/[sdSlug]/mobile/components/EmptyDashboardPlaceholder.tsx", "src/app/[sdSlug]/mobile/components/NewsCard.tsx", "src/app/[sdSlug]/mobile/components/SermonCard.tsx", "src/helpers/sermonList.ts", "src/app/[sdSlug]/mobile/components/screens/NewsPage.tsx", "src/app/[sdSlug]/mobile/components/details/PostDetail.tsx", "src/components/elements/AutoScrollStrip.tsx", "src/app/[sdSlug]/mobile/helpers/useAutoScroll.ts"],
       "specs": ["mobile-home.spec.ts", "mobile-my-tasks.spec.ts", "mobile-push-no-server-keys.spec.ts", "mobile-anonymous-events.spec.ts"]
     },
     "analytics": {
