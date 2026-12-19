@@ -8,8 +8,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
   AssignmentInterface,
   PlanInterface,
+  TimeInterface,
+  BlockoutDateInterface,
   PositionInterface
 } from "@churchapps/helpers";
+import { includesTeam, replyConflict } from "@/helpers/serviceOrder";
+import { findServingConflicts } from "@/helpers/servingConflicts";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
@@ -26,6 +30,8 @@ interface Props {
 interface AssignmentRow {
   assignmentId: string;
   planId: string;
+  team?: string;
+  deadlineHours?: number;
   planName: string;
   serviceDate: Date;
   position: string;
@@ -140,6 +146,8 @@ export const PlansPage = ({ config: _config }: Props) => {
         planId: plan.id as string,
         planName: plan.name || "Untitled plan",
         serviceDate,
+        team: position.categoryName,
+        deadlineHours: plan.signupDeadlineHours,
         position: position.name || "Position",
         status: a.status || ""
       };
@@ -174,6 +182,7 @@ export const PlansPage = ({ config: _config }: Props) => {
     try {
       await ApiHelper.post(`/assignments/${action}/${row.assignmentId}`, action === "decline" ? { declineReason } : [], "DoingApi");
       await queryClient.invalidateQueries({ queryKey: assignmentsKey });
+      queryClient.invalidateQueries({ queryKey: ["plan-detail"] });
     } catch (err) {
       setRespondError((err as Error | undefined)?.message || Locale.label("mobile.details.unableToRespond").replace("{}", action));
     } finally {
@@ -187,19 +196,46 @@ export const PlansPage = ({ config: _config }: Props) => {
     if (rows.length < 2 || respondingId) return;
     setRespondingId(ACCEPT_ALL);
     setRespondError("");
-    let accepted = 0;
-    for (const row of rows) {
-      try {
-        await ApiHelper.post(`/assignments/accept/${row.assignmentId}`, [], "DoingApi");
-        accepted++;
-      } catch {
-        // Keep going; the count below reports what's left.
-      }
-    }
+    const skipped: string[] = [];
     try {
+      const ids = [...new Set(upcomingRows.map((row) => row.planId))];
+      const [times, dates]: [TimeInterface[], BlockoutDateInterface[]] = await Promise.all([
+        ApiHelper.get("/times/plans?planIds=" + ids.join(","), "DoingApi"),
+        ApiHelper.get("/blockoutdates/my", "DoingApi")
+      ]);
+      if (!Array.isArray(times) || !Array.isArray(dates)) throw new Error("Missing serving data");
+      const blocks = dates.map((d) => ({ startDate: DateHelper.toDate(d.startDate!), endDate: d.endDate && DateHelper.toDate(d.endDate) }));
+      const forRow = (row: AssignmentRow) => {
+        const all = times.filter((t) => t.planId === row.planId);
+        const matching = all.filter((t) => includesTeam(t, row.team));
+        return matching.length ? matching : all.filter((t) => !t.teams && !t.teamList?.length);
+      };
+      const reserved = scheduled.filter((r) => ["confirmed", "accepted"].includes(normalizeStatus(r.status))).flatMap(forRow);
+      for (const row of rows) {
+        const label = row.planName + " · " + row.position + " — ";
+        const slots = forRow(row);
+        const conflict = replyConflict(slots, reserved, row.deadlineHours || 0, Date.now());
+        if (findServingConflicts(row.planId, row.serviceDate, [], blocks).blockedOut) {
+          skipped.push(label + Locale.label("mobile.details.blockedOut"));
+        } else if (conflict === "closed" || (row.deadlineHours && !slots.length)) {
+          skipped.push(label + Locale.label("mobile.details.deadlinePassed"));
+        } else if (conflict === "overlap") {
+          skipped.push(label + Locale.label("mobile.serving.scheduleOverlap"));
+        } else {
+          try {
+            await ApiHelper.post(`/assignments/accept/${row.assignmentId}`, [], "DoingApi");
+            reserved.push(...slots);
+          } catch {
+            skipped.push(label + Locale.label("mobile.details.retry"));
+          }
+        }
+      }
       await queryClient.invalidateQueries({ queryKey: assignmentsKey });
+      queryClient.invalidateQueries({ queryKey: ["plan-detail"] });
+      if (skipped.length) setRespondError([Locale.label("mobile.serving.acceptAllPartial").replace("{}", String(rows.length - skipped.length)).replace("{}", String(rows.length)), ...skipped].join("\n"));
+    } catch {
+      setRespondError(Locale.label("mobile.serving.scheduleUnavailable"));
     } finally {
-      if (accepted < rows.length) setRespondError(Locale.label("mobile.serving.acceptAllPartial").replace("{}", String(accepted)).replace("{}", String(rows.length)));
       setRespondingId("");
     }
   };
@@ -303,7 +339,7 @@ export const PlansPage = ({ config: _config }: Props) => {
             ) : undefined}
           >
             {needsReply.map(renderNeedsReply)}
-            {respondError && <Typography role="alert" sx={{ mt: "10px", fontSize: 13.5, color: tc.error }}>{respondError}</Typography>}
+            {respondError && <Typography role="alert" sx={{ whiteSpace: "pre-line", mt: "10px", fontSize: 13.5, color: tc.error }}>{respondError}</Typography>}
             <ConfirmDeclineSheet open={!!declineRow} onClose={() => setDeclineRow(null)} onConfirm={(reason) => { if (declineRow) respond(declineRow, "decline", reason); }} />
           </PlateSection>
         )}

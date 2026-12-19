@@ -1308,7 +1308,9 @@
     "serving": {
       "acceptAll": "Accept all",
       "acceptAllAccepting": "Accepting…",
-      "acceptAllPartial": "Accepted {} of {}. The rest still need your reply; try again.",
+      "acceptAllPartial": "Accepted {} of {}. Review the remaining requests individually.",
+      "scheduleOverlap": "Overlaps another assignment",
+      "scheduleUnavailable": "Unable to check your schedule. Please try again.",
       "addBlockoutTitle": "Add blockout dates",
       "addDates": "Add dates",
       "allFilter": "All",
