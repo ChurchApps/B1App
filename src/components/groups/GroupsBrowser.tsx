@@ -104,8 +104,9 @@ export const GroupsBrowser = (props: Props) => {
           {showCategory && (
             <Grid size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth size="small">
-                <InputLabel>{Locale.label("groupsPage.category", "Category")}</InputLabel>
+                <InputLabel id="groups-browser-category-label">{Locale.label("groupsPage.category", "Category")}</InputLabel>
                 <Select
+                  labelId="groups-browser-category-label"
                   label={Locale.label("groupsPage.category", "Category")}
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -121,8 +122,9 @@ export const GroupsBrowser = (props: Props) => {
           {showCampus && (
             <Grid size={{ xs: 12, md: 4 }}>
               <FormControl fullWidth size="small">
-                <InputLabel>{Locale.label("groupsPage.campus", "Campus")}</InputLabel>
+                <InputLabel id="groups-browser-campus-label">{Locale.label("groupsPage.campus", "Campus")}</InputLabel>
                 <Select
+                  labelId="groups-browser-campus-label"
                   label={Locale.label("groupsPage.campus", "Campus")}
                   value={campus}
                   onChange={(e) => setCampus(e.target.value)}
