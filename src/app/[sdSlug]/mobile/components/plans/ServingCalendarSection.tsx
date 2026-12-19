@@ -24,7 +24,7 @@ const openFeed = (feed: FeedLink) => {
 };
 
 // The member's accepted serving times as a calendar subscription; Reset link replaces the secret.
-export const ServingCalendarSection = () => {
+export const ServingCalendarSection = ({ compact = false }: { compact?: boolean } = {}) => {
   const tc = mobileTheme.colors;
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -50,6 +50,16 @@ export const ServingCalendarSection = () => {
       setBusy(false);
     }
   };
+
+  if (compact) {
+    return (
+      <PlateSection>
+        <TextLink onClick={subscribe}>{Locale.label("eventPage.addToCalendar")}</TextLink>
+        <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("mobile.serving.calendarHint")}</Typography>
+        {message && <Typography role="status">{message}</Typography>}
+      </PlateSection>
+    );
+  }
 
   return (
     <PlateSection title={Locale.label("mobile.serving.calendarTitle")} data-testid="plans-serving-calendar">
