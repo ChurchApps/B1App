@@ -9,8 +9,18 @@ import { ActionDialog } from "./ActionDialog";
 import { isAudioUrl } from "./ContentRenderer";
 import { mobileTheme } from "../mobileTheme";
 import { TextLink } from "../kit";
+import { DateHelper } from "@churchapps/apphelper";
 
 const tc = mobileTheme.colors;
+
+// Time of day an item starts: the service's start plus the elapsed seconds (matches B1 Admin's Order of Service).
+export const formatClockTime = (startTime: Date | string | undefined, totalSecs: number): string => {
+  if (!startTime) return "";
+  const d = new Date(startTime);
+  if (isNaN(d.getTime())) return "";
+  d.setSeconds(d.getSeconds() + totalSecs);
+  return d.toLocaleTimeString(DateHelper.locale, { hour: "numeric", minute: "2-digit" });
+};
 
 interface Props {
   planItem: PlanItemInterface;
@@ -19,6 +29,8 @@ interface Props {
   associatedVenueId?: string;
   ministryId?: string;
   positionLabels?: Record<string, string>;
+  serviceStartTime?: Date | string;
+  excludedIds?: Set<string>;
 }
 
 const muted = { fontSize: 13.5, lineHeight: "19px", color: tc.textSecondary, fontVariantNumeric: "tabular-nums", flex: "none" } as const;
@@ -32,6 +44,8 @@ export const PlanItem = (props: Props) => {
   const positionName = pi.positionId ? props.positionLabels?.[pi.positionId] : undefined;
   const hasProviderFields = pi.providerId && pi.providerPath && pi.providerContentPath;
   const isSong = pi.itemType === "song" || pi.itemType === "arrangementKey";
+  const isExcluded = (id?: string) => !!id && !!props.excludedIds?.has(id);
+  const excluded = isExcluded(pi.id);
 
   const getChildren = () => {
     const result: React.ReactElement[] = [];
@@ -47,15 +61,17 @@ export const PlanItem = (props: Props) => {
           associatedVenueId={props.associatedVenueId}
           ministryId={props.ministryId}
           positionLabels={props.positionLabels}
+          serviceStartTime={props.serviceStartTime}
+          excludedIds={props.excludedIds}
         />
       );
-      cumulativeTime += c.seconds || 0;
+      if (!isExcluded(c.id)) cumulativeTime += c.seconds || 0;
     });
     return result;
   };
 
   const getHeaderRow = () => {
-    const sectionDuration = PlanHelper.getSectionDuration(pi);
+    const sectionDuration = excluded ? 0 : (pi.children || []).reduce((sum, c) => sum + (isExcluded(c.id) ? 0 : (c.seconds || 0)), 0);
     return <>
       <Box sx={{ display: "flex", alignItems: "baseline", gap: "12px", pt: "14px", pb: "4px" }}>
         <Typography component="h3" sx={{ flex: 1, fontSize: 13, fontWeight: 650, letterSpacing: "0.05em", textTransform: "uppercase", color: tc.eyebrow }}>
@@ -71,9 +87,11 @@ export const PlanItem = (props: Props) => {
   const getItemRow = (onLabelClick?: () => void) => {
     const label = <>{isSong && <MusicNoteIcon sx={{ fontSize: 16, color: tc.textSecondary }} />}{pi.label}</>;
     const linkSx = { whiteSpace: "normal", textAlign: "left", fontSize: 15, fontWeight: 500 } as const;
+    const clock = props.serviceStartTime ? formatClockTime(props.serviceStartTime, props.startTime || 0) : "";
+    const timeLabel = excluded ? "—" : (clock || PlanHelper.formatTime(props.startTime || 0));
     return (
-      <Box className="kit-row" sx={{ display: "flex", alignItems: "flex-start", gap: "12px", minHeight: 44, py: "10px", "& + .kit-row": { borderTop: `1px solid ${tc.border}` } }}>
-        <Box component="span" sx={{ ...muted, width: 44, pt: "1px" }}>{PlanHelper.formatTime(props.startTime || 0)}</Box>
+      <Box className="kit-row" sx={{ display: "flex", alignItems: "flex-start", gap: "12px", minHeight: 44, py: "10px", opacity: excluded ? 0.5 : 1, "& + .kit-row": { borderTop: `1px solid ${tc.border}` } }}>
+        <Box component="span" sx={{ ...muted, width: props.serviceStartTime ? 64 : 44, whiteSpace: "nowrap", pt: "1px" }}>{timeLabel}</Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {onLabelClick ? (
             <TextLink onClick={onLabelClick} sx={linkSx}>{label}</TextLink>
