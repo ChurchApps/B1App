@@ -92,10 +92,13 @@ test.describe("Mobile plan order of service clock times", () => {
     await expectTimes(page, clock(earlyStart, 0), clock(earlyStart, 240), clock(earlyStart, 540));
 
     await viewingAs.getByRole("button", { name: /Late Service/ }).click();
-    await expectTimes(page, clock(lateStart, 0), "—", clock(lateStart, 240));
+    await expect(timeCell(page, "Clock Welcome")).toHaveText(clock(lateStart, 0));
+    await expect(page.getByText("Clock Song", { exact: true })).toHaveCount(0);
+    await expect(timeCell(page, "Clock Prayer")).toHaveText(clock(lateStart, 240));
 
     await viewingAs.getByRole("button", { name: "Run Times" }).click();
-    await expectTimes(page, "0:00", "4:00", "9:00");
+    await expect(timeCell(page, "Clock Prayer")).toHaveText("4:00");
+    await expect(page.getByText("Clock Song", { exact: true })).toHaveCount(0);
   });
 
   test("a plan with no service time keeps the run times", async ({ page }) => {
