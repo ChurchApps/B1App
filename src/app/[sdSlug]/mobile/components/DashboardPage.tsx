@@ -26,7 +26,7 @@ import { loadDailyVerse, type DailyVerse } from "../helpers/dailyVerses";
 import { AutoScrollStrip } from "@/components/elements/AutoScrollStrip";
 import { LINK_VIEW_COUNTS_KEY, linkId, linkTarget, openExternal } from "../helpers/dashboardLinks";
 import { useMyAttendance, useMyCards, useMyFormSubmissions, useMyTasks } from "../helpers/myRecords";
-import { AttendanceTeaser, EventsTeaser, FormsTeaser, GivingTeaser, GroupsTeaser, ServingTeaser, TasksTeaser, useGivingSummary, useLatestPosts, useMyGroups, usePublicRegisterableEvents, useUpcomingEvents, useUpcomingServing } from "./HomeTeasers";
+import { AttendanceTeaser, EventsTeaser, FormsTeaser, GivingTeaser, GroupsTeaser, ServingTeaser, TasksTeaser, useGivingSummary, useLatestPosts, parseNewsCategories, useMyGroups, usePublicRegisterableEvents, useUpcomingEvents, useUpcomingServing } from "./HomeTeasers";
 import { NewsCard, PostSheet } from "./NewsCard";
 import { useChurchPlaylists } from "./SermonCard";
 import { newestSermonsFirst, sermonThumbnail } from "@/helpers/sermonList";
@@ -145,9 +145,10 @@ export const DashboardPage = ({ config }: Props) => {
   const appearance = config?.appearance as Record<string, string> | undefined;
   const homeAttendance = signedIn && appearance?.mobileHomeAttendance === "true";
   const homeForms = signedIn && appearance?.mobileHomeForms === "true";
-  // News is the church's blog (optionally one category), opt-in for everyone, signed in or not.
+  // News is the church's blog (optionally only some categories), opt-in for everyone, signed in or not.
   const homeNews = appearance?.mobileHomeNews === "true";
-  const { posts: newsPosts } = useLatestPosts(churchId, NEWS_POSTS, (appearance?.mobileHomeNewsCategory || "").trim() || undefined, homeNews);
+  const newsCategories = useMemo(() => parseNewsCategories(appearance?.mobileHomeNewsCategory), [appearance?.mobileHomeNewsCategory]);
+  const { posts: newsPosts } = useLatestPosts(churchId, NEWS_POSTS, newsCategories, homeNews);
   const serving = useUpcomingServing(has("plans"));
   // Attendance rows are titled by group, so its groups load even when the church has no Groups link.
   const groups = useMyGroups(has("groups") || homeAttendance);
