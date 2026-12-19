@@ -24,6 +24,8 @@ import { LessonPreview } from "@/app/[sdSlug]/mobile/components/plans/LessonPrev
 import { ExpandedLessonView } from "@/app/[sdSlug]/mobile/components/plans/ExpandedLessonView";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
+import { includesTeam, serviceOptions, serviceOrder } from "@/helpers/serviceOrder";
+import { ServingCalendarSection } from "../plans/ServingCalendarSection";
 import { mobileTheme } from "../mobileTheme";
 import { ConfirmDeclineSheet } from "../ConfirmDeclineSheet";
 import { BackVerb, PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, StatusBadge, TextLink, useSliceView, FilterPills, type BadgeTone } from "../kit";
@@ -128,6 +130,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
   interface PlanBundle {
     plan: PlanInterface | null;
     planItems: PlanItemInterface[];
+    orderError: boolean;
     positions: PositionInterface[];
     assignments: AssignmentInterface[];
     times: TimeInterface[];
@@ -142,14 +145,14 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     queryFn: async () => {
       const [planRes, itemsRes, positionsRes, assignmentsRes, timesRes, exclusionsRes] = await Promise.all([
         ApiHelper.get(`/plans/${id}`, "DoingApi").catch((): null => null),
-        ApiHelper.get(`/planItems/plan/${id}`, "DoingApi").catch((): PlanItemInterface[] => []),
+        ApiHelper.get(`/planItems/plan/${id}`, "DoingApi").catch(() => null),
         ApiHelper.get(`/positions/plan/${id}`, "DoingApi").catch((): PositionInterface[] => []),
         ApiHelper.get(`/assignments/plan/${id}`, "DoingApi").catch((): AssignmentInterface[] => []),
-        ApiHelper.get(`/times/plan/${id}`, "DoingApi").catch((): TimeInterface[] => []),
-        ApiHelper.get(`/planItemTimes/plan/${id}`, "DoingApi").catch((): PlanItemTimeInterface[] => [])
+        ApiHelper.get(`/times/plan/${id}`, "DoingApi").catch(() => null),
+        ApiHelper.get(`/planItemTimes/plan/${id}`, "DoingApi").catch(() => null)
       ]);
       if (!planRes || !planRes.id) {
-        return { plan: null, planItems: [], positions: [], assignments: [], times: [], exclusions: [], people: [] };
+        return { plan: null, orderError: false, planItems: [], positions: [], assignments: [], times: [], exclusions: [], people: [] };
       }
       const peopleIds = ArrayHelper.getIds(Array.isArray(assignmentsRes) ? assignmentsRes : [], "personId");
       let peopleRes: PersonInterface[] = [];
@@ -167,6 +170,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
         .sort((a: AssignmentInterface, b: AssignmentInterface) => (rank.get(a.personId) ?? Infinity) - (rank.get(b.personId) ?? Infinity));
       return {
         plan: planRes,
+        orderError: ![itemsRes, timesRes, exclusionsRes].every(Array.isArray),
         planItems: Array.isArray(itemsRes) ? itemsRes : [],
         positions: Array.isArray(positionsRes) ? positionsRes : [],
         assignments,
@@ -179,7 +183,9 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
   });
 
   const plan = planBundle?.plan ?? null;
-  const planItems = planBundle?.planItems ?? [];
+  const savedItems = planBundle?.planItems ?? [];
+  const orderError = planBundle?.orderError;
+  const hasOrder = !!((plan as (PlanInterface & { serviceOrder?: boolean }) | null)?.serviceOrder ?? true);
   const positions = planBundle?.positions ?? [];
   const assignments = planBundle?.assignments ?? [];
   const times = planBundle?.times ?? [];
@@ -187,28 +193,14 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
   const people = planBundle?.people ?? [];
   const notFound = !loading && planBundle !== undefined && !plan;
 
-  // Service times (not rehearsals), earliest first. The order of service counts clock times from the selected one, like B1 Admin.
-  const serviceTimes = useMemo(() => times
-    .filter((t) => (t.serviceTimeType ?? "service") === "service")
-    .sort((a, b) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime()), [times]);
-  const [viewingAs, setViewingAs] = useState<string>("");
-  const selectedServiceTimeId = viewingAs === "elapsed" || serviceTimes.some((t) => t.id === viewingAs) ? viewingAs : (serviceTimes[0]?.id ?? "");
-  const selectedServiceTime = serviceTimes.find((t) => t.id === selectedServiceTimeId);
-  const serviceStartTime = selectedServiceTime?.startTime;
-
-  // Items switched off for the selected service (and everything under an excluded header) don't count toward the running time.
-  const excludedIds = useMemo(() => {
-    const result = new Set<string>();
-    if (!selectedServiceTime?.id) return result;
-    const direct = new Set(exclusions.filter((e) => e.timeId === selectedServiceTime.id && e.excluded && e.planItemId).map((e) => e.planItemId as string));
-    const walk = (items: PlanItemInterface[], parentExcluded: boolean) => items.forEach((pi) => {
-      const excluded = parentExcluded || (!!pi.id && direct.has(pi.id));
-      if (excluded && pi.id) result.add(pi.id);
-      walk(pi.children || [], excluded);
-    });
-    walk(planItems, false);
-    return result;
-  }, [exclusions, selectedServiceTime?.id, planItems]);
+  const [viewingAs, setViewingAs] = useState<string>();
+  const [elapsed, setElapsed] = useState(false);
+  const myTeams = positions.filter((p) => assignments.some((a) => a.personId === myPersonId && a.positionId === p.id && a.status !== "Declined"))
+    .map((p) => p.categoryName || "");
+  const { services: serviceTimes, selected } = serviceOptions(times, myTeams, viewingAs);
+  const selectedServiceTimeId = elapsed ? "elapsed" : selected?.id || "";
+  const serviceStartTime = elapsed ? undefined : selected?.startTime;
+  const planItems = orderError ? [] : serviceOrder(savedItems, exclusions, selected?.id);
 
   const teamGroups = useMemo(() => {
     const groups: { category: string; positions: PositionInterface[] }[] = [];
@@ -227,7 +219,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     const result: Record<string, string> = {};
     positions.forEach((p) => {
       const names = assignments
-        .filter((a) => a.positionId === p.id)
+        .filter((a) => a.positionId === p.id && a.status !== "Declined")
         .map((a) => {
           const person = ArrayHelper.getOne(people, "id", a.personId) as PersonInterface | null;
           return person?.name?.display || [person?.name?.first, person?.name?.last].filter(Boolean).join(" ");
@@ -290,14 +282,15 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
       return { items: [], instructions: null };
     },
     // Provider instructions load even when the service order was customized (planItems exist) — downloads still belong to the associated lesson
-    enabled: isLoggedIn && !!plan && hasAssociatedContent && (planItems.length === 0 || (!!provider && !!plan.providerPlanId))
+    enabled: isLoggedIn && !!plan && hasAssociatedContent && (savedItems.length === 0 || (!!provider && !!plan.providerPlanId))
   });
-  const showPreviewMode = hasAssociatedContent && planItems.length === 0 && (lessonPreview?.items?.length ?? 0) > 0;
+  const showPreviewMode = !orderError && hasOrder && hasAssociatedContent && savedItems.length === 0 && (lessonPreview?.items?.length ?? 0) > 0;
   const downloads: ContentDownload[] = lessonPreview?.instructions?.downloads ?? [];
 
 
   const refreshAssignments = () => {
     queryClient.invalidateQueries({ queryKey });
+    queryClient.invalidateQueries({ queryKey: ["/assignments/my"] });
   };
 
   if (!isLoggedIn) {
@@ -334,10 +327,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     let cumulative = 0;
     return items.map((pi) => {
       const startTime = cumulative;
-      if (pi.id && excludedIds.has(pi.id)) return { pi, startTime };
-      cumulative += pi.itemType === "header"
-        ? (pi.children || []).reduce((sum, c) => sum + (c.id && excludedIds.has(c.id) ? 0 : (c.seconds || 0)), 0)
-        : (pi.seconds || 0);
+      cumulative += pi.seconds || 0;
       return { pi, startTime };
     });
   };
@@ -359,7 +349,6 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
       ministryId={plan.ministryId}
       positionLabels={positionLabels}
       serviceStartTime={serviceStartTime}
-      excludedIds={excludedIds}
     />
   ));
 
@@ -402,32 +391,43 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     />
   );
 
-  if (view === "order") {
+  const servicePicker = !orderError && serviceTimes.length > 1 && savedItems.length > 0 && (
+    <Box sx={{ mb: "8px" }}>
+      <Typography component="span" sx={{ display: "block", fontSize: 13.5, color: tc.textSecondary, mb: "6px" }}>{Locale.label("mobile.details.viewingAs")}</Typography>
+      <FilterPills
+        label={Locale.label("mobile.details.viewingAs")}
+        value={selectedServiceTimeId}
+        onChange={(value) => {
+          setElapsed(value === "elapsed");
+          if (value !== "elapsed") setViewingAs(value);
+        }}
+        options={[
+          ...serviceTimes.map((t) => ({ value: t.id || "", label: `${t.displayName || Locale.label("mobile.details.service")} · ${formatTimeShort(t.startTime)}` })),
+          { value: "elapsed", label: Locale.label("mobile.details.runTimes") }
+        ]}
+      />
+    </Box>
+  );
+  const emptyOrder = orderError ? (
+    <Box role="alert">
+      {Locale.label("mobile.lessons.unableToLoad").replace("{}", Locale.label("mobile.details.tabServiceOrder"))}{" "}
+      <TextLink onClick={refreshAssignments}>{Locale.label("mobile.details.retry")}</TextLink>
+    </Box>
+  ) : <QuietEmpty>{Locale.label("mobile.details.noOrderItems")}</QuietEmpty>;
+
+  if (hasOrder && view === "order") {
     return (
       <Box>
         {backToPlan}
         <PageHead title={Locale.label("mobile.details.tabServiceOrder")} lede={formatServiceDate(plan.serviceDate)} />
         <Plate>
           <PlateSection>
-            {serviceTimes.length > 1 && planItems.length > 0 && (
-              <Box sx={{ mb: "8px" }}>
-                <Typography component="span" sx={{ display: "block", fontSize: 13.5, color: tc.textSecondary, mb: "6px" }}>{Locale.label("mobile.details.viewingAs")}</Typography>
-                <FilterPills
-                  label={Locale.label("mobile.details.viewingAs")}
-                  value={selectedServiceTimeId}
-                  onChange={setViewingAs}
-                  options={[
-                    ...serviceTimes.map((t) => ({ value: t.id || "", label: `${t.displayName || Locale.label("mobile.details.service")} · ${formatTimeShort(t.startTime)}` })),
-                    { value: "elapsed", label: Locale.label("mobile.details.runTimes") }
-                  ]}
-                />
-              </Box>
-            )}
+            {servicePicker}
             {planItems.length > 0
               ? renderPlanItems(withStartTimes(planItems))
               : showPreviewMode && lessonPreview?.items
                 ? renderLessonPreview(lessonPreview.items)
-                : <QuietEmpty>{Locale.label("mobile.details.noOrderItems")}</QuietEmpty>}
+                : emptyOrder}
           </PlateSection>
         </Plate>
         {teach}
@@ -496,7 +496,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
             ) : myAssignments.map((assignment) => {
               const position = ArrayHelper.getOne(positions, "id", assignment.positionId) as PositionInterface | null;
               const posTimes = (times || []).filter(
-                (t) => position?.categoryName && typeof t?.teams === "string" && t.teams.indexOf(position.categoryName) > -1
+                (t) => includesTeam(t, position?.categoryName)
               );
               return (
                 <AssignmentBlock
@@ -510,17 +510,25 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
             })}
           </PlateSection>
 
-          <PlateSection
+          {myAssignments.some((a) => a.status === "Accepted") && <ServingCalendarSection compact />}
+          {plan.notes?.trim() && (
+            <PlateSection title={Locale.label("mobile.details.planNotes")}>
+              <Typography sx={{ fontSize: 15, lineHeight: "22px", color: tc.text, whiteSpace: "pre-line" }}>{plan.notes}</Typography>
+            </PlateSection>
+          )}
+
+          {hasOrder && <PlateSection
             title={Locale.label("mobile.details.tabServiceOrder")}
-            action={orderTeaser ? <TextLink onClick={() => setView("order")}>{Locale.label("mobile.serving.fullServiceOrder")}</TextLink> : undefined}
           >
-            {orderTeaser || <QuietEmpty>{Locale.label("mobile.details.noOrderItems")}</QuietEmpty>}
+            {servicePicker}
+            {orderTeaser || emptyOrder}
             {orderTeaser && orderCount > 0 && (
               <Typography sx={{ mt: "6px", fontSize: 13.5, color: tc.textSecondary }}>
                 {Locale.label("mobile.serving.itemsCount").replace("{}", String(orderCount))}
               </Typography>
             )}
-          </PlateSection>
+            {orderTeaser && <Button variant="contained" fullWidth sx={{ mt: 1.5 }} onClick={() => setView("order")}>{Locale.label("mobile.serving.fullServiceOrder")}</Button>}
+          </PlateSection>}
 
           <PlateSection
             title={Locale.label("mobile.details.tabTeams")}
@@ -541,12 +549,6 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
               </>
             )}
           </PlateSection>
-
-          {plan.notes && (
-            <PlateSection title={Locale.label("mobile.details.planNotes")}>
-              <Typography sx={{ fontSize: 15, lineHeight: "22px", color: tc.text, whiteSpace: "pre-line" }}>{plan.notes}</Typography>
-            </PlateSection>
-          )}
 
           {downloads.length > 0 && (
             <PlateSection title={Locale.label("mobile.details.downloads")}>
@@ -654,11 +656,11 @@ const AssignmentBlock = ({
       {sortedTimes.length > 0 && (
         <Box sx={{ mt: "10px" }}>
           <Typography sx={{ fontSize: 13, fontWeight: 600, color: tc.textSecondary }}>{Locale.label("mobile.details.serviceTimes")}</Typography>
-          {sortedTimes.map((time) => (
-            <Typography key={time.id} sx={{ fontSize: 14, color: tc.text, mt: "2px" }}>
+          {sortedTimes.map((time, index) => (
+            <Typography key={time.id} sx={{ fontSize: index === 0 ? 18 : 14, fontWeight: index === 0 ? 600 : 400, color: tc.text, mt: "6px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "4px" }}>
               {time.displayName || Locale.label("mobile.details.service")}
               <Box component="span" sx={{ color: tc.textSecondary }}>
-                {" · "}{formatDateTime(time.startTime)}{time.endTime ? ` – ${formatTimeShort(time.endTime)}` : ""}
+                {formatDateTime(time.startTime)}{time.endTime ? ` – ${formatTimeShort(time.endTime)}` : ""}
               </Box>
             </Typography>
           ))}
