@@ -12,11 +12,12 @@ import type {
   PersonInterface,
   PlanInterface,
   PlanItemInterface,
+  PlanItemTimeInterface,
   PositionInterface,
   TimeInterface,
   VenuePlanItemsResponseInterface
 } from "@churchapps/helpers";
-import { LessonsContentProvider, PlanHelper } from "@churchapps/helpers";
+import { LessonsContentProvider } from "@churchapps/helpers";
 import { getProvider, type ContentDownload, type InstructionItem, type IProvider, type Instructions } from "@churchapps/content-providers";
 import { PlanItem as PlanItemRow } from "@/app/[sdSlug]/mobile/components/plans/PlanItem";
 import { LessonPreview } from "@/app/[sdSlug]/mobile/components/plans/LessonPreview";
@@ -25,7 +26,7 @@ import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
 import { mobileTheme } from "../mobileTheme";
 import { ConfirmDeclineSheet } from "../ConfirmDeclineSheet";
-import { BackVerb, PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, StatusBadge, TextLink, useSliceView, type BadgeTone } from "../kit";
+import { BackVerb, PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, StatusBadge, TextLink, useSliceView, FilterPills, type BadgeTone } from "../kit";
 
 interface Props {
   id: string;
@@ -130,6 +131,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     positions: PositionInterface[];
     assignments: AssignmentInterface[];
     times: TimeInterface[];
+    exclusions: PlanItemTimeInterface[];
     people: PersonInterface[];
   }
 
@@ -138,15 +140,16 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
   const { data: planBundle, isLoading: loading } = useQuery<PlanBundle>({
     queryKey,
     queryFn: async () => {
-      const [planRes, itemsRes, positionsRes, assignmentsRes, timesRes] = await Promise.all([
+      const [planRes, itemsRes, positionsRes, assignmentsRes, timesRes, exclusionsRes] = await Promise.all([
         ApiHelper.get(`/plans/${id}`, "DoingApi").catch((): null => null),
         ApiHelper.get(`/planItems/plan/${id}`, "DoingApi").catch((): PlanItemInterface[] => []),
         ApiHelper.get(`/positions/plan/${id}`, "DoingApi").catch((): PositionInterface[] => []),
         ApiHelper.get(`/assignments/plan/${id}`, "DoingApi").catch((): AssignmentInterface[] => []),
-        ApiHelper.get(`/times/plan/${id}`, "DoingApi").catch((): TimeInterface[] => [])
+        ApiHelper.get(`/times/plan/${id}`, "DoingApi").catch((): TimeInterface[] => []),
+        ApiHelper.get(`/planItemTimes/plan/${id}`, "DoingApi").catch((): PlanItemTimeInterface[] => [])
       ]);
       if (!planRes || !planRes.id) {
-        return { plan: null, planItems: [], positions: [], assignments: [], times: [], people: [] };
+        return { plan: null, planItems: [], positions: [], assignments: [], times: [], exclusions: [], people: [] };
       }
       const peopleIds = ArrayHelper.getIds(Array.isArray(assignmentsRes) ? assignmentsRes : [], "personId");
       let peopleRes: PersonInterface[] = [];
@@ -168,6 +171,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
         positions: Array.isArray(positionsRes) ? positionsRes : [],
         assignments,
         times: Array.isArray(timesRes) ? timesRes : [],
+        exclusions: Array.isArray(exclusionsRes) ? exclusionsRes : [],
         people: peopleRes
       };
     },
@@ -179,8 +183,32 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
   const positions = planBundle?.positions ?? [];
   const assignments = planBundle?.assignments ?? [];
   const times = planBundle?.times ?? [];
+  const exclusions = planBundle?.exclusions ?? [];
   const people = planBundle?.people ?? [];
   const notFound = !loading && planBundle !== undefined && !plan;
+
+  // Service times (not rehearsals), earliest first. The order of service counts clock times from the selected one, like B1 Admin.
+  const serviceTimes = useMemo(() => times
+    .filter((t) => (t.serviceTimeType ?? "service") === "service")
+    .sort((a, b) => new Date(a.startTime || 0).getTime() - new Date(b.startTime || 0).getTime()), [times]);
+  const [viewingAs, setViewingAs] = useState<string>("");
+  const selectedServiceTimeId = viewingAs === "elapsed" || serviceTimes.some((t) => t.id === viewingAs) ? viewingAs : (serviceTimes[0]?.id ?? "");
+  const selectedServiceTime = serviceTimes.find((t) => t.id === selectedServiceTimeId);
+  const serviceStartTime = selectedServiceTime?.startTime;
+
+  // Items switched off for the selected service (and everything under an excluded header) don't count toward the running time.
+  const excludedIds = useMemo(() => {
+    const result = new Set<string>();
+    if (!selectedServiceTime?.id) return result;
+    const direct = new Set(exclusions.filter((e) => e.timeId === selectedServiceTime.id && e.excluded && e.planItemId).map((e) => e.planItemId as string));
+    const walk = (items: PlanItemInterface[], parentExcluded: boolean) => items.forEach((pi) => {
+      const excluded = parentExcluded || (!!pi.id && direct.has(pi.id));
+      if (excluded && pi.id) result.add(pi.id);
+      walk(pi.children || [], excluded);
+    });
+    walk(planItems, false);
+    return result;
+  }, [exclusions, selectedServiceTime?.id, planItems]);
 
   const teamGroups = useMemo(() => {
     const groups: { category: string; positions: PositionInterface[] }[] = [];
@@ -306,7 +334,10 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     let cumulative = 0;
     return items.map((pi) => {
       const startTime = cumulative;
-      cumulative += pi.itemType === "header" ? PlanHelper.getSectionDuration(pi) : (pi.seconds || 0);
+      if (pi.id && excludedIds.has(pi.id)) return { pi, startTime };
+      cumulative += pi.itemType === "header"
+        ? (pi.children || []).reduce((sum, c) => sum + (c.id && excludedIds.has(c.id) ? 0 : (c.seconds || 0)), 0)
+        : (pi.seconds || 0);
       return { pi, startTime };
     });
   };
@@ -327,6 +358,8 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
       associatedVenueId={plan.providerPlanId}
       ministryId={plan.ministryId}
       positionLabels={positionLabels}
+      serviceStartTime={serviceStartTime}
+      excludedIds={excludedIds}
     />
   ));
 
@@ -376,6 +409,20 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
         <PageHead title={Locale.label("mobile.details.tabServiceOrder")} lede={formatServiceDate(plan.serviceDate)} />
         <Plate>
           <PlateSection>
+            {serviceTimes.length > 1 && planItems.length > 0 && (
+              <Box sx={{ mb: "8px" }}>
+                <Typography component="span" sx={{ display: "block", fontSize: 13.5, color: tc.textSecondary, mb: "6px" }}>{Locale.label("mobile.details.viewingAs")}</Typography>
+                <FilterPills
+                  label={Locale.label("mobile.details.viewingAs")}
+                  value={selectedServiceTimeId}
+                  onChange={setViewingAs}
+                  options={[
+                    ...serviceTimes.map((t) => ({ value: t.id || "", label: `${t.displayName || Locale.label("mobile.details.service")} · ${formatTimeShort(t.startTime)}` })),
+                    { value: "elapsed", label: Locale.label("mobile.details.runTimes") }
+                  ]}
+                />
+              </Box>
+            )}
             {planItems.length > 0
               ? renderPlanItems(withStartTimes(planItems))
               : showPreviewMode && lessonPreview?.items
