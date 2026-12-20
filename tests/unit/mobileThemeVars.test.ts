@@ -36,3 +36,22 @@ describe("mobile theme secondary color", () => {
     assert.equal(none["--mb-secondary"], none["--mb-primary"]);
   });
 });
+
+describe("mobile surface contrast", () => {
+  it("keeps the church colors while resolving foregrounds for each surface", () => {
+    const light = { primary: "#F6C347", primaryContrast: "#FFFFFF", surface: "#172639", background: "#FFFFFF", textColor: "#222222" };
+    const vars = buildThemeVars("light", { appTheme: { light } } as unknown as Config);
+    assert.equal(vars["--mb-surface"], light.surface);
+    assert.equal(vars["--mb-primary"], light.primary);
+    assert.equal(vars["--mb-on-background"], light.textColor);
+    assert.equal(vars["--mb-text"], "#FFFFFF");
+    assert.equal(vars["--mb-text-secondary"], "#C9D0DC");
+    assert.equal(vars["--mb-on-primary"], "#141b24");
+  });
+
+  it("falls back to black when neither white nor the dark brand ink is readable", () => {
+    const dark = { surface: "#777777", textColor: "#777777" };
+    const vars = buildThemeVars("dark", { appTheme: { dark } } as unknown as Config);
+    assert.equal(vars["--mb-text"], "#000000");
+  });
+});
