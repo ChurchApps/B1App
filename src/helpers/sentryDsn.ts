@@ -7,3 +7,18 @@ export function sentryDsnOptions(dsn: string | undefined): { dsn: string | undef
   const value = dsn?.trim() || undefined;
   return { dsn: value, enabled: Boolean(value) };
 }
+
+/**
+ * Crawlers run pages in partial browsers and raise errors no person sees, such as the Play Store
+ * checker running a stylesheet as a script on /delete-account ("SyntaxError: Invalid or unexpected
+ * token" in /_next/static/css/*.css). Drop their browser errors.
+ */
+const crawlerAgents = /PlayStore-Google|Googlebot|Google-InspectionTool|AdsBot-Google|Mediapartners-Google|bingbot|YandexBot|Baiduspider|DuckDuckBot|facebookexternalhit|HeadlessChrome|Lighthouse/i;
+
+export function isCrawlerAgent(userAgent: string | undefined): boolean {
+  return !!userAgent && crawlerAgents.test(userAgent);
+}
+
+export function dropCrawlerEvents<T>(event: T): T | null {
+  return typeof navigator !== "undefined" && isCrawlerAgent(navigator.userAgent) ? null : event;
+}
