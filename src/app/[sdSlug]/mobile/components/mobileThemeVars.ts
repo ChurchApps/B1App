@@ -22,7 +22,7 @@ const getChurchColors = (mode: MobileThemeMode, config?: ConfigurationInterface)
 };
 
 const lum = (hex: string) => {
-  const h = hex.replace("#", "");
+  const h = hex.trim().replace("#", "");
   const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
   const [r, g, b] = [0, 2, 4].map((i) => {
     const v = parseInt(full.slice(i, i + 2), 16) / 255;
@@ -34,9 +34,15 @@ const lum = (hex: string) => {
 // A church text color picked for its white surface can vanish on a dark custom background (ICOM: #3c3c3c on #1c1c5e).
 export const isDark = (bg: string) => lum(bg) <= 0.18;
 const readableOn = (fg: string, bg: string, light = "#FFFFFF", dark = "#141b24") => {
-  const [hi, lo] = [lum(fg), lum(bg)].sort((a, b) => b - a);
-  if ((hi + 0.05) / (lo + 0.05) >= 3) return fg;
-  return isDark(bg) ? light : dark;
+  const base = lum(bg) + 0.05;
+  const readable = (color: string) => {
+    const value = lum(color) + 0.05;
+    return Math.max(value / base, base / value) >= 4.5;
+  };
+  if (readable(fg)) return fg;
+  const fallback = isDark(bg) ? light : dark;
+  if (readable(fallback)) return fallback;
+  return readable("#FFFFFF") ? "#FFFFFF" : "#000000";
 };
 
 // Soft Blue (B1Admin default theme) with the church primary standing in for B1 blue: every surface,
@@ -50,12 +56,15 @@ export const buildThemeVars = (mode: MobileThemeMode, config?: ConfigurationInte
   const W = "#FFFFFF", K = "#000000";
 
   const primary = pickColor(churchColors?.primary, dark ? mix(brand, W, 0.4) : brand) as string;
-  const onPrimary = pickColor(churchColors?.primaryContrast, dark ? undefined : appearance?.primaryContrast) || (lum(primary) > 0.42 ? "#121820" : "#FFFFFF");
+  const onPrimary = readableOn(pickColor(churchColors?.primaryContrast, dark ? undefined : appearance?.primaryContrast) || W, primary);
   const background = pickColor(churchColors?.background, dark ? mix(brand, "#0b0f15", 0.9) : mix(brand, W, 0.955)) as string;
   const surface = pickColor(churchColors?.surface, dark ? mix(brand, "#141a22", 0.88) : W) as string;
   const text = pickColor(churchColors?.textColor, dark ? "#E6EBF1" : mix(brand, "#141b24", 0.9)) as string;
   const muted = dark ? "#A7B1BD" : mix(brand, "#566170", 0.88);
-  const border = dark ? mix(brand, "#2a323d", 0.85) : mix(brand, "#dfe4ea", 0.9);
+  const darkSurface = isDark(surface);
+  const surfaceMuted = readableOn(muted, surface, "#C9D0DC", "#4B5563");
+  const selected = dark ? mix(brand, "#141a22", 0.6) : mix(brand, W, 0.85);
+  const border = darkSurface !== dark ? mix(surface, darkSurface ? W : K, 0.22) : dark ? mix(brand, "#2a323d", 0.85) : mix(brand, "#dfe4ea", 0.9);
   const control = dark ? mix(brand, "#6d7785", 0.85) : mix(brand, "#7b8592", 0.88);
   const chip = dark ? mix(brand, "#141a22", 0.65) : mix(brand, W, 0.87);
   const deep = mix(brand, K, dark ? 0.45 : 0.4);
@@ -72,13 +81,13 @@ export const buildThemeVars = (mode: MobileThemeMode, config?: ConfigurationInte
     "--mb-background": background,
     "--mb-surface": surface,
     "--mb-surface-variant": background,
-    "--mb-text": text,
+    "--mb-text": readableOn(text, surface),
     "--mb-on-background": readableOn(text, background),
     "--mb-on-background-muted": readableOn(muted, background, "#C9D0DC", "#4B5563"),
     "--mb-link-on-background": readableOn(dark ? mix(brand, W, 0.5) : mix(brand, K, 0.08), background, mix(brand, W, 0.7)),
-    "--mb-text-secondary": muted,
-    "--mb-text-muted": muted,
-    "--mb-text-hint": control,
+    "--mb-text-secondary": surfaceMuted,
+    "--mb-text-muted": surfaceMuted,
+    "--mb-text-hint": readableOn(control, surface, surfaceMuted, surfaceMuted),
     "--mb-on-primary": onPrimary,
     "--mb-success": status.ok,
     "--mb-success-bg": status.okBg,
@@ -92,12 +101,12 @@ export const buildThemeVars = (mode: MobileThemeMode, config?: ConfigurationInte
     "--mb-border-light": border,
     "--mb-divider": border,
     "--mb-control": control,
-    "--mb-link": dark ? mix(brand, W, 0.5) : mix(brand, K, 0.08),
-    "--mb-eyebrow": dark ? mix(brand, W, 0.5) : mix(brand, K, 0.05),
-    "--mb-selected": dark ? mix(brand, "#141a22", 0.6) : mix(brand, W, 0.85),
-    "--mb-on-selected": dark ? mix(brand, W, 0.8) : mix(brand, K, 0.45),
+    "--mb-link": readableOn(dark ? mix(brand, W, 0.5) : mix(brand, K, 0.08), surface),
+    "--mb-eyebrow": readableOn(dark ? mix(brand, W, 0.5) : mix(brand, K, 0.05), surface),
+    "--mb-selected": selected,
+    "--mb-on-selected": readableOn(dark ? mix(brand, W, 0.8) : mix(brand, K, 0.45), selected),
     "--mb-chip": chip,
-    "--mb-on-chip": dark ? mix(brand, W, 0.78) : mix(brand, K, 0.45),
+    "--mb-on-chip": readableOn(dark ? mix(brand, W, 0.78) : mix(brand, K, 0.45), chip),
     "--mb-icon-background": chip,
     "--mb-header": mix(brand, K, dark ? 0.72 : 0.58),
     "--mb-disabled": control,
