@@ -450,6 +450,34 @@ test.describe("Mobile tab folders", () => {
     await page.route(/\/links\/church\/[^/]+\?category=b1Tab/, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(links) }));
   };
 
+  test("only the matching folder is current and compact text preserves the full name", async ({ page }) => {
+    await mockLinks(page, [
+      ...FOLDER_LINKS.map(link => link.id === "FOLD1" ? { ...link, linkData: "tab:Go" } : link),
+      { ...FOLDER_LINKS[1], id: "SECOND", parentId: "FOLD2" }
+    ]);
+    await page.goto("/mobile/folder?id=FOLD1");
+    const nav = page.getByRole("navigation", { name: /Main navigation/i });
+    const active = nav.locator('[aria-current="page"]');
+    await expect(active).toHaveCount(1);
+    await expect(active).toHaveAccessibleName("Portal");
+    await expect(active).toContainText("Go");
+    await nav.getByRole("link", { name: "Empty Folder" }).click();
+    await expect(active).toHaveAccessibleName("Empty Folder");
+    await expect(active).toHaveCount(1);
+  });
+
+  test("at the desktop breakpoint complete links fit and More stays visible", async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 700 });
+    await mockLinks(page, ["groups", "sermons", "volunteer", "plans", "bible"].map((linkType, i) => ({
+      ...FOLDER_LINKS[0], id: "LONG" + i, linkType, text: "Community programs and events " + i, sort: i
+    })));
+    await page.goto("/mobile/more");
+    const nav = page.getByRole("navigation", { name: /Main navigation/i });
+    await expect(page.locator("main").getByText("Community programs and events 4")).toBeVisible();
+    await expect(nav.getByRole("link", { name: "More", exact: true })).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => nav.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  });
+
   test("More lists the folder but not the tabs inside it, and the folder opens to its tabs", async ({ page }) => {
     await mockLinks(page, FOLDER_LINKS);
     await page.goto("/mobile/more");

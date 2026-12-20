@@ -33,10 +33,15 @@ export const navLinks = (links: LinkInterface[], max: number) => links
 
 export const routeSlug = (route: string) => route.split("?")[0].split("/").filter(Boolean).pop() || "";
 
-// Every page link shares the /mobile/page slug, so pages also match on ?id.
+// Built-in tabs can carry a compact, church-localized label in otherwise unused linkData.
+// Page links keep their original page ID. More and accessible names always retain full text.
+export const navLabel = (link: LinkInterface) =>
+  (link.linkType !== "page" && link.linkData?.startsWith("tab:") && link.linkData.slice(4).trim()) || link.text || "";
+
+// Every page or folder of the same type shares a slug. Match the target ID too.
 export const isRouteActive = (route: string, slug: string, params: URLSearchParams | null) => {
   if (routeSlug(route) !== slug) return false;
-  return slug !== "page" || new URLSearchParams(route.split("?")[1] || "").get("id") === params?.get("id");
+  return (slug !== "page" && slug !== "folder") || new URLSearchParams(route.split("?")[1] || "").get("id") === params?.get("id");
 };
 
 // Bell + avatar cluster. `onHeader` = white-on-brand variant for the desktop header.
@@ -189,10 +194,36 @@ export const MobileTopHeader = ({ churchName, links, onAvatarClick }: { churchNa
   const searchParams = useSearchParams();
   const slug = mobileSlugFromPath(pathname) || "dashboard";
   const items = [
-    { key: "home", href: "/mobile/dashboard", label: Locale.label("mobile.components.home"), active: slug === "dashboard" },
-    ...navLinks(links, MAX_HEADER_LINKS).map(({ link, route }) => ({ key: link.id || route, href: route, label: link.text || "", active: isRouteActive(route, slug, searchParams) })),
-    { key: "more", href: "/mobile/more", label: Locale.label("mobile.components.more"), active: slug === "more" }
+    { key: "home", title: undefined, href: "/mobile/dashboard", label: Locale.label("mobile.components.home"), active: slug === "dashboard" },
+    ...navLinks(links, MAX_HEADER_LINKS).map(({ link, route }) => ({ key: link.id || route, href: route, label: navLabel(link), title: link.text, active: isRouteActive(route, slug, searchParams) })),
+    { key: "more", title: undefined, href: "/mobile/more", label: Locale.label("mobile.components.more"), active: slug === "more" }
   ];
+
+  // Keep overflow links measurable but out of the focus order. More lists all visible links.
+  const nav = React.useRef<HTMLElement>(null);
+  const [visible, setVisible] = React.useState(MAX_HEADER_LINKS);
+  React.useLayoutEffect(() => {
+    const bar = nav.current;
+    if (!bar) return;
+    const nodes = Array.from(bar.children);
+    const measure = () => {
+      if (!bar.clientWidth) return;
+      const widths = nodes.map(node => node.getBoundingClientRect().width);
+      const gap = parseFloat(getComputedStyle(bar).columnGap);
+      let free = bar.clientWidth - widths[0] - widths[widths.length - 1] - gap;
+      let count = 0;
+      for (const width of widths.slice(1, -1)) {
+        free -= width + gap;
+        if (free < 0) break;
+        count++;
+      }
+      setVisible(count);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    [bar, ...nodes].forEach(node => observer.observe(node));
+    return () => observer.disconnect();
+  }, [links]);
 
   return (
     <Box
@@ -210,15 +241,21 @@ export const MobileTopHeader = ({ churchName, links, onAvatarClick }: { churchNa
         color: "#fff"
       }}
     >
-      <BrandMark churchName={churchName} onHeader />
-      <Box component="nav" aria-label={Locale.label("mobile.components.navigation")} sx={{ display: "flex", gap: "2px", ml: "24px", minWidth: 0, overflow: "hidden" }}>
-        {items.map((i) => (
+      <Box sx={{ flex: "0 0 auto", maxWidth: "22%", overflow: "hidden" }}>
+        <BrandMark churchName={churchName} onHeader />
+      </Box>
+      <Box component="nav" ref={nav} aria-label={Locale.label("mobile.components.navigation")} sx={{ display: "flex", flex: 1, gap: "2px", ml: "24px", minWidth: 0, position: "relative", overflowX: "auto" }}>
+        {items.map((i, index) => (
           <Box
             key={i.key}
             component={Link}
             href={i.href}
+            title={i.title}
+            aria-label={i.title}
             aria-current={i.active ? "page" : undefined}
             sx={{
+              flex: "none",
+              ...(index > visible && index < items.length - 1 && { position: "fixed", left: 0, top: 0, visibility: "hidden" }),
               height: 36,
               px: "12px",
               borderRadius: "6px",
@@ -237,7 +274,6 @@ export const MobileTopHeader = ({ churchName, links, onAvatarClick }: { churchNa
           </Box>
         ))}
       </Box>
-      <Box sx={{ flex: 1 }} />
       <MobileHeaderActions onAvatarClick={onAvatarClick} onHeader />
     </Box>
   );

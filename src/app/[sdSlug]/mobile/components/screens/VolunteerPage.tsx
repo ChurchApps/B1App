@@ -6,9 +6,8 @@ import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import type { PlanInterface, PositionInterface, TimeInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
-import { mobileTheme } from "../mobileTheme";
 import { LoadErrorAlert } from "../LoadErrorAlert";
-import { FilterPills, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList } from "../kit";
+import { FilterPills, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, StatusBadge } from "../kit";
 
 interface Props {
   config: ConfigurationInterface;
@@ -22,12 +21,10 @@ interface SignupPlanData {
 
 type Filter = "all" | "open";
 
-const tc = mobileTheme.colors;
-
 const getSlots = (positions: SignupPlanData["positions"]) => {
   const total = positions.reduce((s, p) => s + (p.count || 0), 0);
   const filled = positions.reduce((s, p) => s + (p.filledCount || 0), 0);
-  return { total, filled, remaining: Math.max(0, total - filled) };
+  return { total, remaining: Math.max(0, total - filled) };
 };
 
 export const VolunteerPage = ({ config }: Props) => {
@@ -48,7 +45,7 @@ export const VolunteerPage = ({ config }: Props) => {
   const visible = (signupPlans || []).filter((item) => filter === "all" || getSlots(item.positions || []).remaining > 0);
 
   const renderRow = (item: SignupPlanData) => {
-    const { total, filled, remaining } = getSlots(item.positions || []);
+    const { total, remaining } = getSlots(item.positions || []);
     const timesLabel = (item.times || []).map((t) => t.displayName).filter(Boolean).join(", ");
     const positionNames = (item.positions || []).map((p) => p.name).filter(Boolean).join(", ");
     return (
@@ -63,15 +60,12 @@ export const VolunteerPage = ({ config }: Props) => {
           {timesLabel ? ` · ${timesLabel}` : ""}
           {positionNames && <Box component="span" sx={{ display: "block" }}>{positionNames}</Box>}
           {total > 0 && (
-            <Box component="span" sx={{ display: "flex", alignItems: "center", gap: "10px", mt: "8px" }}>
-              <Box component="span" aria-hidden sx={{ flex: 1, height: 4, borderRadius: 2, bgcolor: tc.border, overflow: "hidden" }}>
-                <Box component="span" sx={{ display: "block", height: "100%", width: `${(filled / total) * 100}%`, bgcolor: tc.primary }} />
-              </Box>
-              <Box component="span" sx={{ flex: "none" }}>
+            <Box component="span" sx={{ display: "block", mt: "8px" }}>
+              <StatusBadge tone={remaining ? "ok" : "neu"}>
                 {remaining === 0
                   ? Locale.label("mobile.screens.volunteerFull")
                   : Locale.label("mobile.serving.openOf").replace("{}", String(remaining)).replace("{}", String(total))}
-              </Box>
+              </StatusBadge>
             </Box>
           )}
         </>}

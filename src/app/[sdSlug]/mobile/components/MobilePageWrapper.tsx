@@ -13,7 +13,8 @@ export function MobilePageWrapper({ sdSlug: _sdSlug, config, children }: Props) 
 
   return (
     <>
-      <Theme config={config} />
+      {/* Embedded website pages load their own styles in an iframe. Keep site selectors out of the PWA shell. */}
+      <Theme config={{ ...config, globalStyles: { ...config.globalStyles, customCss: "" } }} />
       <MobileShell config={config}>{children}</MobileShell>
     </>
   );
