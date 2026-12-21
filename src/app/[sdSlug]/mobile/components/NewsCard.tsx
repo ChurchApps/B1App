@@ -45,18 +45,26 @@ export const NewsCard = ({ post, onOpen, "data-testid": testId }: { post: PostIn
 );
 
 // The full post: photo, byline, markdown body, and the same post on the church website.
-export const PostBody = ({ post, byline = true }: { post: PostInterface; byline?: boolean }) => (
-  <Box data-testid="news-post-body">
-    {post.photoUrl && <Box component="img" src={post.photoUrl} alt="" sx={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "8px", display: "block", mb: "12px" }} />}
-    {byline && postMeta(post) && <Typography sx={{ fontSize: 13.5, color: tc.textSecondary, mb: "12px" }}>{postMeta(post)}</Typography>}
-    {post.content && <Box sx={{ color: tc.text, fontSize: 15, "& img": { maxWidth: "100%" } }}><MarkdownPreviewLight value={post.content} /></Box>}
-    {post.slug && (
-      <TextLink href={`/blog/${post.slug}`} target="_blank" rel="noopener" sx={{ display: "inline-flex", alignItems: "center", gap: "4px", mt: "12px" }}>
-        {Locale.label("mobile.news.viewOnWebsite")}<OpenInNewIcon sx={{ fontSize: 16 }} />
-      </TextLink>
-    )}
-  </Box>
-);
+export const PostBody = ({ post, byline = true }: { post: PostInterface; byline?: boolean }) => {
+  // The church's Custom JavaScript runs once in the app layout, before posts load. RefTagger
+  // only scans the page it loaded on, so ask it to tag this post's verses.
+  React.useEffect(() => {
+    (window as Window & { refTagger?: { tag?: () => void } }).refTagger?.tag?.();
+  }, [post.content]);
+
+  return (
+    <Box data-testid="news-post-body">
+      {post.photoUrl && <Box component="img" src={post.photoUrl} alt="" sx={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "8px", display: "block", mb: "12px" }} />}
+      {byline && postMeta(post) && <Typography sx={{ fontSize: 13.5, color: tc.textSecondary, mb: "12px" }}>{postMeta(post)}</Typography>}
+      {post.content && <Box sx={{ color: tc.text, fontSize: 15, "& img": { maxWidth: "100%" } }}><MarkdownPreviewLight value={post.content} /></Box>}
+      {post.slug && (
+        <TextLink href={`/blog/${post.slug}`} target="_blank" rel="noopener" sx={{ display: "inline-flex", alignItems: "center", gap: "4px", mt: "12px" }}>
+          {Locale.label("mobile.news.viewOnWebsite")}<OpenInNewIcon sx={{ fontSize: 16 }} />
+        </TextLink>
+      )}
+    </Box>
+  );
+};
 
 export const PostSheet = ({ post, onClose }: { post: PostInterface | null; onClose: () => void }) => (
   <Sheet open={!!post} onClose={onClose} title={post?.title || ""}>
