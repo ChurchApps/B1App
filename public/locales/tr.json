@@ -359,6 +359,7 @@
       "responseClosed": "Yanıt kapandı",
       "responseWindowPassed": "Bu hizmet zamanı geçtiği için artık yanıt veremezsiniz.",
       "retry": "Tekrar Dene",
+      "runTimes": "Süreler",
       "send": "Gönder",
       "sendMessage": "Mesaj gönder",
       "sendText": "Kısa mesaj gönder",
@@ -408,6 +409,7 @@
       "untitledSeries": "Başlıksız Seri",
       "verse": "Verse",
       "viewTeach": "Öğret",
+      "viewingAs": "Şu şekilde görüntüle",
       "watchSermon": "Vaazı İzle"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Örneğin 09:00 veya Birinci İbadet. Birden fazlasını virgülle ayırın.",
       "replyCount": "{} yanıt bekliyor",
       "saving": "Kaydediliyor…",
+      "scheduleOverlap": "Başka bir görevle çakışıyor",
+      "scheduleUnavailable": "Programınız kontrol edilemedi. Lütfen tekrar deneyin.",
       "schedulingPreferences": "Planlama tercihleri",
       "sectionOf": "Bölüm {}/{} · {}",
       "sections": "Bölümler",

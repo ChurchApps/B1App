@@ -359,6 +359,7 @@
       "responseClosed": "Sarado na ang pagtugon",
       "responseWindowPassed": "Lumipas na ang oras ng paglilingkod na ito, kaya hindi ka na makakatugon.",
       "retry": "Subukang Muli",
+      "runTimes": "Tagal ng Takbo",
       "send": "Ipadala",
       "sendMessage": "Magpadala ng mensahe",
       "sendText": "Magpadala ng text message",
@@ -408,6 +409,7 @@
       "untitledSeries": "Walang Pamagat na Series",
       "verse": "Verse",
       "viewTeach": "Magturo",
+      "viewingAs": "Tinitingnan bilang",
       "watchSermon": "Panoorin ang Sermon"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Halimbawa 9:00 am o Unang Pagsamba. Paghiwalayin ng kuwit kung marami.",
       "replyCount": "{} ang nangangailangan ng sagot",
       "saving": "Sine-save…",
+      "scheduleOverlap": "Nagkakapatong sa ibang assignment",
+      "scheduleUnavailable": "Hindi ma-check ang iyong iskedyul. Pakisubukang muli.",
       "schedulingPreferences": "Mga kagustuhan sa iskedyul",
       "sectionOf": "Seksyon {} sa {} · {}",
       "sections": "Mga seksyon",

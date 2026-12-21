@@ -359,6 +359,7 @@
       "responseClosed": "Odpovedanie uzavreté",
       "responseWindowPassed": "Tento čas služby už uplynul, takže už nemôžete odpovedať.",
       "retry": "Skúsiť znova",
+      "runTimes": "Časy trvania",
       "send": "Odoslať",
       "sendMessage": "Odoslať správu",
       "sendText": "Odoslať textovú správu",
@@ -408,6 +409,7 @@
       "untitledSeries": "Séria bez názvu",
       "verse": "Verse",
       "viewTeach": "Výučba",
+      "viewingAs": "Zobraziť ako",
       "watchSermon": "Pozrieť kázeň"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Napríklad 9:00 alebo Prvá bohoslužba. Viac položiek oddeľte čiarkami.",
       "replyCount": "Vyžaduje odpoveď: {}",
       "saving": "Ukladá sa…",
+      "scheduleOverlap": "Prekrýva sa s iným priradením",
+      "scheduleUnavailable": "Nepodarilo sa skontrolovať váš rozvrh. Skúste to znova.",
       "schedulingPreferences": "Preferencie plánovania",
       "sectionOf": "Sekcia {} z {} · {}",
       "sections": "Sekcie",

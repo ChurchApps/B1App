@@ -359,6 +359,7 @@
       "responseClosed": "Atsakymų priėmimas baigtas",
       "responseWindowPassed": "Šis tarnavimo laikas jau praėjo, todėl nebegalite atsakyti.",
       "retry": "Bandyti dar kartą",
+      "runTimes": "Trukmės",
       "send": "Siųsti",
       "sendMessage": "Siųsti žinutę",
       "sendText": "Siųsti tekstinę žinutę",
@@ -408,6 +409,7 @@
       "untitledSeries": "Be pavadinimo serija",
       "verse": "Verse",
       "viewTeach": "Mokymas",
+      "viewingAs": "Rodyti kaip",
       "watchSermon": "Žiūrėti pamokslą"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Pavyzdžiui, 9:00 arba Pirmosios pamaldos. Kelis atskirkite kableliais.",
       "replyCount": "Laukia atsakymo: {}",
       "saving": "Išsaugoma…",
+      "scheduleOverlap": "Sutampa su kita užduotimi",
+      "scheduleUnavailable": "Nepavyko patikrinti jūsų tvarkaraščio. Bandykite dar kartą.",
       "schedulingPreferences": "Planavimo pageidavimai",
       "sectionOf": "{} skiltis iš {} · {}",
       "sections": "Skiltys",

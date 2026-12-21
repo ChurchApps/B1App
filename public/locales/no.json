@@ -359,6 +359,7 @@
       "responseClosed": "Svarfristen er ute",
       "responseWindowPassed": "Denne tjenestetiden er passert, så du kan ikke lenger svare.",
       "retry": "Prøv igjen",
+      "runTimes": "Kjøretider",
       "send": "Send",
       "sendMessage": "Send melding",
       "sendText": "Send tekstmelding",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serie uten tittel",
       "verse": "Verse",
       "viewTeach": "Undervis",
+      "viewingAs": "Vis som",
       "watchSermon": "Se preken"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "For eksempel 9:00 eller Første gudstjeneste. Skill flere med komma.",
       "replyCount": "{} trenger svar",
       "saving": "Lagrer…",
+      "scheduleOverlap": "Overlapper med et annet oppdrag",
+      "scheduleUnavailable": "Kunne ikke sjekke timeplanen din. Prøv igjen.",
       "schedulingPreferences": "Planleggingspreferanser",
       "sectionOf": "Del {} av {} · {}",
       "sections": "Deler",

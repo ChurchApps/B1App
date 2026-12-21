@@ -359,6 +359,7 @@
       "responseClosed": "Одговор затворен",
       "responseWindowPassed": "Ово време служења је прошло, па више не можете да одговорите.",
       "retry": "Покушај поново",
+      "runTimes": "Трајања",
       "send": "Пошаљи",
       "sendMessage": "Пошаљи поруку",
       "sendText": "Пошаљи текстуалну поруку",
@@ -408,6 +409,7 @@
       "untitledSeries": "Безимена серија",
       "verse": "Verse",
       "viewTeach": "Učenje",
+      "viewingAs": "Прикажи као",
       "watchSermon": "Гледај проповед"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "На пример 9:00 или Прва служба. Више њих раздвојите зарезима.",
       "replyCount": "Потребан одговор: {}",
       "saving": "Чување…",
+      "scheduleOverlap": "Преклапа се са другим задужењем",
+      "scheduleUnavailable": "Није могуће проверити ваш распоред. Покушајте поново.",
       "schedulingPreferences": "Подешавања распоређивања",
       "sectionOf": "Одељак {} од {} · {}",
       "sections": "Одељци",

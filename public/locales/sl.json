@@ -359,6 +359,7 @@
       "responseClosed": "Odziv zaprt",
       "responseWindowPassed": "Ta čas služenja je že minil, zato se ne morete več odzvati.",
       "retry": "Poskusi znova",
+      "runTimes": "Trajanja",
       "send": "Pošlji",
       "sendMessage": "Pošlji sporočilo",
       "sendText": "Pošlji SMS sporočilo",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serija brez naslova",
       "verse": "Verse",
       "viewTeach": "Poučevanje",
+      "viewingAs": "Prikaži kot",
       "watchSermon": "Glej pridigo"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Na primer 9:00 ali Prvo bogoslužje. Več vnosov ločite z vejicami.",
       "replyCount": "Potreben odgovor: {}",
       "saving": "Shranjevanje…",
+      "scheduleOverlap": "Prekriva se z drugo dodelitvijo",
+      "scheduleUnavailable": "Vašega urnika ni bilo mogoče preveriti. Poskusite znova.",
       "schedulingPreferences": "Nastavitve razporejanja",
       "sectionOf": "Razdelek {} od {} · {}",
       "sections": "Razdelki",

@@ -359,6 +359,7 @@
       "responseClosed": "Die Rückmeldung ist geschlossen.",
       "responseWindowPassed": "Der Zeitraum für Rückmeldungen ist abgelaufen.",
       "retry": "Erneut versuchen",
+      "runTimes": "Laufzeiten",
       "send": "Senden",
       "sendMessage": "Nachricht senden",
       "sendText": "SMS senden",
@@ -408,6 +409,7 @@
       "untitledSeries": "Reihe ohne Titel",
       "verse": "Verse",
       "viewTeach": "Lehren",
+      "viewingAs": "Anzeigen als",
       "watchSermon": "Predigt ansehen"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Zum Beispiel 9:00 Uhr oder Erster Gottesdienst. Mehrere durch Kommas trennen.",
       "replyCount": "{} benötigt eine Antwort",
       "saving": "Wird gespeichert…",
+      "scheduleOverlap": "Überschneidet sich mit einer anderen Einteilung",
+      "scheduleUnavailable": "Dein Zeitplan konnte nicht überprüft werden. Bitte versuche es erneut.",
       "schedulingPreferences": "Planungspräferenzen",
       "sectionOf": "Abschnitt {} von {} · {}",
       "sections": "Abschnitte",

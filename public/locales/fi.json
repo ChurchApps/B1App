@@ -359,6 +359,7 @@
       "responseClosed": "Vastaaminen suljettu",
       "responseWindowPassed": "Tämä palveluvuoro on jo mennyt, joten et voi enää vastata.",
       "retry": "Yritä uudelleen",
+      "runTimes": "Kestot",
       "send": "Lähetä",
       "sendMessage": "Lähetä viesti",
       "sendText": "Lähetä tekstiviesti",
@@ -408,6 +409,7 @@
       "untitledSeries": "Nimetön sarja",
       "verse": "Verse",
       "viewTeach": "Opeta",
+      "viewingAs": "Näytä",
       "watchSermon": "Katso saarna"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Esimerkiksi 9.00 tai Ensimmäinen jumalanpalvelus. Erota useat pilkulla.",
       "replyCount": "{} odottaa vastausta",
       "saving": "Tallennetaan…",
+      "scheduleOverlap": "Menee päällekkäin toisen tehtävän kanssa",
+      "scheduleUnavailable": "Aikataulusi tarkistaminen epäonnistui. Yritä uudelleen.",
       "schedulingPreferences": "Vuorotteluasetukset",
       "sectionOf": "Osio {}/{} · {}",
       "sections": "Osiot",
