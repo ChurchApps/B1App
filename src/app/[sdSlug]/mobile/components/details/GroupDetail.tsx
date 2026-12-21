@@ -613,6 +613,7 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
           onAddEvent={(dateIso) => setCreateEvent(dateIso)}
           onEditEvent={(ev) => setEditEvent(ev)}
           firstDayOfWeek={getFirstDayOfWeek(config.church)}
+          initialDate={searchParams?.get("date") || undefined}
         />
       )
     },
