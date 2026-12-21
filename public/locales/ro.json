@@ -359,6 +359,7 @@
       "responseClosed": "Răspunsurile s-au închis",
       "responseWindowPassed": "Ora de slujire a trecut, așa că nu mai puteți răspunde.",
       "retry": "Reîncearcă",
+      "runTimes": "Durate",
       "send": "Trimite",
       "sendMessage": "Trimite mesaj",
       "sendText": "Trimite SMS",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serie fără titlu",
       "verse": "Verset",
       "viewTeach": "Predare",
+      "viewingAs": "Vizualizează ca",
       "watchSermon": "Urmăriți predica"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "De exemplu 9:00 sau Primul serviciu. Separați mai multe prin virgule.",
       "replyCount": "{} așteaptă răspuns",
       "saving": "Se salvează…",
+      "scheduleOverlap": "Se suprapune cu o altă repartizare",
+      "scheduleUnavailable": "Nu am putut verifica programul tău. Te rugăm să încerci din nou.",
       "schedulingPreferences": "Preferințe de programare",
       "sectionOf": "Secțiunea {} din {} · {}",
       "sections": "Secțiuni",

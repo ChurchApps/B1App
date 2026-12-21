@@ -359,6 +359,7 @@
       "responseClosed": "الرد مغلق",
       "responseWindowPassed": "انقضى وقت الخدمة هذا، لذا لم يعد بإمكانك الرد.",
       "retry": "إعادة المحاولة",
+      "runTimes": "أوقات التشغيل",
       "send": "إرسال",
       "sendMessage": "إرسال رسالة",
       "sendText": "إرسال رسالة نصية",
@@ -408,6 +409,7 @@
       "untitledSeries": "سلسلة بدون عنوان",
       "verse": "Verse",
       "viewTeach": "تعليم",
+      "viewingAs": "العرض حسب",
       "watchSermon": "مشاهدة العظة"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "مثلًا 9:00 صباحًا أو الخدمة الأولى. افصل بين عدة أوقات بفواصل.",
       "replyCount": "بحاجة إلى رد: {}",
       "saving": "جارٍ الحفظ…",
+      "scheduleOverlap": "يتعارض مع مهمة أخرى",
+      "scheduleUnavailable": "تعذر التحقق من جدولك. يرجى المحاولة مرة أخرى.",
       "schedulingPreferences": "تفضيلات الجدولة",
       "sectionOf": "القسم {} من {} · {}",
       "sections": "الأقسام",

@@ -359,6 +359,7 @@
       "responseClosed": "Odpowiedzi zamknięte",
       "responseWindowPassed": "Ten termin służby już minął, więc nie możesz już odpowiedzieć.",
       "retry": "Spróbuj ponownie",
+      "runTimes": "Czasy trwania",
       "send": "Wyślij",
       "sendMessage": "Wyślij wiadomość",
       "sendText": "Wyślij wiadomość SMS",
@@ -408,6 +409,7 @@
       "untitledSeries": "Seria bez tytułu",
       "verse": "Verse",
       "viewTeach": "Naucz",
+      "viewingAs": "Wyświetl jako",
       "watchSermon": "Obejrzyj kazanie"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Na przykład 9:00 lub Pierwsze nabożeństwo. Kilka pozycji oddziel przecinkami.",
       "replyCount": "Wymaga odpowiedzi: {}",
       "saving": "Zapisywanie…",
+      "scheduleOverlap": "Pokrywa się z innym przydziałem",
+      "scheduleUnavailable": "Nie udało się sprawdzić Twojego harmonogramu. Spróbuj ponownie.",
       "schedulingPreferences": "Preferencje planowania",
       "sectionOf": "Sekcja {} z {} · {}",
       "sections": "Sekcje",

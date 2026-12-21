@@ -359,6 +359,7 @@
       "responseClosed": "Risposte chiuse",
       "responseWindowPassed": "Questo turno di servizio è già passato, quindi non puoi più rispondere.",
       "retry": "Riprova",
+      "runTimes": "Durate",
       "send": "Invia",
       "sendMessage": "Invia messaggio",
       "sendText": "Invia messaggio di testo",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serie Senza Titolo",
       "verse": "Verse",
       "viewTeach": "Insegna",
+      "viewingAs": "Visualizza come",
       "watchSermon": "Guarda Sermone"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Ad esempio 9:00 o Primo culto. Separa più valori con virgole.",
       "replyCount": "{} in attesa di risposta",
       "saving": "Salvataggio…",
+      "scheduleOverlap": "Si sovrappone a un altro incarico",
+      "scheduleUnavailable": "Impossibile verificare il tuo programma. Riprova.",
       "schedulingPreferences": "Preferenze di programmazione",
       "sectionOf": "Sezione {} di {} · {}",
       "sections": "Sezioni",

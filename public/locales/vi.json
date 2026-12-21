@@ -359,6 +359,7 @@
       "responseClosed": "Đã đóng phản hồi",
       "responseWindowPassed": "Thời gian phục vụ này đã qua nên bạn không thể phản hồi nữa.",
       "retry": "Thử lại",
+      "runTimes": "Thời lượng",
       "send": "Gửi",
       "sendMessage": "Gửi tin nhắn",
       "sendText": "Gửi tin nhắn văn bản",
@@ -408,6 +409,7 @@
       "untitledSeries": "Loạt bài không có tiêu đề",
       "verse": "Verse",
       "viewTeach": "Giảng dạy",
+      "viewingAs": "Xem theo",
       "watchSermon": "Xem bài giảng"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Ví dụ 9:00 sáng hoặc Buổi thứ nhất. Phân tách nhiều mục bằng dấu phẩy.",
       "replyCount": "{} cần phản hồi",
       "saving": "Đang lưu…",
+      "scheduleOverlap": "Trùng với một phân công khác",
+      "scheduleUnavailable": "Không thể kiểm tra lịch của bạn. Vui lòng thử lại.",
       "schedulingPreferences": "Tùy chọn xếp lịch",
       "sectionOf": "Phần {} / {} · {}",
       "sections": "Các phần",

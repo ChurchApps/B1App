@@ -359,6 +359,7 @@
       "responseClosed": "Tanggapan ditutup",
       "responseWindowPassed": "Waktu pelayanan ini sudah lewat, sehingga Anda tidak dapat menanggapi lagi.",
       "retry": "Coba Lagi",
+      "runTimes": "Durasi",
       "send": "Kirim",
       "sendMessage": "Kirim pesan",
       "sendText": "Kirim pesan teks",
@@ -408,6 +409,7 @@
       "untitledSeries": "Seri Tanpa Judul",
       "verse": "Verse",
       "viewTeach": "Ajar",
+      "viewingAs": "Lihat sebagai",
       "watchSermon": "Tonton Khotbah"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Contoh 09.00 atau Ibadah Pertama. Pisahkan beberapa dengan koma.",
       "replyCount": "{} perlu dibalas",
       "saving": "Menyimpan…",
+      "scheduleOverlap": "Bertabrakan dengan tugas lain",
+      "scheduleUnavailable": "Tidak dapat memeriksa jadwal Anda. Silakan coba lagi.",
       "schedulingPreferences": "Preferensi penjadwalan",
       "sectionOf": "Bagian {} dari {} · {}",
       "sections": "Bagian",

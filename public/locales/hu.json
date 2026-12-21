@@ -359,6 +359,7 @@
       "responseClosed": "A válaszadás lezárult",
       "responseWindowPassed": "Ez a szolgálati időpont már elmúlt, így már nem tudsz válaszolni.",
       "retry": "Újra",
+      "runTimes": "Időtartamok",
       "send": "Küldés",
       "sendMessage": "Üzenet küldése",
       "sendText": "SMS küldése",
@@ -408,6 +409,7 @@
       "untitledSeries": "Cím nélküli sorozat",
       "verse": "Igevers",
       "viewTeach": "Tanítás",
+      "viewingAs": "Megtekintés mint",
       "watchSermon": "Prédikáció megtekintése"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Például 9:00 vagy Első istentisztelet. Több értéket vesszővel válassz el.",
       "replyCount": "{} válaszra vár",
       "saving": "Mentés…",
+      "scheduleOverlap": "Ütközik egy másik beosztással",
+      "scheduleUnavailable": "Nem sikerült ellenőrizni a beosztásodat. Kérjük, próbáld újra.",
       "schedulingPreferences": "Beosztási preferenciák",
       "sectionOf": "{}. szakasz / {} · {}",
       "sections": "Szakaszok",

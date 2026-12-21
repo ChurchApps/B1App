@@ -359,6 +359,7 @@
       "responseClosed": "回答受付終了",
       "responseWindowPassed": "この奉仕の時間は過ぎたため、回答できなくなりました。",
       "retry": "再試行",
+      "runTimes": "経過時間",
       "send": "送信",
       "sendMessage": "メッセージを送信",
       "sendText": "テキストメッセージを送る",
@@ -408,6 +409,7 @@
       "untitledSeries": "無題のシリーズ",
       "verse": "聖句",
       "viewTeach": "教え",
+      "viewingAs": "表示",
       "watchSermon": "説教を視聴"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "例: 午前9:00、第1礼拝。複数ある場合はカンマで区切ってください。",
       "replyCount": "{}件の返信が必要",
       "saving": "保存中…",
+      "scheduleOverlap": "別の担当と重なっています",
+      "scheduleUnavailable": "スケジュールを確認できませんでした。もう一度お試しください。",
       "schedulingPreferences": "スケジュールの希望",
       "sectionOf": "セクション {}/{} · {}",
       "sections": "セクション",
