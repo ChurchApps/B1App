@@ -22,7 +22,7 @@ import { filterVisibleLinks, folderChildren, topLevelLinks, useChurchLinks } fro
 import { useEngagementSort } from "../hooks/useEngagementSort";
 import { EmptyDashboardPlaceholder } from "./EmptyDashboardPlaceholder";
 import { memberGivingYearLimit } from "../helpers/givingYears";
-import { loadDailyVerse, type DailyVerse } from "../helpers/dailyVerses";
+import { dailyPictureUrl, loadDailyVerse, type DailyVerse } from "../helpers/dailyVerses";
 import { AutoScrollStrip } from "@/components/elements/AutoScrollStrip";
 import { LINK_VIEW_COUNTS_KEY, linkId, linkTarget, openExternal } from "../helpers/dashboardLinks";
 import { useMyAttendance, useMyCards, useMyFormSubmissions, useMyTasks } from "../helpers/myRecords";
@@ -88,6 +88,7 @@ export const DashboardPage = ({ config }: Props) => {
   const [firstName, setFirstName] = React.useState("");
   const [dateLine, setDateLine] = React.useState("");
   const [verse, setVerse] = React.useState<DailyVerse | null>(null);
+  const [verseImage, setVerseImage] = React.useState("");
   const [openPost, setOpenPost] = React.useState<PostInterface | null>(null);
 
   React.useEffect(() => {
@@ -121,9 +122,20 @@ export const DashboardPage = ({ config }: Props) => {
       return;
     }
     let cancelled = false;
-    loadDailyVerse().then((v) => { if (!cancelled) setVerse(v); });
+    loadDailyVerse(new Date(), navigator.language).then((v) => { if (!cancelled) setVerse(v); });
     return () => { cancelled = true; };
   }, [hasVotdLink]);
+
+  // The day's picture sits behind the verse (opt-in in B1Admin > B1 Mobile). Until it loads, or if it can't, the verse stays plain text.
+  const showVerseImage = hasVotdLink && (config?.appearance as Record<string, string> | undefined)?.mobileHomeVotdImage === "true";
+  React.useEffect(() => {
+    setVerseImage("");
+    if (!showVerseImage) return;
+    const picture = new Image();
+    picture.onload = () => setVerseImage(picture.src);
+    picture.src = dailyPictureUrl();
+    return () => { picture.onload = null; };
+  }, [showVerseImage]);
 
   // Same query (key + shape) as SermonsPage, so the two share one cache entry.
   const { data: sermons = [] } = useQuery<SermonInterface[]>({
@@ -298,11 +310,27 @@ export const DashboardPage = ({ config }: Props) => {
   const verseSection = hasVotdLink && (
     <PlateSection title={Locale.label("mobile.components.verseOfTheDay")}>
       {verse ? (
-        <Box component={Link} href="/mobile/votd" sx={{ display: "block", textDecoration: "none", color: "inherit" }}>
-          <Typography sx={{ fontFamily: mobileTheme.fonts.serif, fontStyle: "italic", fontSize: 20, lineHeight: "30px", color: tc.text }}>
+        <Box
+          component={Link}
+          href="/mobile/votd"
+          sx={{
+            display: "block",
+            textDecoration: "none",
+            color: "inherit",
+            ...(verseImage && { position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", minHeight: 200, p: "16px", borderRadius: "10px", overflow: "hidden" })
+          }}
+        >
+          {verseImage && (
+            <>
+              <Box component="img" src={verseImage} alt="" data-testid="home-verse-picture" sx={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+              {/* Dark enough for white text to stay readable over an all-white picture. */}
+              <Box sx={{ position: "absolute", inset: 0, bgcolor: "rgba(7,14,27,0.6)" }} />
+            </>
+          )}
+          <Typography sx={{ position: "relative", fontFamily: mobileTheme.fonts.serif, fontStyle: "italic", fontSize: 20, lineHeight: "30px", color: verseImage ? "#FFFFFF" : tc.text }}>
             {verse.text}
           </Typography>
-          <Typography sx={{ mt: "8px", fontSize: 13.5, fontWeight: 600, color: tc.textSecondary }}>{verse.reference}</Typography>
+          <Typography sx={{ position: "relative", mt: "8px", fontSize: 13.5, fontWeight: 600, color: verseImage ? "#FFFFFF" : tc.textSecondary }}>{verse.reference}</Typography>
         </Box>
       ) : <Box sx={{ height: 68, borderRadius: "6px", bgcolor: tc.surfaceVariant }} />}
     </PlateSection>

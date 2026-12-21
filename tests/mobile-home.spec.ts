@@ -1,4 +1,4 @@
-import { test, expect, request, type APIRequestContext } from "@playwright/test";
+import { test, expect, request, type APIRequestContext, type Page } from "@playwright/test";
 import { mobileSignedInChrome } from "./helpers/mobile";
 import { DEMO_CHURCH } from "./helpers/fixtures";
 
@@ -338,5 +338,108 @@ test.describe.serial("Mobile home requests and registrations tabs", () => {
     await expect(registrations).toBeVisible({ timeout: 20000 });
     await registrations.click();
     await expect(page).toHaveURL(/\/mobile\/registrations/, { timeout: 15000 });
+  });
+});
+
+// ChurchAppsSupport#1808: a church can put the day's picture behind the verse on Home (B1Admin > Member portal), and the verse follows the member's language.
+test.describe.serial("Mobile home Verse of the Day", () => {
+  const PICTURE = /^https:\/\/churchapps\.github\.io\/VotdContent\/v2\/images\/\d+\/hd\.webp$/;
+  const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  let ctx: APIRequestContext;
+  let headers: Record<string, string>;
+  let linkId = "";
+
+  const setVerseImage = async (on: boolean) => {
+    const all = (await (await ctx.get(`${API}/membership/settings`, { headers })).json()) as any[];
+    const row = all.find((s) => s.keyName === "mobileHomeVotdImage") || { churchId: DEMO_CHURCH.ID, keyName: "mobileHomeVotdImage" };
+    const res = await ctx.post(`${API}/membership/settings`, { headers, data: [{ ...row, public: 1, value: `${on}` }] });
+    expect(res.ok()).toBeTruthy();
+    await ctx.post(`${BASE_URL}/api/revalidate/${DEMO_CHURCH.SUBDOMAIN}`);
+  };
+
+  // The English passage and the picture are hosted elsewhere, so the specs answer for both.
+  const mockHosted = async (page: Page, picture: "ok" | "missing" = "ok") => {
+    await page.route(/\/content\/bibles\/[^/]+\/verses\//, (route) => {
+      const [start, end] = route.request().url().split("/verses/")[1].split("-");
+      const keys = start === end ? [start] : [start, end];
+      return route.fulfill({ json: keys.map((verseKey) => ({ verseKey, content: "The Lord is my shepherd." })), headers: { "access-control-allow-origin": "*" } });
+    });
+    await page.route(PICTURE, (route) => (picture === "ok" ? route.fulfill({ contentType: "image/png", body: PIXEL }) : route.fulfill({ status: 404, body: "" })));
+  };
+
+  test.beforeAll(async () => {
+    ctx = await request.newContext();
+    const login = await (await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const uc = login.userChurches.find((c: any) => c.church?.id === DEMO_CHURCH.ID);
+    headers = { Authorization: `Bearer ${uc.jwt}` };
+    const saved = await (await ctx.post(`${API}/content/links`, { headers, data: [{ churchId: DEMO_CHURCH.ID, category: "b1Tab", linkType: "votd", text: "Verse of the Day", sort: 22, visibility: "everyone" }] })).json();
+    linkId = saved[0].id;
+  });
+
+  test.afterAll(async () => {
+    await setVerseImage(false);
+    if (linkId) await ctx.delete(`${API}/content/links/${linkId}`, { headers });
+    await ctx.dispose();
+  });
+
+  test("is plain text until the church turns the picture on", async ({ page }) => {
+    await setVerseImage(false);
+    await mockHosted(page);
+    await page.goto("/mobile/dashboard");
+    const verse = page.getByRole("region", { name: "Verse of the Day" });
+    await expect(verse.getByText(/The Lord is my shepherd\./)).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("home-verse-picture")).toHaveCount(0);
+  });
+
+  test("shows the day's picture behind the verse when turned on", async ({ page }) => {
+    await setVerseImage(true);
+    await mockHosted(page);
+    await page.goto("/mobile/dashboard");
+    const verse = page.getByRole("region", { name: "Verse of the Day" });
+    await expect(verse.getByTestId("home-verse-picture")).toHaveAttribute("src", PICTURE, { timeout: 20000 });
+    await expect(verse.getByTestId("home-verse-picture")).toBeVisible();
+    const text = verse.getByText(/The Lord is my shepherd\./);
+    await expect(text).toBeVisible();
+    await expect(text).toHaveCSS("color", "rgb(255, 255, 255)");
+    await verse.getByRole("link").click();
+    await expect(page).toHaveURL(/\/mobile\/votd$/, { timeout: 15000 });
+  });
+
+  test("falls back to plain text when the picture can't load", async ({ page }) => {
+    await setVerseImage(true);
+    await mockHosted(page, "missing");
+    const missing = page.waitForResponse(PICTURE);
+    await page.goto("/mobile/dashboard");
+    await missing;
+    const text = page.getByRole("region", { name: "Verse of the Day" }).getByText(/The Lord is my shepherd\./);
+    await expect(text).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId("home-verse-picture")).toHaveCount(0);
+    await expect(text).not.toHaveCSS("color", "rgb(255, 255, 255)");
+  });
+
+  test("the translated verse route serves only real days and languages", async ({ page }) => {
+    for (const path of ["0/es", "367/es", "x/es", "100/en", "100/constructor"]) {
+      expect((await page.request.get(`/mobile/votd-verse/${path}`)).status(), path).toBe(404);
+    }
+  });
+
+  test.describe("in Spanish", () => {
+    test.use({ locale: "es-ES" });
+
+    test("shows the verse in the member's language", async ({ page }) => {
+      await setVerseImage(true);
+      await mockHosted(page);
+      await page.route(/\/mobile\/votd-verse\/\d+\/es$/, (route) => route.fulfill({ json: { reference: "Salmos 23:1", text: "El Señor es mi pastor." } }));
+      await page.goto("/mobile/dashboard");
+      await expect(page.getByText("El Señor es mi pastor.")).toBeVisible({ timeout: 20000 });
+      await expect(page.getByText("Salmos 23:1")).toBeVisible();
+    });
+
+    test("falls back to English when the translation is unavailable", async ({ page }) => {
+      await mockHosted(page);
+      await page.route(/\/mobile\/votd-verse\//, (route) => route.fulfill({ status: 502, body: "" }));
+      await page.goto("/mobile/dashboard");
+      await expect(page.getByText(/The Lord is my shepherd\./)).toBeVisible({ timeout: 20000 });
+    });
   });
 });
