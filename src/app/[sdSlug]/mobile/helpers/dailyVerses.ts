@@ -19,7 +19,23 @@ export const dailyReference = (date: Date): DailyVerse => ({
 // The World English Bible has several editions. Use the exact hosted source key.
 const web = "9879dbb7cfe39e4d-01";
 
-export const loadDailyVerse = async (date: Date = new Date()): Promise<DailyVerse> => {
+// VotdContent's plain picture for the day, with no verse printed on it.
+export const dailyPictureUrl = (date: Date = new Date()) => `https://churchapps.github.io/VotdContent/v2/images/${getDayOfYear(date)}/hd.webp`;
+
+// The day's passage from a Bible in the member's language, or null when VotdContent has none.
+const loadTranslatedVerse = async (date: Date, language: string): Promise<DailyVerse | null> => {
+  try {
+    const response = await fetch(`/mobile/votd-verse/${getDayOfYear(date)}/${language}`, { signal: AbortSignal.timeout(10000) });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+};
+
+export const loadDailyVerse = async (date: Date = new Date(), language = "en"): Promise<DailyVerse> => {
+  const primary = language.toLowerCase().split("-")[0].replace(/^n[bn]$/, "no");
+  const translated = primary === "en" ? null : await loadTranslatedVerse(date, primary);
+  if (translated) return translated;
   const fallback = dailyReference(date);
   const [, start, end = start] = calendar[getDayOfYear(date) - 1];
   const origin = process.env.NEXT_PUBLIC_STAGE === "selfhost" ? "/api" : "https://api.churchapps.org";
