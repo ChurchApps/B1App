@@ -11,6 +11,7 @@ import type { PostInterface } from "@/helpers/interfaces";
 import { mobileTheme } from "./mobileTheme";
 import { ConfirmDeclineSheet } from "./ConfirmDeclineSheet";
 import { EventProcessor } from "../helpers/eventProcessor";
+import { isoDate } from "./MonthGrid";
 import { attendanceSubtitle, attendanceTitle, useMyRegistrations, type MyAttendanceRecord, type MyFormSubmission } from "../helpers/myRecords";
 import { MyTaskSheet, TaskRow } from "./screens/CardSheet";
 import type { EventRow } from "./group/GroupCalendarTab";
@@ -86,7 +87,7 @@ const expandMonth = (normalized: ReturnType<typeof EventProcessor.updateTime>, m
     if (seen.has(key)) return;
     seen.add(key);
     const end = e.end ? new Date(e.end as Date | string) : undefined;
-    items.push({ key, eventId: e.id, date, end: end && !isNaN(end.getTime()) ? end : undefined, title: e.title || Locale.label("mobile.me.event"), href: e.groupId ? `/mobile/groups/${e.groupId}?activeTab=events` : "/mobile/groups", photoUrl: e.photoUrl || undefined });
+    items.push({ key, eventId: e.id, date, end: end && !isNaN(end.getTime()) ? end : undefined, title: e.title || Locale.label("mobile.me.event"), href: e.groupId ? `/mobile/groups/${e.groupId}?view=events&date=${isoDate(date)}` : "/mobile/groups", photoUrl: e.photoUrl || undefined });
   });
   return items;
 };

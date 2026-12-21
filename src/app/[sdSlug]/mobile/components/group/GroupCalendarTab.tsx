@@ -29,6 +29,8 @@ interface Props {
   onAddEvent: (dateIso: string) => void;
   onEditEvent?: (event: EventRow) => void;
   firstDayOfWeek?: number;
+  // YYYY-MM-DD: open on this day (an Upcoming event links here with its date).
+  initialDate?: string;
 }
 
 type RsvpResponse = "yes" | "no" | "maybe";
@@ -305,9 +307,16 @@ export const GroupNextEvent = ({ groupId, isMember }: { groupId: string; isMembe
   );
 };
 
-export const GroupCalendarTab = ({ groupId, canManage, isMember, onAddEvent, onEditEvent, firstDayOfWeek = 0 }: Props) => {
-  const [currentMonth, setCurrentMonth] = React.useState<Date>(new Date());
-  const [selected, setSelected] = React.useState<string>(isoDate(new Date()));
+const parseDay = (value?: string) => {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const d = new Date(value + "T00:00:00");
+  return isNaN(d.getTime()) || isoDate(d) !== value ? null : d;
+};
+
+export const GroupCalendarTab = ({ groupId, canManage, isMember, onAddEvent, onEditEvent, firstDayOfWeek = 0, initialDate }: Props) => {
+  const startDay = parseDay(initialDate);
+  const [currentMonth, setCurrentMonth] = React.useState<Date>(startDay || new Date());
+  const [selected, setSelected] = React.useState<string>(isoDate(startDay || new Date()));
   const [selectedTag, setSelectedTag] = React.useState<string>("");
   const [rosterFor, setRosterFor] = React.useState<{ eventId: string; occurrenceStart: string; title: string } | null>(null);
   const [viewMode, setViewMode] = React.useState<ViewMode>("month");

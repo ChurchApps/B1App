@@ -173,3 +173,44 @@ test.describe("Mobile event registration — multi-day event dates", () => {
     await expect(page.locator("main")).toContainText(`${medium(allDayStart)} - ${medium(allDayEnd)}`);
   });
 });
+
+// ChurchAppsSupport#1856: tapping an upcoming event opened the group's Events page on today, not the event's day.
+test.describe("Mobile upcoming event opens on its day", () => {
+  let jwt = "";
+  let eventId = "";
+  const auth = () => ({ headers: { Authorization: "Bearer " + jwt } });
+  const title = "Upcoming Day Link Event " + Date.now();
+  const start = new Date();
+  start.setDate(start.getDate() + 3);
+  start.setHours(10, 0, 0, 0);
+  const end = new Date(start);
+  end.setHours(11, 0, 0, 0);
+
+  // Men's Bible Study is one of the demo member's groups, so the event is on their timeline.
+  test.beforeAll(async () => {
+    const ctx = await request.newContext();
+    const loginBody = await (await ctx.post(`${API_BASE}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    jwt = ((loginBody.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === CHURCH_ID) || loginBody.userChurches[0]).jwt;
+    const res = await ctx.post(`${API_BASE}/content/events`, { ...auth(), data: [{ groupId: "GRP00000016", title, start, end, allDay: false, visibility: "public" }] });
+    expect(res.ok()).toBeTruthy();
+    eventId = (await res.json())[0].id;
+    await ctx.dispose();
+  });
+
+  test.afterAll(async () => {
+    const ctx = await request.newContext();
+    if (eventId) await ctx.delete(`${API_BASE}/content/events/${eventId}`, auth()).catch(() => { });
+    await ctx.dispose();
+  });
+
+  test("tapping an event in Me > Upcoming shows that event on the group's Events page", async ({ page }) => {
+    await page.goto("/mobile/me?view=upcoming");
+    const row = page.getByTestId("me-item-event").filter({ hasText: title });
+    await expect(row).toHaveCount(1, { timeout: 20000 });
+    await row.click();
+    await expect(page).toHaveURL(/\/mobile\/groups\/[^?]+\?(.*&)?view=events/, { timeout: 15000 });
+    const main = page.locator("main");
+    await expect(main.getByText(title)).toBeVisible({ timeout: 15000 });
+    await expect(main.getByText("No events on this day.")).toHaveCount(0);
+  });
+});
