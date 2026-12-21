@@ -562,3 +562,80 @@ test.describe("Mobile tab folders", () => {
     await expect(page.locator("main").getByText("Nothing here yet")).toBeVisible({ timeout: 30000 });
   });
 });
+
+// ChurchAppsSupport#1846: the church's App CSS (B1Admin > App Theme) styles only the member app.
+// Website Custom CSS stays out of the app, and App CSS stays off the public website.
+const APP_CSS_RULE = ".mobileAppRoot { outline: 3px solid rgb(1, 2, 3); }";
+const SITE_CSS_RULE = ".mobileAppRoot { outline: 3px solid rgb(4, 5, 6); }";
+
+async function demoAdmin() {
+  const ctx = await request.newContext();
+  const login = await ctx.post(API_BASE + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } });
+  if (!login.ok()) throw new Error(`login failed: ${login.status()}`);
+  const body = await login.json();
+  const uc = (body.userChurches || []).find((c: any) => c.church?.id === DEMO_CHURCH.ID);
+  return { ctx, headers: { Authorization: `Bearer ${uc?.jwt}` } };
+}
+
+async function setAppCss(css: string) {
+  const { ctx, headers } = await demoAdmin();
+  const all = await (await ctx.get(API_BASE + "/membership/settings", { headers })).json();
+  const row = { ...((all as any[]).find(s => s.keyName === "appCss") || { churchId: DEMO_CHURCH.ID, keyName: "appCss" }), public: 1, value: css };
+  const res = await ctx.post(API_BASE + "/membership/settings", { headers, data: [row] });
+  if (!res.ok()) throw new Error(`settings save failed: ${res.status()}`);
+  await ctx.post(BASE_URL + "/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+  await ctx.dispose();
+}
+
+async function setWebsiteCss(css: string | null) {
+  const { ctx, headers } = await demoAdmin();
+  const styles = await (await ctx.get(API_BASE + "/content/globalStyles", { headers })).json();
+  const res = await ctx.post(API_BASE + "/content/globalStyles", { headers, data: [{ ...styles, customCss: css }] });
+  if (!res.ok()) throw new Error(`global styles save failed: ${res.status()}`);
+  await ctx.post(BASE_URL + "/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+  await ctx.dispose();
+}
+
+test.describe("Mobile app CSS", () => {
+  test.describe.configure({ mode: "serial" });
+  test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 } });
+  test.afterAll(async () => { await setAppCss(""); await setWebsiteCss(null); });
+
+  // The public settings ride along in the page data, so look only at the CSS the page emits.
+  const emittedCss = (page: Page) => page.evaluate(() => Array.from(document.querySelectorAll("style")).map(s => s.textContent || "").join("\n"));
+
+  const rootOutline = async (page: Page) => {
+    await page.goto("/mobile/dashboard");
+    const root = page.locator(".mobileAppRoot").first();
+    await expect(root).toBeVisible({ timeout: 30000 });
+    return root;
+  };
+
+  test("applies the church's App CSS inside the app", async ({ page }) => {
+    await setAppCss(APP_CSS_RULE);
+    const root = await rootOutline(page);
+    await expect(root).toHaveCSS("outline-color", "rgb(1, 2, 3)");
+  });
+
+  test("keeps App CSS off the public website", async ({ page }) => {
+    await setAppCss(APP_CSS_RULE);
+    const res = await page.goto("/");
+    expect(res?.ok()).toBeTruthy();
+    await expect(page.locator("#page-content, main, body").first()).toBeVisible({ timeout: 30000 });
+    expect(await emittedCss(page)).not.toContain("rgb(1, 2, 3)");
+  });
+
+  test("keeps website Custom CSS out of the app", async ({ page }) => {
+    await setAppCss(APP_CSS_RULE);
+    await setWebsiteCss(SITE_CSS_RULE);
+    const root = await rootOutline(page);
+    await expect(root).toHaveCSS("outline-color", "rgb(1, 2, 3)");
+    expect(await emittedCss(page)).not.toContain("rgb(4, 5, 6)");
+  });
+
+  test("removing the App CSS puts the app back to its default look", async ({ page }) => {
+    await setAppCss("");
+    const root = await rootOutline(page);
+    await expect(root).not.toHaveCSS("outline-color", "rgb(1, 2, 3)");
+  });
+});
