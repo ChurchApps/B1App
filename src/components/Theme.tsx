@@ -119,8 +119,16 @@ export const Theme: React.FC<Props> = (props) => {
         pushKV(lines, "--nav-link-color", solid.linkColor);
         pushKV(lines, "--nav-link-hover-color", solid.linkHoverColor);
         pushKV(lines, "--nav-active-color", solid.activeColor);
-        if (solid.linkColor) navRules.push(`#navbar:not(.transparent) a { color: ${solid.linkColor}; }`);
-        if (solid.linkHoverColor) navRules.push(`#navbar:not(.transparent) a:hover { color: ${solid.linkHoverColor}; }`);
+        // Site templates append Custom CSS that forces the menu colors with !important (ChurchAppsSupport#1850);
+        // a color the church saved here must outrank it, hence the repeated #navbar and !important.
+        const solidNav = "#navbar#navbar#navbar:not(.transparent)";
+        if (solid.backgroundColor) navRules.push(`${solidNav} { background: ${solid.backgroundColor} !important; }`);
+        if (solid.linkColor) {
+          navRules.push(`${solidNav} :is(a:not(#loginButton), #nav-menu, #headerLogo) { color: ${solid.linkColor} !important; }`);
+          // The login chip keeps its own white-on-primary hover from Header.tsx.
+          navRules.push(`${solidNav} :not(:hover) > #loginButton, ${solidNav} :not(:hover) > #loginButton #loginIcon { color: ${solid.linkColor} !important; }`);
+        }
+        if (solid.linkHoverColor) navRules.push(`${solidNav} a:not(#loginButton):hover { color: ${solid.linkHoverColor} !important; }`);
         if (solid.activeColor) navRules.push(`#navbar:not(.transparent) .active { border-bottom-color: ${solid.activeColor}; }`);
       }
       const transparent = navStyles?.transparent;
