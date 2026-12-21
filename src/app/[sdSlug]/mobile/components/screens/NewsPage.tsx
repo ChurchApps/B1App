@@ -6,7 +6,7 @@ import { Locale } from "@churchapps/apphelper";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, Thumb } from "../kit";
 import { formatDate } from "../util";
-import { useLatestPosts } from "../HomeTeasers";
+import { parseNewsCategories, useLatestPosts } from "../HomeTeasers";
 
 interface Props {
   config: ConfigurationInterface;
@@ -15,8 +15,8 @@ interface Props {
 // "All news": the church's published blog posts, limited to the category picked for Home (B1Admin > Member portal).
 export const NewsPage = ({ config }: Props) => {
   const appearance = config?.appearance as Record<string, string> | undefined;
-  const category = (appearance?.mobileHomeNewsCategory || "").trim() || undefined;
-  const { posts, isLoading } = useLatestPosts(config?.church?.id, 20, category, true);
+  const categories = React.useMemo(() => parseNewsCategories(appearance?.mobileHomeNewsCategory), [appearance?.mobileHomeNewsCategory]);
+  const { posts, isLoading } = useLatestPosts(config?.church?.id, 20, categories, true);
 
   return (
     <Box sx={{ pb: "24px" }}>

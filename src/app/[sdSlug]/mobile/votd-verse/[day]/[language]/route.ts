@@ -1,6 +1,6 @@
 type Params = Promise<{ sdSlug: string; day: string; language: string }>;
 
-// The Bible votd.org carries for each language. English is not here: it comes from ChurchApps' own Bible service.
+// The Bible VotdContent carries for each language. English is not here: it comes from ChurchApps' own Bible service.
 const TRANSLATIONS: Record<string, string> = {
   da: "det",
   de: "l12",
@@ -16,8 +16,7 @@ const TRANSLATIONS: Record<string, string> = {
   zh: "cbs"
 };
 
-// One day's verse from votd.org's yearly file for a language. votd.org sends no CORS header,
-// so the app can't read the file directly, and this sends only the verse it needs.
+// Cache the annual VotdContent file on the server and send only the requested verse.
 export async function GET(_req: Request, { params }: { params: Params }) {
   const { day, language } = await params;
   const n = parseInt(day, 10);
@@ -26,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Params }) {
   }
 
   try {
-    const res = await fetch(`https://votd.org/v2/verses/${language}/${TRANSLATIONS[language]}.json`, { next: { revalidate: 86400 } });
+    const res = await fetch(`https://churchapps.github.io/VotdContent/v2/verses/${language}/${TRANSLATIONS[language]}.json`, { next: { revalidate: 86400 } });
     if (!res.ok) return new Response("Bad gateway", { status: 502 });
     const verse = (await res.json())?.verses?.[n];
     if (!verse?.text || !verse.reference) return new Response("Bad gateway", { status: 502 });

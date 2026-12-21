@@ -359,6 +359,7 @@
       "responseClosed": "Response closed",
       "responseWindowPassed": "This serving time has passed, so you can no longer respond.",
       "retry": "Retry",
+      "runTimes": "Run Times",
       "send": "Send",
       "sendMessage": "Send message",
       "sendText": "Send text message",
@@ -408,6 +409,7 @@
       "untitledSeries": "Untitled Series",
       "verse": "Verse",
       "viewTeach": "Teach",
+      "viewingAs": "Viewing as",
       "watchSermon": "Watch Sermon"
     },
     "empty": {
@@ -1306,7 +1308,9 @@
     "serving": {
       "acceptAll": "Accept all",
       "acceptAllAccepting": "Accepting…",
-      "acceptAllPartial": "Accepted {} of {}. The rest still need your reply; try again.",
+      "acceptAllPartial": "Accepted {} of {}. Review the remaining requests individually.",
+      "scheduleOverlap": "Overlaps another assignment",
+      "scheduleUnavailable": "Unable to check your schedule. Please try again.",
       "addBlockoutTitle": "Add blockout dates",
       "addDates": "Add dates",
       "allFilter": "All",

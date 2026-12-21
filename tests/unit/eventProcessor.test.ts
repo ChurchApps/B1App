@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { editorRecurrenceRule } from "../../src/helpers/recurrenceDates.js";
 import { EventProcessor } from "../../src/app/[sdSlug]/mobile/helpers/eventProcessor.ts";
 
 const december = new Date(2026, 11, 1);
@@ -73,5 +74,22 @@ describe("mobile recurring calendar dates", () => {
       const results = EventProcessor.expandEventsForMonth([event], offset(7));
       assert.equal(results.at(-1)?.end?.getTime(), offset(8).getTime());
     }
+  });
+});
+
+describe("weekly editor rules", () => {
+  it("pins a weekly series to the selected local date even when UTC is on another day", () => {
+    const wednesday = new Date(2026, 11, 16, 18);
+    const rule = editorRecurrenceRule("FREQ=WEEKLY;INTERVAL=1", wednesday);
+    assert.equal(rule, "FREQ=WEEKLY;INTERVAL=1;BYDAY=WE");
+    assert.equal(editorRecurrenceRule(rule, wednesday), rule);
+    assert.equal(editorRecurrenceRule("FREQ=WEEKLY", new Date(2026, 11, 20)), "FREQ=WEEKLY;BYDAY=SU");
+  });
+
+  it("preserves selected weekdays, other frequencies and incomplete dates", () => {
+    for (const rule of ["FREQ=WEEKLY;BYDAY=MO,TH", "FREQ=DAILY", "FREQ=MONTHLY", ""]) {
+      assert.equal(editorRecurrenceRule(rule, new Date(2026, 11, 16)), rule);
+    }
+    assert.equal(editorRecurrenceRule("FREQ=WEEKLY", new Date(NaN)), "FREQ=WEEKLY");
   });
 });

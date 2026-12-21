@@ -19,10 +19,10 @@ export const dailyReference = (date: Date): DailyVerse => ({
 // The World English Bible has several editions. Use the exact hosted source key.
 const web = "9879dbb7cfe39e4d-01";
 
-// votd.org's plain picture for the day, with no verse printed on it.
-export const dailyPictureUrl = (date: Date = new Date()) => `https://votd.org/v2/images/${getDayOfYear(date)}/hd.webp`;
+// VotdContent's plain picture for the day, with no verse printed on it.
+export const dailyPictureUrl = (date: Date = new Date()) => `https://churchapps.github.io/VotdContent/v2/images/${getDayOfYear(date)}/hd.webp`;
 
-// The day's passage from a Bible in the member's language, or null when votd.org has none.
+// The day's passage from a Bible in the member's language, or null when VotdContent has none.
 const loadTranslatedVerse = async (date: Date, language: string): Promise<DailyVerse | null> => {
   try {
     const response = await fetch(`/mobile/votd-verse/${getDayOfYear(date)}/${language}`, { signal: AbortSignal.timeout(10000) });

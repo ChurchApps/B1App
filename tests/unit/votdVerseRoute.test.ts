@@ -11,10 +11,10 @@ describe("translated daily verse", () => {
     const res = await get("350", "es");
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { reference: "Isaías 9:6", text: "Porque nos nacerá un niño" });
-    assert.equal(request.mock.calls[0].arguments[0], "https://votd.org/v2/verses/es/vbl.json");
+    assert.equal(request.mock.calls[0].arguments[0], "https://churchapps.github.io/VotdContent/v2/verses/es/vbl.json");
   });
 
-  it("rejects bad days and languages without calling votd.org", async (t) => {
+  it("rejects bad days and languages without calling VotdContent", async (t) => {
     const request = t.mock.method(globalThis, "fetch", async () => Response.json({}));
     for (const [day, language] of [["0", "es"], ["367", "es"], ["1x", "es"], ["1", "en"], ["1", "toString"]]) assert.equal((await get(day, language)).status, 404);
     assert.equal(request.mock.callCount(), 0);

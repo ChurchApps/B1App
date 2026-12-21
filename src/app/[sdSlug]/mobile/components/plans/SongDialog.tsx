@@ -25,8 +25,7 @@ interface Props {
   onClose: () => void,
 }
 
-// Semitone of a key's root ("G", "F#m", "Bb"), or undefined when it is not a key.
-const keyIndex = (key?: string) => ChordProHelper.noteMap[(key || "").trim().replace(/\s*(m|min|minor|maj|major)$/i, "")];
+const keyIndex = ChordProHelper.keyRoot;
 
 export const SongDialog: React.FC<Props> = (props) => {
   const [arrangementKey, setArrangementKey] = React.useState<ArrangementKeyInterface | null>(null);
@@ -125,7 +124,7 @@ export const SongDialog: React.FC<Props> = (props) => {
   const getKeySelect = () => {
     const originalKey = songDetail?.keySignature;
     if (!originalKey) return null;
-    const originalIndex = ChordProHelper.noteMap[originalKey];
+    const originalIndex = keyIndex(originalKey);
     if (originalIndex === undefined) return null;
     return (
       <Box sx={{ mb: "12px" }}>
@@ -133,15 +132,16 @@ export const SongDialog: React.FC<Props> = (props) => {
           label={Locale.label("mobile.plans.keySignature")}
           value={keyOffset}
           onChange={setKeyOffset}
-          options={ChordProHelper.noteNames.map((note: string, index: number) => ({ value: index - originalIndex, label: note }))}
+          options={ChordProHelper.keyNamesFor(originalKey).map((note: string, index: number) => ({ value: index - originalIndex, label: note }))}
         />
       </Box>
     );
   };
 
-  const libraryKeyIndex = ChordProHelper.noteMap[songDetail?.keySignature || ""];
+  const libraryKeyIndex = keyIndex(songDetail?.keySignature);
+  const useFlats = libraryKeyIndex === undefined ? undefined : ChordProHelper.usesFlatsFor(songDetail?.keySignature, libraryKeyIndex + keyOffset);
   const shownKey = libraryKeyIndex !== undefined && keyOffset !== planKeyOffset
-    ? ChordProHelper.noteNames[(((libraryKeyIndex + keyOffset) % 12) + 12) % 12]
+    ? ChordProHelper.keyNamesFor(songDetail?.keySignature)[(((libraryKeyIndex + keyOffset) % 12) + 12) % 12]
     : (arrangementKey?.keySignature || songDetail?.keySignature);
 
   const hasFiles = products?.length > 0 || links.length > 0 || arrangementFiles.length > 0;
@@ -166,7 +166,7 @@ export const SongDialog: React.FC<Props> = (props) => {
         <Box sx={{ mb: "8px" }}><Eyebrow component="h3">{Locale.label("mobile.plans.keySignature")}</Eyebrow></Box>
         {getKeySelect()}
         <Box sx={{ mb: "8px" }}><Eyebrow component="h3">{Locale.label("mobile.plans.lyrics")}</Eyebrow></Box>
-        <div className="chordPro" dangerouslySetInnerHTML={{ __html: ChordProHelper.formatLyrics(arrangement?.lyrics, keyOffset) }}></div>
+        <div className="chordPro" dangerouslySetInnerHTML={{ __html: ChordProHelper.formatLyrics(arrangement?.lyrics, keyOffset, useFlats) }}></div>
       </>}
       {hasFiles && (
         <Box sx={{ mt: "18px" }}>

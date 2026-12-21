@@ -11,6 +11,7 @@ import ClientLayout from "@/app/ClientLayout";
 import { Theme } from "@/components/Theme";
 import { ChurchDateLocale } from "@/components/ChurchDateLocale";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
+import { websitePrimaryColor } from "@/helpers/websitePalette";
 import { EmbedHeightReporter } from "./components/EmbedHeightReporter";
 import { EmbedLinkGuard } from "./components/EmbedLinkGuard";
 
@@ -36,7 +37,7 @@ export default async function EmbedLayout({ children, params }: { children: Reac
 
   return (
     <ChurchDateLocale region={region}>
-      <ClientLayout embed>
+      <ClientLayout embed primaryColor={websitePrimaryColor(config.globalStyles?.palette)}>
         <Theme config={themeConfig} />
         <CssBaseline />
         <EmbedHeightReporter />

@@ -194,6 +194,7 @@ test.describe.serial("Mobile home news", () => {
   const RUN = Date.now().toString(36);
   const PICNIC = { title: "Church Picnic Sign-ups", slug: `church-picnic-${RUN}`, category: "Announcements", excerpt: "Sign up by Friday.", content: "Join us after the second service. **Bring a side dish** to share.", photo: "/images/about-bg.jpg" };
   const BAPTISM = { title: "Baptism Sunday", slug: `baptism-sunday-${RUN}`, category: "Announcements", excerpt: "Celebrate with us.", content: "Talk to Pastor Donald Clark to be baptized.", photo: "/images/connect-bg.png" };
+  const YOUTH = { title: "Youth Lock-in Night", slug: `youth-lock-in-${RUN}`, category: "Youth", excerpt: "Pizza and games.", content: "Students meet in the gym at 7pm.", photo: "" };
   const DEVOTION = { title: "Rest for the Weary", slug: `rest-for-the-weary-${RUN}`, category: "Devotionals", excerpt: "A short devotion.", content: "Come to me, all who labor.", photo: "" };
   let ctx: APIRequestContext;
   let headers: Record<string, string>;
@@ -213,7 +214,7 @@ test.describe.serial("Mobile home news", () => {
     const uc = login.userChurches.find((c: any) => c.church?.id === DEMO_CHURCH.ID);
     headers = { Authorization: `Bearer ${uc.jwt}` };
     // Newest first: the devotion is the latest post, so the category filter has something to drop.
-    const posts = [DEVOTION, BAPTISM, PICNIC].map(({ photo, ...p }, i) => ({ ...p, photoUrl: photo ? `${BASE_URL}${photo}` : "", publishDate: new Date(Date.now() - (i + 1) * 3600000).toISOString() }));
+    const posts = [DEVOTION, BAPTISM, PICNIC, YOUTH].map(({ photo, ...p }, i) => ({ ...p, photoUrl: photo ? `${BASE_URL}${photo}` : "", publishDate: new Date(Date.now() - (i + 1) * 3600000).toISOString() }));
     const saved = await (await ctx.post(`${API}/content/posts`, { headers, data: posts })).json();
     postIds = saved.map((p: any) => p.id);
   });
@@ -272,6 +273,23 @@ test.describe.serial("Mobile home news", () => {
     await expect(page.getByTestId("news-row").filter({ hasText: "Church Picnic Sign-ups" })).toBeVisible({ timeout: 20000 });
     await expect(page.getByTestId("news-row").filter({ hasText: "Rest for the Weary" })).toHaveCount(0);
   });
+
+  // ChurchAppsSupport#1842: a church can tick several categories; more than one is saved as a JSON list.
+  test("shows only the chosen blog categories", async ({ page }) => {
+    await setHomeNews(true, JSON.stringify(["Announcements", "Youth"]));
+    await page.goto("/mobile/dashboard");
+
+    const news = page.getByRole("region", { name: "News" });
+    await expect(news.getByRole("button", { name: /Baptism Sunday/ })).toBeVisible({ timeout: 20000 });
+    await expect(news.getByRole("button", { name: /Youth Lock-in Night/ })).toBeAttached();
+    await expect(news.getByRole("button", { name: /Rest for the Weary/ })).toHaveCount(0);
+
+    await page.goto("/mobile/news");
+    const rows = page.getByTestId("news-row");
+    await expect(rows.filter({ hasText: "Church Picnic Sign-ups" })).toBeVisible({ timeout: 20000 });
+    await expect(rows.filter({ hasText: "Youth Lock-in Night" })).toBeVisible();
+    await expect(rows.filter({ hasText: "Rest for the Weary" })).toHaveCount(0);
+  });
 });
 
 // ChurchAppsSupport#1503: a church can put Requests and Registrations on Home from Mobile Navigation.
@@ -325,7 +343,7 @@ test.describe.serial("Mobile home requests and registrations tabs", () => {
 
 // ChurchAppsSupport#1808: a church can put the day's picture behind the verse on Home (B1Admin > Member portal), and the verse follows the member's language.
 test.describe.serial("Mobile home Verse of the Day", () => {
-  const PICTURE = /^https:\/\/votd\.org\/v2\/images\/\d+\/hd\.webp$/;
+  const PICTURE = /^https:\/\/churchapps\.github\.io\/VotdContent\/v2\/images\/\d+\/hd\.webp$/;
   const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   let ctx: APIRequestContext;
   let headers: Record<string, string>;

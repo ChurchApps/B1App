@@ -18,6 +18,7 @@ import {
   Typography
 } from "@mui/material";
 import type { SelectChangeEvent } from "@mui/material";
+import CheckIcon from "@mui/icons-material/Check";
 import LockIcon from "@mui/icons-material/Lock";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
@@ -65,7 +66,7 @@ const PUSH_CAP_OPTIONS = [3, 5, 10, 20];
 
 const tc = mobileTheme.colors;
 
-// Channel toggle: filled chip = on, outlined = off.
+// Reserve the checkmark space so toggling a channel never shifts its neighbors.
 const ChannelChip = ({ on, disabled, label, ariaLabel, onToggle }: { on: boolean; disabled?: boolean; label: string; ariaLabel: string; onToggle: () => void }) => (
   <Box
     component="button"
@@ -76,21 +77,26 @@ const ChannelChip = ({ on, disabled, label, ariaLabel, onToggle }: { on: boolean
     disabled={disabled}
     onClick={onToggle}
     sx={{
-      height: 30,
-      px: "12px",
-      borderRadius: 999,
-      border: `1px solid ${on ? "transparent" : tc.control}`,
-      bgcolor: on ? tc.chip : "transparent",
-      color: on ? tc.onChip : tc.textSecondary,
-      fontSize: 13.5,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 44,
+      gap: "3px",
+      px: "8px",
+      borderRadius: "8px",
+      border: `1px solid ${tc.control}`,
+      bgcolor: on ? tc.primary : "transparent",
+      color: on ? tc.onPrimary : tc.textSecondary,
+      fontSize: 14,
       fontWeight: on ? 600 : 500,
       fontFamily: "inherit",
-      whiteSpace: "nowrap",
+      overflowWrap: "anywhere",
       cursor: disabled ? "default" : "pointer",
       opacity: disabled ? 0.6 : 1,
       "&:focus-visible": { outline: `2px solid ${tc.primary}`, outlineOffset: 2 }
     }}
   >
+    <CheckIcon aria-hidden sx={{ fontSize: 16, visibility: on ? "visible" : "hidden" }} />
     {label}
   </Box>
 );
@@ -345,7 +351,7 @@ export const NotificationPrefsPage = () => {
                     </Box>
                   )}
                   trailing={(
-                    <Box sx={{ display: "flex", gap: "6px", flexWrap: "wrap", flexBasis: { xs: "100%", sm: "auto" }, flexShrink: 0 }}>
+                    <Box sx={{ display: "flex", gap: "6px", flexWrap: "wrap", flexBasis: { xs: "100%", sm: "auto" }, maxWidth: "100%", flexShrink: 0 }}>
                       {displayChannels.filter((ch) => cat.allowedChannels.includes(ch.key)).map((ch) => (
                         <ChannelChip
                           key={ch.key}
@@ -365,7 +371,7 @@ export const NotificationPrefsPage = () => {
         )}
       </Plate>
 
-      <Stack direction="row" sx={{ gap: "8px", mt: "16px", px: { xs: "12px", md: 0 } }}>
+      <Stack direction="row" sx={{ gap: "8px", flexWrap: "wrap", "& button": { minHeight: 44 }, mt: "16px", px: { xs: "12px", md: 0 } }}>
         <Button variant="contained" onClick={handleSave} disabled={saving || !isDirty} sx={{ flex: { xs: 1, sm: "none" }, minWidth: 160 }}>
           {saving ? <CircularProgress size={20} sx={{ color: "inherit" }} /> : Locale.label("mobile.notificationPrefs.savePreferences")}
         </Button>

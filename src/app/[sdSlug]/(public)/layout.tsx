@@ -14,7 +14,8 @@ import { ChurchAnalytics } from "@/components/ChurchAnalytics";
 import { ChurchDateLocale } from "@/components/ChurchDateLocale";
 import { DateHelper } from "@churchapps/helpers";
 import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
-import { fetchCached } from "@/helpers/ConfigHelper";
+import { ConfigHelper, fetchCached } from "@/helpers/ConfigHelper";
+import { websitePrimaryColor } from "@/helpers/websitePalette";
 import { isNoindexStage } from "@/helpers/noindexHost";
 import type { Metadata } from "next";
 
@@ -51,6 +52,9 @@ export default async function PublicLayout({
   const { churchId, churchName, region } = await loadChurchAppearance(sdSlug);
   DateHelper.setLocale(region);
   const { announcementRaw, launcherRaw, ga4MeasurementId } = await loadSiteSettings(sdSlug, churchId);
+  // Same cached config the pages load; an unknown church is left to the page's own notFound.
+  const config = churchId ? await ConfigHelper.load(sdSlug, "website").catch(() => null) : null;
+  const primaryColor = websitePrimaryColor(config?.globalStyles?.palette);
 
   const appTitle = (churchName && churchName.trim()) || sdSlug || "Church";
   const iconUrl = "/mobile/icon/192";
@@ -72,7 +76,7 @@ export default async function PublicLayout({
       <link rel="preconnect" href="https://content.churchapps.org" />
       <link rel="preconnect" href="https://content.lessons.church" />
       <PwaRegister />
-      <ChurchDateLocale region={region}><ClientLayout>{children}</ClientLayout></ChurchDateLocale>
+      <ChurchDateLocale region={region}><ClientLayout primaryColor={primaryColor}>{children}</ClientLayout></ChurchDateLocale>
     </>
   );
 }

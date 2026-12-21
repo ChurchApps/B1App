@@ -90,6 +90,71 @@ test.describe("Mobile songs", () => {
     await expect(dialog.locator("dt", { hasText: "Length" }).locator("+ dd")).toHaveText("4:00");
   });
 
+  test("a song in a minor key offers the twelve minor keys and transposes to one", async ({ page }) => {
+    // Put the real song in B minor so the key row can be read back.
+    await page.route(/\/content\/songDetails\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const songDetail = await response.json();
+      await route.fulfill({ response, json: { ...songDetail, keySignature: "Bm" } });
+    });
+    await page.route(/\/content\/arrangements\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const arrangement = await response.json();
+      await route.fulfill({ response, json: { ...arrangement, lyrics: "[Bm]You were the [G]Word" } });
+    });
+
+    await page.goto("/mobile/songs");
+    const main = page.locator("main");
+    const song = main.getByTestId("song-row").filter({ hasText: "What a Beautiful Name" });
+    await expect(song).toBeVisible({ timeout: 30000 });
+    await song.getByRole("button", { name: /^Key of B/ }).click();
+
+    const dialog = page.getByRole("dialog");
+    const keys = dialog.getByRole("group", { name: "Key Signature" });
+    await expect(keys.getByRole("button", { name: "Bm", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 15000 });
+    await expect(keys.getByRole("button")).toHaveCount(12);
+    await keys.getByRole("button", { name: "Cm", exact: true }).click();
+    await expect(dialog.locator(".chordPro sup")).toHaveText(["Cm", "Ab"]);
+    await expect(dialog.locator("dt", { hasText: "Key Signature" }).locator("+ dd")).toHaveText("Cm");
+  });
+
+  test("a song in a flat key keeps its flats and moves its 6/9 chords with the key", async ({ page }) => {
+    // Put the real song and its key in Eb so the flat spelling can be read back.
+    await page.route(/\/content\/songDetails\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const songDetail = await response.json();
+      await route.fulfill({ response, json: { ...songDetail, keySignature: "Eb" } });
+    });
+    await page.route(/\/content\/arrangementKeys\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const arrangementKey = await response.json();
+      await route.fulfill({ response, json: { ...arrangementKey, keySignature: "Eb" } });
+    });
+    await page.route(/\/content\/arrangements\/[^/?]+$/, async (route) => {
+      const response = await route.fetch();
+      const arrangement = await response.json();
+      await route.fulfill({ response, json: { ...arrangement, lyrics: "[Eb]You were the [Bb]Word [Eb6/9]at the beginning" } });
+    });
+
+    await page.goto("/mobile/songs");
+    const main = page.locator("main");
+    const song = main.getByTestId("song-row").filter({ hasText: "What a Beautiful Name" });
+    await expect(song).toBeVisible({ timeout: 30000 });
+    await song.getByRole("button", { name: /^Key of B/ }).click();
+
+    const dialog = page.getByRole("dialog");
+    const keys = dialog.getByRole("group", { name: "Key Signature" });
+    await expect(keys.getByRole("button", { name: "Eb", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 15000 });
+    await expect(dialog.locator(".chordPro sup")).toHaveText(["Eb", "Bb", "Eb6/9"]);
+    await keys.getByRole("button", { name: "E", exact: true }).click();
+    await expect(dialog.locator(".chordPro sup")).toHaveText(["E", "B", "E6/9"]);
+    await keys.getByRole("button", { name: "F", exact: true }).click();
+    await expect(dialog.locator(".chordPro sup")).toHaveText(["F", "C", "F6/9"]);
+    await keys.getByRole("button", { name: "Ab", exact: true }).click();
+    await expect(dialog.locator(".chordPro sup")).toHaveText(["Ab", "Eb", "Ab6/9"]);
+    await expect(dialog.locator("dt", { hasText: "Key Signature" }).locator("+ dd")).toHaveText("Ab");
+  });
+
   test("a search with no match says so", async ({ page }) => {
     await page.goto("/mobile/songs");
     const main = page.locator("main");

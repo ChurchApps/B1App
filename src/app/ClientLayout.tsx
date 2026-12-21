@@ -40,7 +40,8 @@ function WebsiteSessionRestore() {
 
 // embed: the /embed/* routes, framed by another website. They stay anonymous (no session restore, so a framed
 // page never acts as the signed-in member) and carry no analytics.
-function ClientLayout({ children, embed = false }: { children: React.ReactNode; embed?: boolean }) {
+// primaryColor: the church's saved website Primary color, so color="primary" buttons match the palette.
+function ClientLayout({ children, embed = false, primaryColor }: { children: React.ReactNode; embed?: boolean; primaryColor?: string }) {
   const [errors, setErrors] = React.useState<string[]>([]);
   const [localeInit, setLocaleInit] = React.useState(false);
   const location = (typeof (window) === "undefined") ? null : window.location;
@@ -72,8 +73,8 @@ function ClientLayout({ children, embed = false }: { children: React.ReactNode; 
   };
 
 
-  const mdTheme = createTheme({
-    palette: { secondary: { main: "#444444" } },
+  const mdTheme = React.useMemo(() => createTheme({
+    palette: { ...(primaryColor ? { primary: { main: primaryColor } } : {}), secondary: { main: "#444444" } },
     components: {
       MuiTextField: {
         defaultProps: { margin: "normal" },
@@ -91,7 +92,7 @@ function ClientLayout({ children, embed = false }: { children: React.ReactNode; 
     },
     typography: { fontFamily: 'var(--bodyFont), "Roboto", "Helvetica", "Arial", sans-serif' },
     shape: { borderRadius: 6 }
-  });
+  }), [primaryColor]);
 
   return (
     <CookieProviderWrapper>

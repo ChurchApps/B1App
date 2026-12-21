@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { sentryDsnOptions } from "./helpers/sentryDsn";
+import { dropCrawlerEvents, sentryDsnOptions } from "./helpers/sentryDsn";
 
 Sentry.init({
   ...sentryDsnOptions(process.env.NEXT_PUBLIC_SENTRY_DSN),
@@ -13,7 +13,9 @@ Sentry.init({
 
   replaysOnErrorSampleRate: 1.0,
 
-  sendDefaultPii: true
+  sendDefaultPii: true,
+
+  beforeSend: dropCrawlerEvents
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

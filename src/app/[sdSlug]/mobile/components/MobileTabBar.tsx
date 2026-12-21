@@ -7,7 +7,7 @@ import { Box, Icon, Typography } from "@mui/material";
 import { type LinkInterface } from "@churchapps/helpers";
 import { Locale } from "@churchapps/apphelper";
 import { mobileTheme, linkTypeToIcon, mobileSlugFromPath } from "./mobileTheme";
-import { isRouteActive, navLinks } from "./MobileAppBar";
+import { isRouteActive, navLabel, navLinks } from "./MobileAppBar";
 
 export const MAX_LINK_TABS = 3;
 
@@ -18,9 +18,9 @@ export const MobileTabBar = ({ links }: { links: LinkInterface[] }) => {
   const tc = mobileTheme.colors;
 
   const tabs = [
-    { key: "home", href: "/mobile/dashboard", icon: "home", label: Locale.label("mobile.components.home"), active: slug === "dashboard" },
-    ...navLinks(links, MAX_LINK_TABS).map(({ link, route }) => ({ key: link.id || route, href: route, icon: linkTypeToIcon(link.linkType, link.icon), label: link.text || "", active: isRouteActive(route, slug, searchParams) })),
-    { key: "more", href: "/mobile/more", icon: "more_horiz", label: Locale.label("mobile.components.more"), active: slug === "more" }
+    { key: "home", title: undefined, href: "/mobile/dashboard", icon: "home", label: Locale.label("mobile.components.home"), active: slug === "dashboard" },
+    ...navLinks(links, MAX_LINK_TABS).map(({ link, route }) => ({ key: link.id || route, href: route, icon: linkTypeToIcon(link.linkType, link.icon), label: navLabel(link), title: link.text, active: isRouteActive(route, slug, searchParams) })),
+    { key: "more", title: undefined, href: "/mobile/more", icon: "more_horiz", label: Locale.label("mobile.components.more"), active: slug === "more" }
   ];
 
   return (
@@ -48,6 +48,8 @@ export const MobileTabBar = ({ links }: { links: LinkInterface[] }) => {
           key={t.key}
           component={Link}
           href={t.href}
+          aria-label={t.title}
+          title={t.title}
           aria-current={t.active ? "page" : undefined}
           sx={{
             flex: 1,
@@ -58,13 +60,13 @@ export const MobileTabBar = ({ links }: { links: LinkInterface[] }) => {
             justifyContent: "center",
             gap: "4px",
             textDecoration: "none",
-            color: t.active ? tc.onSelected : tc.textSecondary
+            color: t.active ? tc.text : tc.textSecondary
           }}
         >
-          <Box sx={{ width: 56, height: 30, borderRadius: 999, display: "grid", placeItems: "center", bgcolor: t.active ? tc.selected : "transparent" }}>
+          <Box sx={{ width: 56, height: 30, borderRadius: 999, display: "grid", placeItems: "center", color: t.active ? tc.onPrimary : "inherit", bgcolor: t.active ? tc.primary : "transparent" }}>
             <Icon sx={{ fontSize: 22 }}>{t.icon}</Icon>
           </Box>
-          <Typography noWrap sx={{ fontSize: 11.5, fontWeight: t.active ? 650 : 500, lineHeight: 1, color: "inherit", maxWidth: "100%" }}>
+          <Typography noWrap sx={{ fontSize: 13, fontWeight: t.active ? 650 : 500, lineHeight: 1, color: "inherit", maxWidth: "100%" }}>
             {t.label}
           </Typography>
         </Box>

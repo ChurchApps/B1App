@@ -38,3 +38,10 @@ export const lessonsUrl = (path: string) => `${LESSONS_API}${path}`;
 export const doingUrl = (path: string) => `${MAIN_API}/doing${path}`;
 export const membershipUrl = (path: string) => `${MAIN_API}/membership${path}`;
 export const messagingUrl = (path: string) => `${MAIN_API}/messaging${path}`;
+
+// The SQLite fixture uses UTC for both visits and volunteer signup eligibility.
+// MySQL development runs use the local calendar.
+export async function fixtureDate(ctx: APIRequestContext): Promise<string> {
+  const health = await (await ctx.get(MAIN_API + "/health")).json();
+  return health.disposableSQLite === true ? health.timestamp.slice(0, 10) : new Date().toLocaleDateString("en-CA");
+}
