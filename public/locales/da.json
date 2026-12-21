@@ -359,6 +359,7 @@
       "responseClosed": "Svarfrist udløbet",
       "responseWindowPassed": "Denne tjenestetid er overstået, så du kan ikke længere svare.",
       "retry": "Prøv igen",
+      "runTimes": "Kørselstider",
       "send": "Send",
       "sendMessage": "Send besked",
       "sendText": "Send sms",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serie uden titel",
       "verse": "Verse",
       "viewTeach": "Undervisning",
+      "viewingAs": "Vis som",
       "watchSermon": "Se prædiken"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "For eksempel 9:00 eller Første gudstjeneste. Adskil flere med komma.",
       "replyCount": "{} kræver svar",
       "saving": "Gemmer…",
+      "scheduleOverlap": "Overlapper med en anden opgave",
+      "scheduleUnavailable": "Kunne ikke tjekke din plan. Prøv igen.",
       "schedulingPreferences": "Planlægningspræferencer",
       "sectionOf": "Sektion {} af {} · {}",
       "sections": "Sektioner",

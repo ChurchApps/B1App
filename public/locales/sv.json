@@ -359,6 +359,7 @@
       "responseClosed": "Svar stängt",
       "responseWindowPassed": "Den här tjänstgöringstiden har passerat, så du kan inte längre svara.",
       "retry": "Försök igen",
+      "runTimes": "Körtider",
       "send": "Skicka",
       "sendMessage": "Skicka meddelande",
       "sendText": "Skicka textmeddelande",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serie utan titel",
       "verse": "Verse",
       "viewTeach": "Undervisning",
+      "viewingAs": "Visa som",
       "watchSermon": "Titta på predikan"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Till exempel 9:00 eller Första gudstjänsten. Separera flera med kommatecken.",
       "replyCount": "{} behöver svar",
       "saving": "Sparar…",
+      "scheduleOverlap": "Överlappar ett annat uppdrag",
+      "scheduleUnavailable": "Det gick inte att kontrollera ditt schema. Försök igen.",
       "schedulingPreferences": "Schemaläggningspreferenser",
       "sectionOf": "Avsnitt {} av {} · {}",
       "sections": "Avsnitt",

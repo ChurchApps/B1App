@@ -359,6 +359,7 @@
       "responseClosed": "Reageren gesloten",
       "responseWindowPassed": "Dit dienmoment is voorbij, dus je kunt niet meer reageren.",
       "retry": "Opnieuw proberen",
+      "runTimes": "Looptijden",
       "send": "Verzenden",
       "sendMessage": "Bericht verzenden",
       "sendText": "Stuur een sms-bericht",
@@ -408,6 +409,7 @@
       "untitledSeries": "Serie zonder titel",
       "verse": "Verse",
       "viewTeach": "Onderwijs",
+      "viewingAs": "Bekijken als",
       "watchSermon": "Preek bekijken"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Bijvoorbeeld 9:00 uur of Eerste dienst. Scheid meerdere met komma's.",
       "replyCount": "{} wacht op antwoord",
       "saving": "Opslaan…",
+      "scheduleOverlap": "Overlapt met een andere toewijzing",
+      "scheduleUnavailable": "Je rooster kon niet worden gecontroleerd. Probeer het opnieuw.",
       "schedulingPreferences": "Roostervoorkeuren",
       "sectionOf": "Sectie {} van {} · {}",
       "sections": "Secties",

@@ -359,6 +359,7 @@
       "responseClosed": "Odpověď uzavřena",
       "responseWindowPassed": "Tento termín služby již proběhl, takže už nemůžete odpovědět.",
       "retry": "Zkusit znovu",
+      "runTimes": "Doby trvání",
       "send": "Odeslat",
       "sendMessage": "Odeslat zprávu",
       "sendText": "Odeslat textovou zprávu",
@@ -408,6 +409,7 @@
       "untitledSeries": "Série bez názvu",
       "verse": "Verse",
       "viewTeach": "Učit",
+      "viewingAs": "Zobrazit jako",
       "watchSermon": "Sledovat kázání"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "Například 9:00 nebo První bohoslužba. Více položek oddělte čárkami.",
       "replyCount": "Čeká na odpověď: {}",
       "saving": "Ukládání…",
+      "scheduleOverlap": "Překrývá se s jiným přiřazením",
+      "scheduleUnavailable": "Nepodařilo se zkontrolovat váš rozvrh. Zkuste to prosím znovu.",
       "schedulingPreferences": "Preference plánování",
       "sectionOf": "Oddíl {} z {} · {}",
       "sections": "Oddíly",

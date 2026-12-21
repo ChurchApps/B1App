@@ -359,6 +359,7 @@
       "responseClosed": "जवाब बंद",
       "responseWindowPassed": "यह सेवा का समय बीत चुका है, इसलिए अब आप जवाब नहीं दे सकते।",
       "retry": "पुनः प्रयास करें",
+      "runTimes": "चलने का समय",
       "send": "भेजें",
       "sendMessage": "संदेश भेजें",
       "sendText": "टेक्स्ट संदेश भेजें",
@@ -408,6 +409,7 @@
       "untitledSeries": "बिना शीर्षक श्रृंखला",
       "verse": "Verse",
       "viewTeach": "शिक्षण",
+      "viewingAs": "इस रूप में देखें",
       "watchSermon": "उपदेश देखें"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "उदाहरण के लिए सुबह 9:00 बजे या पहली सभा। कई समय अल्पविराम से अलग करें।",
       "replyCount": "{} को जवाब चाहिए",
       "saving": "सहेजा जा रहा है…",
+      "scheduleOverlap": "किसी अन्य कार्य से टकराता है",
+      "scheduleUnavailable": "आपका शेड्यूल जाँचा नहीं जा सका। कृपया फिर से प्रयास करें।",
       "schedulingPreferences": "शेड्यूलिंग प्राथमिकताएँ",
       "sectionOf": "अनुभाग {} / {} · {}",
       "sections": "अनुभाग",

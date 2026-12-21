@@ -359,6 +359,7 @@
       "responseClosed": "回复已关闭",
       "responseWindowPassed": "此服事时间已过，您无法再回复。",
       "retry": "重试",
+      "runTimes": "运行时长",
       "send": "发送",
       "sendMessage": "发送消息",
       "sendText": "发送短信",
@@ -408,6 +409,7 @@
       "untitledSeries": "未命名系列",
       "verse": "Verse",
       "viewTeach": "教导",
+      "viewingAs": "查看方式",
       "watchSermon": "观看讲道"
     },
     "empty": {
@@ -1355,6 +1357,8 @@
       "preferredTimesHelper": "例如 上午 9:00 或 第一堂。多个请用逗号分隔。",
       "replyCount": "{} 项待回复",
       "saving": "正在保存…",
+      "scheduleOverlap": "与另一项安排冲突",
+      "scheduleUnavailable": "无法检查您的日程。请重试。",
       "schedulingPreferences": "排班偏好",
       "sectionOf": "第 {} 部分，共 {} 部分 · {}",
       "sections": "部分",
