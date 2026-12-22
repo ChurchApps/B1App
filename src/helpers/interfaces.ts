@@ -69,6 +69,9 @@ export interface PostInterface {
   publishDate?: string;
   category?: string;
   tags?: string;
+  visibility?: string;
+  // Set in place of the post when the caller may not read it.
+  restricted?: boolean;
 }
 
 export interface WrapperPageProps {

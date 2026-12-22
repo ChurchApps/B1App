@@ -1,20 +1,21 @@
 import React, { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Box, Chip, Container, Typography } from "@mui/material";
+import { Box, Container, Typography } from "@mui/material";
 import { Metadata } from "next";
 import { Locale } from "@churchapps/apphelper";
-import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { DefaultPageWrapper } from "@/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper";
 import { Theme } from "@/components/Theme";
+import { BlogArticle } from "@/components/BlogArticle";
+import { RestrictedPost } from "@/components/RestrictedPost";
 import { BlogFooterEmbed } from "@/components/BlogFooterEmbed";
 import { BlogPostingJsonLd } from "@/components/seo/BlogPostingJsonLd";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
+import { formatPostDate, postExcerpt } from "@/helpers/blogPost";
 import { publicOrigin } from "@/helpers/siteOrigin";
 import { ConfigurationInterface, fetchCached } from "@/helpers/ConfigHelper";
 import type { PostInterface } from "@/helpers/interfaces";
 import { MetaHelper } from "@/helpers/MetaHelper";
-import { DateHelper } from "@churchapps/helpers";
 
 type PageParams = Promise<{ sdSlug: string; postSlug: string }>;
 
@@ -39,40 +40,15 @@ const loadData = async (sdSlug: string, postSlug: string) => {
   return { config, post, related };
 };
 
-const excerptOf = (post: PostInterface) => post.excerpt || (post.content || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#>*_`~]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
-
-// The post title is the page's h1, so a "# Heading" in the body becomes an h2.
-// Lines inside a ``` or ~~~ fence are code, so a "# comment" there is left alone.
-const demoteTopHeadings = (content: string) => {
-  let fence: string | null = null;
-  return content.split("\n").map((line) => {
-    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
-    if (fence) {
-      if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^ {0,3}[`~]+\s*$/.test(line)) fence = null;
-      return line;
-    }
-    if (marker) {
-      fence = marker;
-      return line;
-    }
-    return line.replace(/^#(?=\s)/, "##");
-  }).join("\n");
-};
-
 const getBaseUrl = (sdSlug: string) => publicOrigin(sdSlug);
-
-const formatDate = (value: string | undefined, region?: string) => {
-  if (!value) return "";
-  const d = new Date(value);
-  return isNaN(d.getTime()) ? "" : d.toLocaleDateString(DateHelper.normalizeLocale(region), { year: "numeric", month: "long", day: "numeric" });
-};
 
 export async function generateMetadata({ params }: { params: PageParams }): Promise<Metadata> {
   const { sdSlug, postSlug } = await params;
   const { config, post } = await loadSharedData(sdSlug, postSlug);
+  if (post?.restricted) return { ...MetaHelper.getMetaData(config.church.name, "", undefined, config.appearance), robots: { index: false, follow: true } };
   if (!post?.id) return MetaHelper.getMetaData(config.church.name, "", undefined, config.appearance);
   const appearance = post.photoUrl ? { ...config.appearance, ogImage: post.photoUrl } : config.appearance;
-  return MetaHelper.getMetaData(post.title + " - " + config.church.name, excerptOf(post), undefined, appearance);
+  return MetaHelper.getMetaData(post.title + " - " + config.church.name, postExcerpt(post), undefined, appearance);
 }
 
 export default async function BlogPostPage({ params }: { params: PageParams }) {
@@ -80,12 +56,22 @@ export default async function BlogPostPage({ params }: { params: PageParams }) {
   const { sdSlug, postSlug } = await params;
   const { config, post, related } = await loadSharedData(sdSlug, postSlug);
   const region = (config.appearance as { region?: string })?.region;
-  if (!post?.id) return notFound();
-
-  let parsedTags: string[] = [];
-  if (typeof post.tags === "string") {
-    parsedTags = post.tags.split(",").map((t) => t.trim()).filter(Boolean);
+  // The server reads posts anonymously; a signed-in member's browser loads the restricted post itself.
+  if (post?.restricted) {
+    return (
+      <>
+        <Theme config={config} />
+        <DefaultPageWrapper config={config}>
+          <Container maxWidth="md" sx={{ py: { xs: 4, md: 7 } }}>
+            <div id="mainContent">
+              <RestrictedPost config={config} slug={postSlug} region={region} />
+            </div>
+          </Container>
+        </DefaultPageWrapper>
+      </>
+    );
   }
+  if (!post?.id) return notFound();
 
   const base = getBaseUrl(sdSlug);
   const url = base + "/blog/" + postSlug;
@@ -97,55 +83,7 @@ export default async function BlogPostPage({ params }: { params: PageParams }) {
       <DefaultPageWrapper config={config}>
         <Container maxWidth="md" sx={{ py: { xs: 4, md: 7 } }}>
           <div id="mainContent">
-            <Box component="header" sx={{ textAlign: "center", maxWidth: 720, mx: "auto" }}>
-              <Link href={post.category ? "/blog?category=" + encodeURIComponent(post.category) : "/blog"} style={{ textDecoration: "none" }}>
-                <Typography component="span" sx={{ textTransform: "uppercase", letterSpacing: "0.14em", fontSize: "0.75rem", fontWeight: 700, color: "primary.main" }}>
-                  {post.category || Locale.label("blogPage.blog")}
-                </Typography>
-              </Link>
-              <Typography variant="h3" component="h1" sx={{ mt: 1.5, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", textWrap: "balance", fontSize: { xs: "2rem", md: "2.75rem" } }}>
-                {post.title}
-              </Typography>
-              {(post.authorName || post.publishDate) && (
-                <Typography sx={{ mt: 2, color: "text.secondary", fontSize: "0.95rem" }}>
-                  {[post.authorName ? Locale.label("blogPage.byAuthor").replace("{}", post.authorName) : "", formatDate(post.publishDate, region)].filter(Boolean).join(" · ")}
-                </Typography>
-              )}
-              <Box sx={{ width: 40, height: 3, borderRadius: 2, backgroundColor: "primary.main", mx: "auto", mt: 3 }} />
-            </Box>
-
-            {post.photoUrl && (
-              <Box component="img" src={post.photoUrl} alt={post.title || ""} sx={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", borderRadius: 3, mt: 5, display: "block" }} />
-            )}
-
-            {post.content && (
-              <Box sx={{
-                maxWidth: 720,
-                mx: "auto",
-                mt: 5,
-                fontSize: "1.0625rem",
-                lineHeight: 1.75,
-                "& p": { mt: 0, mb: 2.5 },
-                "& h1, & h2, & h3, & h4": { mt: 4.5, mb: 1.5, lineHeight: 1.25 },
-                "& img": { maxWidth: "100%", height: "auto", borderRadius: 2 },
-                "& blockquote": { borderLeft: "3px solid", borderColor: "primary.main", pl: 2.5, mx: 0, my: 3, color: "text.secondary" },
-                "& ul, & ol": { pl: 3, mb: 2.5 },
-                "& li": { mb: 0.75 },
-                "& hr": { border: 0, borderTop: "1px solid", borderColor: "divider", my: 4 }
-              }}>
-                <MarkdownPreviewLight value={demoteTopHeadings(post.content)} />
-              </Box>
-            )}
-
-            {parsedTags.length > 0 && (
-              <Box sx={{ maxWidth: 720, mx: "auto", mt: 5, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 1 }}>
-                {parsedTags.map((t) => (
-                  <Link key={t} href={"/blog?tag=" + encodeURIComponent(t)} style={{ textDecoration: "none" }}>
-                    <Chip size="small" variant="outlined" label={t} clickable />
-                  </Link>
-                ))}
-              </Box>
-            )}
+            <BlogArticle post={post} region={region} />
 
             {config.blogFooterHtml && (
               <Box sx={{ maxWidth: 720, mx: "auto", mt: 6 }}>
@@ -169,7 +107,7 @@ export default async function BlogPostPage({ params }: { params: PageParams }) {
                       <Typography variant="subtitle1" sx={{ mt: 1.5, fontWeight: 600, lineHeight: 1.3 }}>
                         <Link href={"/blog/" + r.slug} style={{ textDecoration: "none", color: "inherit" }}>{r.title}</Link>
                       </Typography>
-                      {r.publishDate && <Typography variant="caption" color="text.secondary">{formatDate(r.publishDate, region)}</Typography>}
+                      {r.publishDate && <Typography variant="caption" color="text.secondary">{formatPostDate(r.publishDate, region)}</Typography>}
                     </Box>
                   ))}
                 </Box>

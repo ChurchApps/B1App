@@ -5,13 +5,14 @@ import { Metadata } from "next";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { DefaultPageWrapper } from "@/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper";
 import { Theme } from "@/components/Theme";
+import { BlogPostCard } from "@/components/BlogPostCard";
+import { MemberPosts } from "@/components/MemberPosts";
 import { ChurchJsonLd } from "@/components/seo/ChurchJsonLd";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 import { publicOrigin } from "@/helpers/siteOrigin";
 import { ConfigurationInterface, fetchCached } from "@/helpers/ConfigHelper";
 import type { PostInterface } from "@/helpers/interfaces";
 import { MetaHelper } from "@/helpers/MetaHelper";
-import { DateHelper } from "@churchapps/helpers";
 
 type PageParams = Promise<{ sdSlug: string }>;
 type SearchParams = Promise<{ page?: string; category?: string; tag?: string }>;
@@ -19,14 +20,6 @@ type SearchParams = Promise<{ page?: string; category?: string; tag?: string }>;
 const PAGE_SIZE = 10;
 
 const getBaseUrl = (sdSlug: string) => publicOrigin(sdSlug);
-
-const formatDate = (value: string | undefined, region?: string) => {
-  if (!value) return "";
-  const d = new Date(value);
-  return isNaN(d.getTime()) ? "" : d.toLocaleDateString(DateHelper.normalizeLocale(region), { year: "numeric", month: "long", day: "numeric" });
-};
-
-const excerptOf = (post: PostInterface) => post.excerpt || (post.content || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[#>*_`~]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
 
 // The category, tag and pager links only change the search params. With Next's default prefetch the production
 // router reuses the prefetched entry for the same page and shows the unfiltered list under the new URL until a
@@ -114,36 +107,14 @@ export default async function BlogListPage({ params, searchParams }: { params: P
               </Box>
             )}
 
+            {page === 1 && <MemberPosts churchId={config.church.id || ""} category={category} tag={tag} region={region} />}
+
             {posts.length === 0 ? (
               <Typography variant="body1" color="text.secondary" sx={{ py: 8, textAlign: "center" }}>{Locale.label("blogPage.noPosts")}</Typography>
             ) : (
               <Stack divider={<Divider />} spacing={4} sx={{ mt: 5 }}>
                 {posts.map((post) => (
-                  <Box key={post.id} component="article" sx={{ display: "flex", gap: 3, flexDirection: { xs: "column", sm: "row" }, "&:hover img": { opacity: 0.9 } }}>
-                    {post.photoUrl && (
-                      <Link href={"/blog/" + post.slug} style={{ flexShrink: 0 }}>
-                        <Box component="img" src={post.photoUrl} alt={post.title || ""} sx={{ width: { xs: "100%", sm: 260 }, aspectRatio: "16/9", objectFit: "cover", borderRadius: 2, display: "block", transition: "opacity .15s" }} />
-                      </Link>
-                    )}
-                    <Box sx={{ minWidth: 0 }}>
-                      {post.category && (
-                        <Link href={buildQuery({ category: post.category })} prefetch={false} style={{ textDecoration: "none" }}>
-                          <Typography component="span" sx={{ textTransform: "uppercase", letterSpacing: "0.14em", fontSize: "0.7rem", fontWeight: 700, color: "primary.main" }}>
-                            {post.category}
-                          </Typography>
-                        </Link>
-                      )}
-                      <Typography variant="h5" component="h2" sx={{ mt: 0.5, fontWeight: 600, lineHeight: 1.25, "& a": { textDecoration: "none", color: "inherit" }, "& a:hover": { textDecoration: "underline" } }}>
-                        <Link href={"/blog/" + post.slug}>{post.title}</Link>
-                      </Typography>
-                      {(post.authorName || post.publishDate) && (
-                        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-                          {[post.authorName ? Locale.label("blogPage.byAuthor").replace("{}", post.authorName) : "", formatDate(post.publishDate, region)].filter(Boolean).join(" · ")}
-                        </Typography>
-                      )}
-                      {excerptOf(post) && <Typography variant="body2" color="text.secondary" sx={{ mt: 1, lineHeight: 1.6 }}>{excerptOf(post)}</Typography>}
-                    </Box>
-                  </Box>
+                  <BlogPostCard key={post.id} post={post} region={region} />
                 ))}
               </Stack>
             )}
