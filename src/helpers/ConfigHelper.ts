@@ -47,6 +47,8 @@ export interface ConfigurationInterface {
   hidePublicSite?: boolean;
   ga4MeasurementId?: string;
   blogFooterHtml?: string;
+  // "Also show in the app" on B1Admin's Below Every Post box: the app's post screen shows blogFooterHtml too.
+  blogFooterInApp?: boolean;
   announcementBanner?: string;
 }
 
@@ -96,7 +98,7 @@ export class ConfigHelper {
       fetchCachedOrNull<PageInterface>("/pages/" + church.id + "/tree?url=/" + (siteId ? "&siteId=" + siteId : ""), "ContentApi", keyName),
       fetchCachedOrNull<{ configured?: boolean }>("/gateways/configured/" + church.id, "GivingApi", keyName),
       fetchCachedOrNull<GlobalStyleInterface>("/globalStyles/church/" + church.id + (siteId ? "?siteId=" + siteId : ""), "ContentApi", keyName),
-      fetchCachedOrNull<{ hidePublicSite?: string, ga4MeasurementId?: string, blogFooterHtml?: string, announcementBanner?: string }>("/settings/public/" + church.id, "ContentApi", keyName).catch((): null => null)
+      fetchCachedOrNull<{ hidePublicSite?: string, ga4MeasurementId?: string, blogFooterHtml?: string, blogFooterInApp?: string, announcementBanner?: string }>("/settings/public/" + church.id, "ContentApi", keyName).catch((): null => null)
     ]);
     let appTheme: AppThemeConfig | undefined;
     try {
@@ -118,6 +120,7 @@ export class ConfigHelper {
     result.hidePublicSite = isPublicSiteHidden(contentSettings);
     result.ga4MeasurementId = contentSettings?.ga4MeasurementId?.trim() || undefined;
     result.blogFooterHtml = contentSettings?.blogFooterHtml?.trim() || undefined;
+    result.blogFooterInApp = contentSettings?.blogFooterInApp === "true";
     result.announcementBanner = contentSettings?.announcementBanner || undefined;
     result.keyName = keyName;
     result.siteId = siteId;

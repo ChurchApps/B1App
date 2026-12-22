@@ -318,6 +318,52 @@ test.describe.serial("Mobile home news", () => {
       await guestContext.close();
     }
   });
+
+  // ChurchAppsSupport#1841: the website's "Below Every Post" code (a newsletter sign-up, comments) shows
+  // under a post in the app only when the church ticks "Also show in the app" (B1Admin > Blog).
+  test.describe("the website's Below Every Post code", () => {
+    const FOOTER = "<div id=\"newsletter-signup\">Get the Grace newsletter</div><script>document.getElementById('newsletter-signup').setAttribute('data-ran', 'yes');</script>";
+
+    // An empty code value removes both settings' effect; inApp is the "Also show in the app" checkbox.
+    const setBlogFooter = async (html: string, inApp: boolean) => {
+      const all = (await (await ctx.get(`${API}/content/settings`, { headers })).json()) as { keyName: string }[];
+      const row = (keyName: string, value: string) => ({ ...(all.find((s) => s.keyName === keyName) || { churchId: DEMO_CHURCH.ID, keyName }), public: 1, value });
+      const res = await ctx.post(`${API}/content/settings`, { headers, data: [row("blogFooterHtml", html), row("blogFooterInApp", `${inApp}`)] });
+      expect(res.ok()).toBeTruthy();
+      await ctx.post(`${BASE_URL}/api/revalidate/${DEMO_CHURCH.SUBDOMAIN}`);
+    };
+
+    test.afterAll(async () => { await setBlogFooter("", false); });
+
+    test("stays out of the app until the church ticks Also show in the app", async ({ page }) => {
+      await setBlogFooter(FOOTER, false);
+      await page.goto(`/mobile/news/${PICNIC.slug}`);
+      await expect(page.getByText("Bring a side dish")).toBeVisible({ timeout: 20000 });
+      await expect(page.getByRole("link", { name: "View on website" })).toBeVisible();
+      await expect(page.locator("#newsletter-signup")).toHaveCount(0);
+
+      // The website post shows it either way.
+      await page.goto(`/blog/${PICNIC.slug}`);
+      await expect(page.locator("#newsletter-signup")).toHaveAttribute("data-ran", "yes", { timeout: 20000 });
+    });
+
+    test("shows and runs under the full post in the app once ticked", async ({ page }) => {
+      await setBlogFooter(FOOTER, true);
+      await page.goto(`/mobile/news/${PICNIC.slug}`);
+      await expect(page.getByText("Bring a side dish")).toBeVisible({ timeout: 20000 });
+      const signup = page.getByTestId("news-post-footer").locator("#newsletter-signup");
+      await expect(signup).toHaveText("Get the Grace newsletter");
+      await expect(signup).toHaveAttribute("data-ran", "yes");
+
+      // The Home post sheet stays as it was: the post and View on website only.
+      await setHomeNews(true);
+      await page.goto("/mobile/dashboard");
+      await page.getByRole("region", { name: "News" }).getByRole("button", { name: /Church Picnic Sign-ups/ }).click();
+      const sheet = page.getByRole("dialog", { name: "Church Picnic Sign-ups" });
+      await expect(sheet.getByRole("link", { name: "View on website" })).toBeVisible();
+      await expect(sheet.locator("#newsletter-signup")).toHaveCount(0);
+    });
+  });
 });
 
 // ChurchAppsSupport#1503: a church can put Requests and Registrations on Home from Mobile Navigation.
