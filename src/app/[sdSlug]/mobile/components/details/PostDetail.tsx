@@ -6,6 +6,7 @@ import { Box, Button, Skeleton } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import UserContext from "@/context/UserContext";
+import { BlogFooterEmbed } from "@/components/BlogFooterEmbed";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import type { PostInterface } from "@/helpers/interfaces";
 import { PageHead, Plate, PlateSection, QuietEmpty } from "../kit";
@@ -57,6 +58,12 @@ export const PostDetail = ({ id, config }: Props) => {
           {isLoading && <Skeleton variant="rectangular" sx={{ width: "100%", aspectRatio: "16 / 9", height: "auto", borderRadius: "8px" }} />}
           {!isLoading && !post && <QuietEmpty>{Locale.label("mobile.news.notFound")}</QuietEmpty>}
           {post && <PostBody post={post} byline={false} />}
+          {/* The website's "Below Every Post" code (a newsletter sign-up, comments), only when the church ticked "Also show in the app". */}
+          {post && config.blogFooterInApp && config.blogFooterHtml && (
+            <Box data-testid="news-post-footer" sx={{ mt: "20px", maxWidth: "100%", overflowX: "auto", "& iframe, & img": { maxWidth: "100%" } }}>
+              <BlogFooterEmbed key={post.id} html={config.blogFooterHtml} />
+            </Box>
+          )}
         </PlateSection>
       </Plate>
     </Box>
