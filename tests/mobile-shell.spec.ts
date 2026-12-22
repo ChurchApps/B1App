@@ -639,3 +639,83 @@ test.describe("Mobile app CSS", () => {
     await expect(root).not.toHaveCSS("outline-color", "rgb(1, 2, 3)");
   });
 });
+
+// ChurchAppsSupport#1854: the church's App JavaScript (B1Admin > App Theme) runs only in the member app.
+// Until that box is first saved, the website's Custom HTML keeps running in the app as it always has.
+const APP_JS = "<script>document.documentElement.setAttribute('data-app-js', 'ran');</script>";
+const SITE_JS = "<script>document.documentElement.setAttribute('data-site-js', 'ran');</script>";
+
+// null removes the setting, which is the state of a church that has never saved the box.
+async function setAppJs(js: string | null) {
+  const { ctx, headers } = await demoAdmin();
+  const all = await (await ctx.get(API_BASE + "/membership/settings", { headers })).json();
+  const existing = (all as { id: string, keyName: string }[]).find(s => s.keyName === "appJs");
+  if (js === null) {
+    if (existing) {
+      const res = await ctx.delete(API_BASE + "/membership/settings/" + existing.id, { headers });
+      if (!res.ok()) throw new Error(`settings delete failed: ${res.status()}`);
+    }
+  } else {
+    const row = { ...(existing || { churchId: DEMO_CHURCH.ID, keyName: "appJs" }), public: 1, value: js };
+    const res = await ctx.post(API_BASE + "/membership/settings", { headers, data: [row] });
+    if (!res.ok()) throw new Error(`settings save failed: ${res.status()}`);
+  }
+  await ctx.post(BASE_URL + "/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+  await ctx.dispose();
+}
+
+async function setWebsiteJs(js: string | null) {
+  const { ctx, headers } = await demoAdmin();
+  const styles = await (await ctx.get(API_BASE + "/content/globalStyles", { headers })).json();
+  const res = await ctx.post(API_BASE + "/content/globalStyles", { headers, data: [{ ...styles, customJS: js }] });
+  if (!res.ok()) throw new Error(`global styles save failed: ${res.status()}`);
+  await ctx.post(BASE_URL + "/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
+  await ctx.dispose();
+}
+
+test.describe("Mobile app JavaScript", () => {
+  test.describe.configure({ mode: "serial" });
+  test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 390, height: 844 } });
+  test.afterAll(async () => { await setAppJs(null); await setWebsiteJs(null); });
+
+  const html = (page: Page) => page.locator("html");
+
+  // Scripts run after hydration, so wait for the page to settle before saying one did not run.
+  const openApp = async (page: Page) => {
+    await page.goto("/mobile/dashboard");
+    await expect(page.locator(".mobileAppRoot").first()).toBeVisible({ timeout: 30000 });
+    await page.waitForLoadState("networkidle");
+  };
+
+  test("until App JavaScript is saved, the website's Custom HTML keeps running in the app", async ({ page }) => {
+    await setAppJs(null);
+    await setWebsiteJs(SITE_JS);
+    await openApp(page);
+    await expect(html(page)).toHaveAttribute("data-site-js", "ran");
+  });
+
+  test("runs the church's App JavaScript inside the app in place of the website's Custom HTML", async ({ page }) => {
+    await setWebsiteJs(SITE_JS);
+    await setAppJs(APP_JS);
+    await openApp(page);
+    await expect(html(page)).toHaveAttribute("data-app-js", "ran");
+    await expect(html(page)).not.toHaveAttribute("data-site-js", "ran");
+  });
+
+  test("keeps App JavaScript off the public website", async ({ page }) => {
+    await setWebsiteJs(SITE_JS);
+    await setAppJs(APP_JS);
+    const res = await page.goto("/");
+    expect(res?.ok()).toBeTruthy();
+    await expect(html(page)).toHaveAttribute("data-site-js", "ran");
+    await expect(html(page)).not.toHaveAttribute("data-app-js", "ran");
+  });
+
+  test("an App JavaScript box saved empty runs nothing in the app", async ({ page }) => {
+    await setWebsiteJs(SITE_JS);
+    await setAppJs("");
+    await openApp(page);
+    await expect(html(page)).not.toHaveAttribute("data-site-js", "ran");
+    await expect(html(page)).not.toHaveAttribute("data-app-js", "ran");
+  });
+});
