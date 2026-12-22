@@ -290,6 +290,34 @@ test.describe.serial("Mobile home news", () => {
     await expect(rows.filter({ hasText: "Youth Lock-in Night" })).toBeVisible();
     await expect(rows.filter({ hasText: "Rest for the Weary" })).toHaveCount(0);
   });
+
+  test("a members-only post shows in News only when signed in", async ({ page, browser }) => {
+    const LETTER = { title: "Letter to Members", slug: `letter-to-members-${RUN}`, category: "Announcements", content: "Donald Clark is our new elder.", visibility: "members", publishDate: new Date(Date.now() - 60000).toISOString() };
+    const saved = await (await ctx.post(`${API}/content/posts`, { headers, data: [LETTER] })).json();
+    postIds.push(saved[0].id);
+    await setHomeNews(true, "Announcements");
+
+    await page.goto("/mobile/dashboard");
+    const card = page.getByRole("region", { name: "News" }).getByRole("button", { name: /Letter to Members/ });
+    await expect(card).toBeVisible({ timeout: 20000 });
+    await expect(card.getByTestId("post-visibility-chip")).toHaveText("Members");
+    await page.goto(`/mobile/news/${LETTER.slug}`);
+    await expect(page.getByText(LETTER.content)).toBeVisible({ timeout: 20000 });
+
+    const guestContext = await browser.newContext({ baseURL: BASE_URL, storageState: { cookies: [], origins: [] }, serviceWorkers: "block" });
+    try {
+      const guest = await guestContext.newPage();
+      await guest.goto("/mobile/news");
+      await expect(guest.getByTestId("news-row").filter({ hasText: "Church Picnic Sign-ups" })).toBeVisible({ timeout: 20000 });
+      await expect(guest.getByTestId("news-row").filter({ hasText: LETTER.title })).toHaveCount(0);
+      await guest.goto(`/mobile/news/${LETTER.slug}`);
+      await expect(guest.getByRole("heading", { name: "This post is for church members" })).toBeVisible({ timeout: 20000 });
+      await expect(guest.getByTestId("news-sign-in")).toHaveAttribute("href", new RegExp(`^/mobile/login\\?returnUrl=.*${LETTER.slug}`));
+      await expect(guest.getByText(LETTER.content)).toHaveCount(0);
+    } finally {
+      await guestContext.close();
+    }
+  });
 });
 
 // ChurchAppsSupport#1503: a church can put Requests and Registrations on Home from Mobile Navigation.

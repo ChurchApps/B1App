@@ -2,9 +2,11 @@
 
 import React from "react";
 import { Box, Typography } from "@mui/material";
+import LockIcon from "@mui/icons-material/Lock";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Locale } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
+import { isRestrictedPost } from "@/helpers/blogPost";
 import type { PostInterface } from "@/helpers/interfaces";
 import { mobileTheme } from "./mobileTheme";
 import { cssUrl, formatDate } from "./util";
@@ -37,6 +39,11 @@ export const NewsCard = ({ post, onOpen, "data-testid": testId }: { post: PostIn
       transition: "transform 120ms ease"
     }}
   >
+    {isRestrictedPost(post) && (
+      <Box component="span" data-testid="post-visibility-chip" sx={{ position: "absolute", top: "10px", right: "10px", display: "inline-flex", alignItems: "center", gap: "4px", px: "8px", py: "3px", borderRadius: "999px", bgcolor: "rgba(7,14,27,0.72)", color: "#FFFFFF", fontSize: 12, fontWeight: 600, lineHeight: "16px" }}>
+        <LockIcon sx={{ fontSize: 13 }} />{Locale.label(`blogPage.${post.visibility}`)}
+      </Box>
+    )}
     <Box sx={{ position: "absolute", left: 0, right: 0, bottom: 0, pt: 4, pb: "10px", px: "12px", background: "linear-gradient(transparent, rgba(7,14,27,0.78))" }}>
       <Typography sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>{post.title}</Typography>
       {post.publishDate && <Typography sx={{ color: "rgba(255,255,255,0.85)", fontSize: 12.5, mt: "2px" }}>{formatDate(post.publishDate, "short")}</Typography>}

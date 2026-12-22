@@ -183,14 +183,16 @@ export const parseNewsCategories = (value?: string): string[] => {
   return [trimmed];
 };
 
-// The church's latest published blog posts (all, or only the listed categories), read anonymously so signed-out visitors see them too.
+// The church's latest published blog posts (all, or only the listed categories). Signed-out visitors get the public ones; a signed-in person also gets the members or staff posts they may read.
 export const useLatestPosts = (churchId: string | undefined, pageSize: number, categories: string[], enabled: boolean) => {
+  const userId = useContext(UserContext)?.user?.id;
   const { data = [], isLoading } = useQuery<PostInterface[]>({
-    queryKey: ["news-posts", churchId, pageSize, categories.join("\u0001")],
+    queryKey: ["news-posts", churchId, pageSize, categories.join("\u0001"), userId || ""],
     queryFn: async () => {
       const qs = new URLSearchParams({ pageSize: `${pageSize}` });
       categories.forEach(c => qs.append("category", c));
-      const data = await ApiHelper.getAnonymous(`/posts/public/${churchId}?${qs.toString()}`, "ContentApi");
+      const path = `/posts/public/${churchId}?${qs.toString()}`;
+      const data = userId ? await ApiHelper.get(path, "ContentApi") : await ApiHelper.getAnonymous(path, "ContentApi");
       return Array.isArray(data) ? data.filter((p: PostInterface) => p?.id && p.slug && p.title) : [];
     },
     enabled: enabled && !!churchId,
