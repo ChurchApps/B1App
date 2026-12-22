@@ -254,6 +254,26 @@ test.describe("Mobile dashboard tile layout", () => {
     await expect(row.getByRole("link")).toHaveCount(3);
     const boxes = await Promise.all((await row.getByRole("link").all()).map(l => l.boundingBox()));
     expect(new Set(boxes.map(b => Math.round(b!.y))).size).toBe(1);
+    // The row's tiles are a fixed size, so they already match on every phone.
+    for (const b of boxes) {
+      expect(Math.round(b!.width)).toBe(150);
+      expect(Math.round(b!.height)).toBe(104);
+    }
+  });
+
+  // B1Admin crops tab photos to 16:9, so a 16:9 tile shows the whole photo whatever the phone's width.
+  test("shows grid tiles at 16:9 on every phone width", async ({ page }) => {
+    await setTileLayout("grid");
+    for (const width of [375, 430]) {
+      await page.setViewportSize({ width, height: 800 });
+      await openDashboard(page);
+      const tiles = page.getByTestId("home-tile-grid").getByRole("link");
+      await expect(tiles).toHaveCount(3);
+      for (const tile of await tiles.all()) {
+        const box = (await tile.boundingBox())!;
+        expect(Math.abs(box.width / box.height - 16 / 9), `${width}px phone: ${box.width} x ${box.height}`).toBeLessThan(0.02);
+      }
+    }
   });
 
   // ChurchAppsSupport#1454: the row keeps moving forward and wraps to the first tile instead of sliding back,
@@ -548,6 +568,8 @@ test.describe("Mobile tab folders", () => {
     const [bannerBox, gridBox] = [await banner.boundingBox(), await grid.boundingBox()];
     expect(bannerBox!.width).toBeCloseTo(gridBox!.width, 0);
     expect(bannerBox!.height).toBeGreaterThanOrEqual(150);
+    // On a phone the banner is 16:9, the shape the photo was cropped to.
+    expect(Math.abs(bannerBox!.width / bannerBox!.height - 16 / 9)).toBeLessThan(0.02);
 
     const row = main.getByRole("link", { name: "Folder Bible" });
     await expect(row).toHaveAttribute("href", /\/mobile\/bible/);
