@@ -41,6 +41,9 @@ export interface ConfigurationInterface {
   appTheme?: AppThemeConfig;
   // The church's App CSS (B1Admin > App Theme). Only the /mobile shell emits it.
   appCss?: string;
+  // The church's App JavaScript (B1Admin > App Theme), in the same HTML form as the website's Custom HTML.
+  // Undefined until that box is first saved; an empty string is a saved, empty box.
+  appJs?: string;
   hidePublicSite?: boolean;
   ga4MeasurementId?: string;
   blogFooterHtml?: string;
@@ -105,11 +108,13 @@ export class ConfigHelper {
     } catch { /* no app theme configured */ }
     const rawAppCss = (appearance as (AppearanceInterface & { appCss?: string }) | null)?.appCss;
     const appCss = typeof rawAppCss === "string" && rawAppCss.trim() ? rawAppCss : undefined;
+    const rawAppJs = (appearance as (AppearanceInterface & { appJs?: string | null }) | null)?.appJs;
+    const appJs = rawAppJs === undefined ? undefined : (typeof rawAppJs === "string" ? rawAppJs : "");
 
     // Prevents showing donate tab without a configured gateway.
     const allowDonations = gatewayConfigured?.configured === true;
 
-    const result: ConfigurationInterface = { appearance: appearance, church: church, navLinks: tabs || [], allowDonations, hasWebsite: Boolean(homePage?.url), globalStyles: globalStyles || {}, homePage: homePage || undefined, appTheme, appCss };
+    const result: ConfigurationInterface = { appearance: appearance, church: church, navLinks: tabs || [], allowDonations, hasWebsite: Boolean(homePage?.url), globalStyles: globalStyles || {}, homePage: homePage || undefined, appTheme, appCss, appJs };
     result.hidePublicSite = isPublicSiteHidden(contentSettings);
     result.ga4MeasurementId = contentSettings?.ga4MeasurementId?.trim() || undefined;
     result.blogFooterHtml = contentSettings?.blogFooterHtml?.trim() || undefined;
