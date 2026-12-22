@@ -343,7 +343,8 @@ test.describe.serial("Mobile home requests and registrations tabs", () => {
 
 // ChurchAppsSupport#1808: a church can put the day's picture behind the verse on Home (B1Admin > Member portal), and the verse follows the member's language.
 test.describe.serial("Mobile home Verse of the Day", () => {
-  const PICTURE = /^https:\/\/churchapps\.github\.io\/VotdContent\/v2\/images\/\d+\/hd\.webp$/;
+  const PICTURE = /^https:\/\/votd\.org\/v2\/images\/\d+\/hd\.webp$/;
+  const BACKUP = /^https:\/\/churchapps\.github\.io\/VotdContent\/v2\/images\/\d+\/hd\.webp$/;
   const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   let ctx: APIRequestContext;
   let headers: Record<string, string>;
@@ -358,12 +359,13 @@ test.describe.serial("Mobile home Verse of the Day", () => {
   };
 
   // The English passage and the picture are hosted elsewhere, so the specs answer for both.
-  const mockHosted = async (page: Page, picture: "ok" | "missing" = "ok") => {
+  const mockHosted = async (page: Page, picture: "ok" | "backup" | "missing" = "ok") => {
     await page.route(/\/content\/bibles\/[^/]+\/verses\//, (route) => {
       const [start, end] = route.request().url().split("/verses/")[1].split("-");
       const keys = start === end ? [start] : [start, end];
       return route.fulfill({ json: keys.map((verseKey) => ({ verseKey, content: "The Lord is my shepherd." })), headers: { "access-control-allow-origin": "*" } });
     });
+    await page.route(BACKUP, route => picture === "missing" ? route.abort() : route.fulfill({ contentType: "image/png", body: PIXEL }));
     await page.route(PICTURE, (route) => (picture === "ok" ? route.fulfill({ contentType: "image/png", body: PIXEL }) : route.fulfill({ status: 404, body: "" })));
   };
 
@@ -405,10 +407,17 @@ test.describe.serial("Mobile home Verse of the Day", () => {
     await expect(page).toHaveURL(/\/mobile\/votd$/, { timeout: 15000 });
   });
 
+  test("uses GitHub Pages when the primary picture fails", async ({ page }) => {
+    await setVerseImage(true);
+    await mockHosted(page, "backup");
+    await page.goto("/mobile/dashboard");
+    await expect(page.getByTestId("home-verse-picture")).toHaveAttribute("src", BACKUP, { timeout: 20000 });
+  });
+
   test("falls back to plain text when the picture can't load", async ({ page }) => {
     await setVerseImage(true);
     await mockHosted(page, "missing");
-    const missing = page.waitForResponse(PICTURE);
+    const missing = page.waitForEvent("requestfailed", request => BACKUP.test(request.url()));
     await page.goto("/mobile/dashboard");
     await missing;
     const text = page.getByRole("region", { name: "Verse of the Day" }).getByText(/The Lord is my shepherd\./);

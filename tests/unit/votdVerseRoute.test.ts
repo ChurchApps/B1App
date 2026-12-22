@@ -11,7 +11,8 @@ describe("translated daily verse", () => {
     const res = await get("350", "es");
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { reference: "Isaías 9:6", text: "Porque nos nacerá un niño" });
-    assert.equal(request.mock.calls[0].arguments[0], "https://churchapps.github.io/VotdContent/v2/verses/es/vbl.json");
+    assert.equal(request.mock.callCount(), 1);
+    assert.equal(request.mock.calls[0].arguments[0], "https://votd.org/v2/verses/es/vbl.json");
   });
 
   it("rejects bad days and languages without calling VotdContent", async (t) => {
@@ -20,10 +21,30 @@ describe("translated daily verse", () => {
     assert.equal(request.mock.callCount(), 0);
   });
 
-  it("reports an outage or a missing day as unavailable", async (t) => {
-    const replies = [() => new Response(null, { status: 404 }), () => Response.json({ verses: {} }), () => { throw Error("offline"); }];
-    t.mock.method(globalThis, "fetch", async () => replies.shift()!());
-    for (let i = 0; i < 3; i++) assert.equal((await get("350", "es")).status, 502);
+  it("tries GitHub Pages for the same day and language if the primary file is unusable", async (t) => {
+    const failures = [
+      () => new Response(null, { status: 404 }),
+      () => Response.json({ verses: {} }),
+      () => new Response("invalid"),
+      () => { throw Error("offline"); }
+    ];
+    const verse = { text: "Luz", reference: "Juan 1:9" };
+    const calls: string[] = [];
+    t.mock.method(globalThis, "fetch", async (url: string) => {
+      calls.push(url);
+      return calls.length === 1 ? failures.shift()!() : Response.json({ verses: { 354: verse } });
+    });
+    while (failures.length) {
+      calls.length = 0;
+      assert.deepEqual(await (await get("354", "es")).json(), verse);
+      assert.deepEqual(calls, ["https://votd.org/v2/verses/es/vbl.json", "https://churchapps.github.io/VotdContent/v2/verses/es/vbl.json"]);
+    }
+  });
+
+  it("reports an outage if both sources fail", async (t) => {
+    const request = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 503 }));
+    assert.equal((await get("350", "es")).status, 502);
+    assert.equal(request.mock.callCount(), 2);
   });
 
   it("asks for the member's language and uses English when there is none", async (t) => {

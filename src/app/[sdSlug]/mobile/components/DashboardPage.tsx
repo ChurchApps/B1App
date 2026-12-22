@@ -22,7 +22,7 @@ import { filterVisibleLinks, folderChildren, topLevelLinks, useChurchLinks } fro
 import { useEngagementSort } from "../hooks/useEngagementSort";
 import { EmptyDashboardPlaceholder } from "./EmptyDashboardPlaceholder";
 import { memberGivingYearLimit } from "../helpers/givingYears";
-import { dailyPictureUrl, loadDailyVerse, type DailyVerse } from "../helpers/dailyVerses";
+import { dailyPictureUrls, loadDailyVerse, type DailyVerse } from "../helpers/dailyVerses";
 import { AutoScrollStrip } from "@/components/elements/AutoScrollStrip";
 import { LINK_VIEW_COUNTS_KEY, linkId, linkTarget, openExternal } from "../helpers/dashboardLinks";
 import { useMyAttendance, useMyCards, useMyFormSubmissions, useMyTasks } from "../helpers/myRecords";
@@ -132,9 +132,23 @@ export const DashboardPage = ({ config }: Props) => {
     setVerseImage("");
     if (!showVerseImage) return;
     const picture = new Image();
-    picture.onload = () => setVerseImage(picture.src);
-    picture.src = dailyPictureUrl();
-    return () => { picture.onload = null; };
+    const [primary, fallback] = dailyPictureUrls();
+    const tryFallback = () => {
+      clearTimeout(timer);
+      picture.onerror = null;
+      picture.src = fallback;
+    };
+    picture.onload = () => {
+      clearTimeout(timer);
+      setVerseImage(picture.src);
+    };
+    picture.onerror = tryFallback;
+    const timer = setTimeout(tryFallback, 5000);
+    picture.src = primary;
+    return () => {
+      clearTimeout(timer);
+      picture.onload = picture.onerror = null;
+    };
   }, [showVerseImage]);
 
   // Same query (key + shape) as SermonsPage, so the two share one cache entry.
