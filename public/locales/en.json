@@ -4,10 +4,15 @@
     "blog": "Blog",
     "byAuthor": "By {}",
     "category": "Category",
+    "forMembers": "For members",
+    "members": "Members",
+    "membersOnly": "This post is for church members",
     "moreIn": "More in {}",
     "newerPosts": "Newer posts",
+    "noAccess": "You don't have access to this post",
     "noPosts": "No posts yet",
     "olderPosts": "Older posts",
+    "staff": "Staff",
     "tag": "Tag"
   },
   "cascadingMenus": {

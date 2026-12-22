@@ -251,6 +251,18 @@ describe("caches the public pages change must not disturb", () => {
     }
   });
 
+  // Members get posts the public does not; the cache ignores who asked, so a member's answer would come back after sign-out.
+  it("never stores blog posts fetched with a sign-in token", async () => {
+    const postsUrl = "https://api.churchapps.org/content/posts/public/CHU00000001?pageSize=10";
+    const member = new Request(postsUrl, { headers: { Authorization: "Bearer member" } });
+    const result = await handle(member, serving("MEMBERS POST"));
+    assert.equal(result.body, "MEMBERS POST");
+    assert.deepEqual(await cachesHolding(postsUrl), []);
+    assert.equal((await handle(new Request(postsUrl), offline)).body, undefined);
+    await handle(new Request(postsUrl), serving("PUBLIC POSTS"));
+    assert.deepEqual(await cachesHolding(postsUrl), ["api-content"]);
+  });
+
   it("still routes content API reads through the api-content cache", async () => {
     const contentUrl = "https://api.b1.church/ContentApi/pages/grace";
     const result = await handle(new Request(contentUrl), serving("[]"));

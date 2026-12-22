@@ -26,6 +26,9 @@ const isChurchImage = ({ url }: { url: URL }) =>
   /content\.(staging\.)?churchapps\.org/.test(url.hostname) ||
   /content\.lessons\.church/.test(url.hostname);
 
+const isMemberPosts = ({ url, request }: { url: URL; request: Request }) =>
+  isApi({ url }) && /\/posts\/public\//.test(url.pathname) && request.headers.has("Authorization");
+
 export const isMobilePath = (pathname: string) => /\/mobile(\/|$)/.test(pathname);
 
 export const mobileRuntimeCaching: RuntimeCaching[] = [
@@ -37,6 +40,12 @@ export const mobileRuntimeCaching: RuntimeCaching[] = [
   // Never cache auth exchanges.
   {
     matcher: isAuthApi,
+    handler: new NetworkOnly()
+  },
+  // Blog posts read with a token can include members-only ones. The cache is keyed by URL alone, so a stored
+  // copy would be handed to the next signed-out reader on this device.
+  {
+    matcher: isMemberPosts,
     handler: new NetworkOnly()
   },
   // Config-shape API responses: network-first so admin changes propagate immediately, fall back to cache offline.

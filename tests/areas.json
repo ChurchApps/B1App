@@ -115,7 +115,7 @@
       "specs": ["public-built-in.spec.ts", "mobile-content.spec.ts", "seo.spec.ts"]
     },
     "blog": {
-      "src": ["src/app/[sdSlug]/(public)/blog/**", "src/components/BlogFooterEmbed.tsx"],
+      "src": ["src/app/[sdSlug]/(public)/blog/**", "src/components/BlogFooterEmbed.tsx", "src/components/BlogArticle.tsx", "src/components/BlogPostCard.tsx", "src/components/MemberPosts.tsx", "src/components/RestrictedPost.tsx", "src/helpers/blogPost.ts"],
       "specs": ["public-blog.spec.ts", "public-blog-browse.spec.ts"]
     },
     "forms": {
