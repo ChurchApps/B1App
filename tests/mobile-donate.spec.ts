@@ -629,3 +629,61 @@ test.describe("Mobile donate printed statement memo", () => {
     await expect(details).not.toContainText("Demo donation");
   });
 });
+
+// An In-Kind gift recorded with no amount shows the item and no dollar value, on the member's statement and in their history.
+// It is dated 2021, a year with no seeded gifts for the demo member.
+test.describe.serial("Mobile donate in-kind gift with no amount", () => {
+  const MAIN_API = process.env.API_BASE || "http://localhost:8084";
+  const DEMO_PERSON_ID = "PER00000082";
+  const FUND_NAME = "Zebedee In-Kind Fund";
+  let ctx: APIRequestContext;
+  let auth: { headers: { Authorization: string } };
+  let batchId: string;
+  let fundId: string;
+
+  test.beforeAll(async () => {
+    ctx = await request.newContext();
+    const login = await (await ctx.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const uc = (login.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
+    auth = { headers: { Authorization: `Bearer ${uc.jwt}` } };
+    const post = async (path: string, data: unknown[]) => (await (await ctx.post(`${MAIN_API}/giving/${path}`, { ...auth, data })).json())[0].id;
+    fundId = await post("funds", [{ name: FUND_NAME, taxDeductible: true }]);
+    batchId = await post("donationbatches", [{ name: "Zebedee In-Kind Member", batchDate: "2021-05-02" }]);
+    const gift = { batchId, personId: DEMO_PERSON_ID, method: "In-Kind", currency: "usd", status: "complete" };
+    await post("donations", [{ ...gift, donationDate: "2021-05-02", amount: 0, methodDetails: "Upright piano", fundDonations: [{ fundId, amount: 0 }] }]);
+    await post("donations", [{ ...gift, donationDate: "2021-05-09", amount: 75, methodDetails: "Office chair", fundDonations: [{ fundId: "FUN00000001", amount: 75 }] }]);
+  });
+
+  test.afterAll(async () => {
+    if (batchId) await ctx.delete(`${MAIN_API}/giving/donationbatches/${batchId}`, auth);
+    if (fundId) await ctx.delete(`${MAIN_API}/giving/funds/${fundId}`, auth);
+    await ctx.dispose();
+  });
+
+  test("printed statement names the item and leaves its amount empty", async ({ page }) => {
+    // The print page auto-prints then routes back; keep it on screen to assert.
+    await page.addInitScript(() => {
+      window.print = () => {};
+      window.close = () => {};
+      window.history.back = () => {};
+      window.history.go = () => {};
+    });
+    await page.goto("/mobile/donate/print?year=2021");
+    const row = page.getByRole("row").filter({ hasText: "Upright piano" });
+    await expect(row.getByRole("cell")).toHaveText([/2021/, "In-Kind - Upright piano", FUND_NAME, ""], { timeout: 20000 });
+    // The fund table leaves a zero fund out, and a gift with an amount prints as before.
+    await expect(page.getByRole("cell", { name: FUND_NAME })).toHaveCount(1);
+    await expect(page.getByRole("row").filter({ hasText: "In-Kind" }).filter({ hasText: "$75.00" }).getByRole("cell").nth(1)).toHaveText("In-Kind");
+    await expect(page.getByText("$0.00")).toHaveCount(0);
+  });
+
+  test("history lists the item with no amount", async ({ page }) => {
+    await page.goto("/mobile/donate?view=history");
+    await page.getByRole("group", { name: "Years" }).getByRole("button", { name: "2021", exact: true }).click();
+    const main = page.locator("main");
+    await expect(main.getByText("In-Kind - Upright piano")).toBeVisible({ timeout: 15000 });
+    await expect(main.getByText("In-Kind - Office chair")).toBeVisible();
+    await expect(main.getByText("$75.00").first()).toBeVisible();
+    await expect(main.getByText("$0.00")).toHaveCount(0);
+  });
+});
