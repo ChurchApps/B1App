@@ -63,7 +63,7 @@
       "specs": ["public-groups*.spec.ts", "mobile-confidential.spec.ts"]
     },
     "community": {
-      "src": ["src/app/[sdSlug]/mobile/components/screens/CommunityPage.tsx", "src/app/[sdSlug]/mobile/components/details/CommunityDetail.tsx", "src/helpers/Personhelper.ts"],
+      "src": ["src/app/[sdSlug]/mobile/components/screens/CommunityPage.tsx", "src/app/[sdSlug]/mobile/components/details/CommunityDetail.tsx", "src/app/[sdSlug]/mobile/components/details/HouseholdDetail.tsx", "src/helpers/directoryHouseholds.ts", "src/helpers/Personhelper.ts"],
       "specs": ["mobile-community*.spec.ts", "mobile-keepalive.spec.ts"]
     },
     "messaging": {

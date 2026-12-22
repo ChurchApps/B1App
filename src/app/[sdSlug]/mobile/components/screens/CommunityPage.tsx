@@ -1,20 +1,30 @@
 "use client";
 
 import React, { useContext } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Box, Button, Skeleton, Typography } from "@mui/material";
 import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import { Permissions, type PersonInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { isActivePerson } from "@/helpers/activePeople";
+import { buildDirectoryHouseholds, householdMatches, type DirectoryHousehold } from "@/helpers/directoryHouseholds";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { parseMembershipStatuses, resolveBaseStatus } from "@/helpers/MembershipStatuses";
 import { mobileTheme } from "../mobileTheme";
 import { LoadErrorAlert } from "../LoadErrorAlert";
-import { Eyebrow, Highlight, PageHead, PersonAvatar, Plate, QuietEmpty, Row, RowList, SearchField } from "../kit";
+import { HouseholdDetail } from "../details/HouseholdDetail";
+import { BackVerb, Eyebrow, Highlight, PageHead, PersonAvatar, Plate, QuietEmpty, Row, RowList, SearchField, ViewToggle } from "../kit";
 
 interface Props {
   config?: ConfigurationInterface;
+}
+
+type DirectoryList = "people" | "households";
+
+interface HouseholdSection {
+  title: string;
+  households: DirectoryHousehold[];
 }
 
 interface PeopleSection {
@@ -30,6 +40,8 @@ const REQUIRED_RANK: Record<string, number> = { Staff: 4, Members: 2, "Regular A
 export const CommunityPage = ({ config }: Props) => {
   const tc = mobileTheme.colors;
   const context = useContext(UserContext);
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const loggedIn = !!context?.user?.firstName;
   const [searchText, setSearchText] = React.useState("");
 
@@ -110,6 +122,27 @@ export const CommunityPage = ({ config }: Props) => {
     return letters.map((letter) => ({ title: letter, people: groups[letter] }));
   }, [filteredPeople]);
 
+  // ?list= wins over the church's default, so Back returns to the list the member was using. A household opens as a
+  // ?view= slice of this page: /mobile/community/{id} always means a person.
+  const listParam = searchParams?.get("list");
+  const defaultList: DirectoryList = publicSettings?.directoryDefaultView === "households" ? "households" : "people";
+  const list: DirectoryList = listParam === "people" || listParam === "households" ? listParam : defaultList;
+  const householdId = searchParams?.get("view") === "household" ? searchParams.get("household") : null;
+
+  const households = React.useMemo(() => (people ? buildDirectoryHouseholds(people) : null), [people]);
+
+  const householdSections = React.useMemo<HouseholdSection[]>(() => {
+    const otherLabel = Locale.label("mobile.screens.otherLetter");
+    const groups = new Map<string, DirectoryHousehold[]>();
+    (households || []).filter((h) => householdMatches(h, searchText)).forEach((h) => {
+      const initial = h.sortName.charAt(0).toUpperCase();
+      const letter = /^[A-Z]$/.test(initial) ? initial : otherLabel;
+      groups.set(letter, [...(groups.get(letter) || []), h]);
+    });
+    return Array.from(groups, ([letter, items]) => ({ title: letter, households: items }))
+      .sort((a, b) => Number(a.title === otherLabel) - Number(b.title === otherLabel) || a.title.localeCompare(b.title));
+  }, [households, searchText]);
+
   const title = Locale.label("mobile.screenTitles.directory");
 
   if (settingsSettled && !canViewDirectory) {
@@ -149,12 +182,46 @@ export const CommunityPage = ({ config }: Props) => {
     );
   };
 
+  const renderHousehold = (h: DirectoryHousehold) => (
+    <Row
+      key={h.id}
+      href={`/mobile/community?list=households&view=household&household=${encodeURIComponent(h.id)}`}
+      leading={<PersonAvatar person={h.photoPerson} />}
+      title={<Highlight text={h.name || Locale.label("mobile.components.unknown")} term={searchText} />}
+      subtitle={h.others.length > 0 ? <Highlight text={h.others.join(", ")} term={searchText} /> : undefined}
+      chevron
+    />
+  );
+
+  const openHousehold = householdId ? households?.find((h) => h.id === householdId) : undefined;
+  if (householdId && (openHousehold || households)) {
+    return (
+      <Box>
+        <BackVerb label={title} href="/mobile/community?list=households" />
+        {openHousehold
+          ? <HouseholdDetail household={openHousehold} />
+          : <PageHead title={Locale.label("mobile.community.householdNotFound")} />}
+      </Box>
+    );
+  }
+
+  const showHouseholds = list === "households";
+  // Without ?list= the church's default isn't known until its settings load.
+  const loading = filteredPeople === null || (!listParam && !settingsSettled);
+  const shownSections = showHouseholds
+    ? householdSections.map((s) => ({ title: s.title, rows: s.households.map(renderHousehold) }))
+    : sections.map((s) => ({ title: s.title, rows: s.people.map(renderRow) }));
+
+  const countLabel = () => {
+    const count = (showHouseholds ? households : people)?.length || 0;
+    if (loading || count === 0) return undefined;
+    if (showHouseholds) return Locale.label(count === 1 ? "mobile.community.householdCountOne" : "mobile.community.householdCount").replace("{}", String(count));
+    return Locale.label(count === 1 ? "mobile.community.peopleCountOne" : "mobile.community.peopleCount").replace("{}", String(count));
+  };
+
   return (
     <Box>
-      <PageHead
-        title={title}
-        lede={people && people.length > 0 ? Locale.label(people.length === 1 ? "mobile.community.peopleCountOne" : "mobile.community.peopleCount").replace("{}", String(people.length)) : undefined}
-      />
+      <PageHead title={title} lede={countLabel()} />
       <Plate>
         <Box sx={{ px: { xs: "16px", md: "24px" }, pt: { xs: "16px", md: "22px" }, pb: "4px" }}>
           <SearchField
@@ -163,20 +230,31 @@ export const CommunityPage = ({ config }: Props) => {
             label={Locale.label("mobile.screens.searchMembers")}
             placeholder={Locale.label("mobile.community.searchByName")}
           />
+          <Box sx={{ mt: "12px" }}>
+            <ViewToggle<DirectoryList>
+              label={Locale.label("mobile.community.listBy")}
+              value={list}
+              onChange={(v) => router.replace(`/mobile/community?list=${v}`, { scroll: false })}
+              options={[
+                { value: "people", label: Locale.label("mobile.community.people") },
+                { value: "households", label: Locale.label("mobile.community.households") }
+              ]}
+            />
+          </Box>
         </Box>
         <Box sx={{ px: { xs: "16px", md: "24px" }, pt: "8px", pb: "16px" }}>
           {filteredPeople === null && peopleError && <LoadErrorAlert onRetry={() => refetchPeople()} />}
-          {filteredPeople === null && !peopleError && [0, 1, 2, 3].map((i) => (
+          {loading && !(filteredPeople === null && peopleError) && [0, 1, 2, 3].map((i) => (
             <Box key={i} sx={{ display: "flex", alignItems: "center", gap: "12px", minHeight: 56 }}>
               <Skeleton variant="rounded" width={40} height={40} sx={{ borderRadius: "10px" }} />
               <Skeleton variant="text" width="45%" height={20} />
             </Box>
           ))}
-          {filteredPeople !== null && sections.length === 0 && <QuietEmpty sx={{ py: "12px" }}>{Locale.label("mobile.screens.noMembersFound")}</QuietEmpty>}
-          {sections.map((section) => (
+          {!loading && shownSections.length === 0 && <QuietEmpty sx={{ py: "12px" }}>{Locale.label("mobile.screens.noMembersFound")}</QuietEmpty>}
+          {!loading && shownSections.map((section) => (
             <Box key={section.title} component="section" aria-label={section.title} sx={{ mt: "10px" }}>
               <Eyebrow component="h3">{section.title}</Eyebrow>
-              <RowList>{section.people.map(renderRow)}</RowList>
+              <RowList>{section.rows}</RowList>
             </Box>
           ))}
         </Box>
