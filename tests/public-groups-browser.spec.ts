@@ -18,8 +18,8 @@ test.describe("Public groups browser", () => {
     const search = page.locator('[data-testid="groups-browser-search"]');
     await expect(search).toBeVisible({ timeout: 15000 });
 
+    await expect.poll(async () => page.locator('[data-testid^="group-card-"]').count(), { timeout: 15000 }).toBeGreaterThan(1);
     const initialCount = await page.locator('[data-testid^="group-card-"]').count();
-    expect(initialCount).toBeGreaterThan(1);
 
     await search.fill("Adult Bible");
     await expect.poll(async () => page.locator('[data-testid^="group-card-"]').count(), { timeout: 5000 }).toBeLessThan(initialCount);
@@ -28,9 +28,10 @@ test.describe("Public groups browser", () => {
 
   test("category filter narrows by category", async ({ page }) => {
     await page.goto("/groups");
-    // MUI Select: click visible combobox via role, not hidden input data-testid.
-    await expect(page.locator('[data-testid="groups-browser"] [role="combobox"]')).toBeVisible({ timeout: 15000 });
-    await page.locator('[data-testid="groups-browser"] [role="combobox"]').click();
+    // Category and Campus are both comboboxes. Pick Category by its label.
+    const category = page.getByRole("combobox", { name: "Category" });
+    await expect(category).toBeVisible({ timeout: 15000 });
+    await category.click();
 
     const worshipOption = page.locator('li[role="option"]').filter({ hasText: /^Worship$/i }).first();
     await worshipOption.click();
