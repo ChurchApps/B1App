@@ -5,10 +5,11 @@ import { usePathname } from "next/navigation";
 import { Avatar, Box, Button, Icon, Typography } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import { type LinkInterface, Permissions } from "@churchapps/helpers";
-import { Locale, PersonHelper, UserHelper } from "@churchapps/apphelper";
+import { type LinkInterface } from "@churchapps/helpers";
+import { Locale, PersonHelper } from "@churchapps/apphelper";
 import UserContext from "@/context/UserContext";
 import { EnvironmentHelper } from "@/helpers";
+import { canAccessAdmin as hasAdminAccess } from "@/helpers/adminAccess";
 import { adminLoginUrl } from "@/helpers/adminUrl";
 import { WebPushHelperBase } from "@/helpers/WebPushHelperBase";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
@@ -41,7 +42,7 @@ export const MoreCardsPage = ({ config }: Props) => {
   const firstName = context?.person?.name?.first || context?.user?.firstName || "";
   const lastName = context?.person?.name?.last || context?.user?.lastName || "";
   const photoUrl = context?.person?.photo ? PersonHelper.getPhotoUrl(context.person) : undefined;
-  const canAccessAdmin = UserHelper.currentUserChurch && UserHelper.checkAccess(Permissions.contentApi.content.edit);
+  const canAccessAdmin = hasAdminAccess();
 
   const [showInstall, setShowInstall] = React.useState(false);
   React.useEffect(() => { setShowInstall(!WebPushHelperBase.isStandalone()); }, []);
