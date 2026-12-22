@@ -1,6 +1,7 @@
 // The calendar follows the day numbers of ChurchApps' VOTD imagery. Only
 // references and verse IDs ship with the app. Fetch passages after hydration.
 import calendar from "./dailyReferences.json" with { type: "json" };
+import sources from "./votdSources.json" with { type: "json" };
 
 export interface DailyVerse {
   text: string;
@@ -20,7 +21,7 @@ export const dailyReference = (date: Date): DailyVerse => ({
 const web = "9879dbb7cfe39e4d-01";
 
 // VotdContent's plain picture for the day, with no verse printed on it.
-export const dailyPictureUrl = (date: Date = new Date()) => `https://churchapps.github.io/VotdContent/v2/images/${getDayOfYear(date)}/hd.webp`;
+export const dailyPictureUrls = (date: Date = new Date()) => sources.map(source => `${source}/images/${getDayOfYear(date)}/hd.webp`);
 
 // The day's passage from a Bible in the member's language, or null when VotdContent has none.
 const loadTranslatedVerse = async (date: Date, language: string): Promise<DailyVerse | null> => {
