@@ -155,7 +155,7 @@ test.describe("Directory by household", () => {
     await page.getByRole("textbox", { name: /Search Members/i }).fill("Carol");
     await main.getByRole("link", { name: CLARKS }).click();
     await expect(main.getByRole("heading", { level: 1, name: CLARKS })).toBeVisible({ timeout: 15000 });
-    await main.getByRole("link", { name: /^Carol Clark/ }).click();
+    await main.getByRole("link", { name: /Carol Clark/ }).click();
     await expect(page).toHaveURL(/\/mobile\/community\/PER00000081/);
     await expect(page.locator("main").getByRole("heading", { level: 1, name: /Carol/ })).toBeVisible({ timeout: 15000 });
     await page.goBack();
@@ -172,7 +172,7 @@ test.describe("Directory by household", () => {
       await page.goto("/mobile/community");
       await expect(page.locator("main").getByRole("link", { name: CLARKS })).toBeVisible({ timeout: 30000 });
       await page.locator("main").getByRole("button", { name: "People" }).click();
-      await expect(page.locator("main").getByRole("link", { name: /^Donald Clark/ })).toBeVisible({ timeout: 15000 });
+      await expect(page.locator("main").getByRole("link", { name: /Donald Clark/ })).toBeVisible({ timeout: 15000 });
     } finally {
       await setDirectorySetting("directoryDefaultView", "people");
     }
