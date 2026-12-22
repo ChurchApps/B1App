@@ -282,12 +282,14 @@ function DonatePageInner({ config }: Props) {
     const method = d.method;
     const methodDetails = d.methodDetails;
     const subtitle = DateHelper.prettyDate(DateHelper.toDate(d.donationDate)) + (method ? ` · ${method}${methodDetails ? ` - ${methodDetails}` : ""}` : "");
+    // An In-Kind gift recorded with no amount shows only its item, never $0.00.
+    const noAmount = method === "In-Kind" && !amountOf(d);
     return (
       <Row
         key={d.id || i}
         title={d.fund?.name || "—"}
         subtitle={subtitle}
-        trailing={<Amount value={CurrencyHelper.formatCurrencyWithLocale(amountOf(d), d.currency || pageCurrency)} pending={d.status === "pending"} />}
+        trailing={noAmount ? undefined : <Amount value={CurrencyHelper.formatCurrencyWithLocale(amountOf(d), d.currency || pageCurrency)} pending={d.status === "pending"} />}
       />
     );
   };

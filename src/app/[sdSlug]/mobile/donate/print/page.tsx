@@ -150,12 +150,14 @@ export default function PrintPage({ params }: { params: Params }) {
       const donation: DonationInterface | null = ArrayHelper.getOne(donations, "id", fd.donationId);
       const fund = ArrayHelper.getOne(funds, "id", fd.fundId);
       if (donation) {
+        // An In-Kind gift recorded with no amount prints the item and leaves the value to the donor.
+        const noAmount = donation.method === "In-Kind" && !fd.amount;
         result.push(<tr key={fd.id || fd.donationId} style={{ height: "28px" }}>
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "20%", paddingLeft: "5px" }}>{DateHelper.prettyDate(DateHelper.toDate(donation.donationDate))}</td>
-          <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{donation?.method}</td>
+          <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{noAmount ? [donation.method, donation.methodDetails].filter(Boolean).join(" - ") : donation?.method}</td>
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: showMemo ? "20%" : "45%", paddingLeft: "5px" }}>{fund?.name}</td>
           {showMemo && <td data-testid="statement-memo" style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "25%", paddingLeft: "5px" }}>{donation.memo}</td>}
-          <td style={{ borderBottom: "2px solid var(--print-accent)", borderLeft: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px" }}>{CurrencyHelper.formatCurrencyWithLocale(fd.amount || 0, donation?.currency || currency)}</td>
+          <td style={{ borderBottom: "2px solid var(--print-accent)", borderLeft: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px" }}>{noAmount ? "" : CurrencyHelper.formatCurrencyWithLocale(fd.amount || 0, donation?.currency || currency)}</td>
         </tr>);
       }
     });
@@ -175,7 +177,7 @@ export default function PrintPage({ params }: { params: Params }) {
     });
     const tableValues: React.ReactElement[] = [];
 
-    result.forEach((tv) => {
+    result.filter((tv) => tv.total).forEach((tv) => {
       tableValues.push(<tr key={tv.fund} style={{ height: "24px" }}>
         <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "70%", paddingLeft: "5px" }}>{tv.fund}</td>
         <td style={{ borderBottom: "2px solid var(--print-accent)", borderLeft: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "30%", paddingRight: "5px" }}>{CurrencyHelper.formatCurrencyWithLocale(tv.total, currency)}</td>
