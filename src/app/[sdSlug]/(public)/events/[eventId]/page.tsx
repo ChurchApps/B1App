@@ -19,8 +19,9 @@ export const dynamic = "force-dynamic";
 const loadSharedData = cache(async (sdSlug: string, eventId: string) => {
   EnvironmentHelper.init();
   const config = await ConfigHelper.load(sdSlug, "website");
-  let event: PublicEvent | null = null;
-  try { event = await ApiHelper.getAnonymous("/events/public/" + config.church.id + "/" + eventId, "ContentApi"); } catch { event = null; }
+  // The Api answers null for an event that doesn't exist. Let a failed request throw: calling it "not found" would
+  // tell search engines to drop the page.
+  const event: PublicEvent | null = await ApiHelper.getAnonymous("/events/public/" + config.church.id + "/" + eventId, "ContentApi");
   return { config, event };
 });
 

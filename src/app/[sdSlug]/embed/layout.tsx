@@ -9,6 +9,7 @@ import { CssBaseline } from "@mui/material";
 import { DateHelper } from "@churchapps/helpers";
 import ClientLayout from "@/app/ClientLayout";
 import { Theme } from "@/components/Theme";
+import { DocumentLanguage } from "@/components/DocumentLanguage";
 import { ChurchDateLocale } from "@/components/ChurchDateLocale";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 import { websitePrimaryColor } from "@/helpers/websitePalette";
@@ -37,6 +38,7 @@ export default async function EmbedLayout({ children, params }: { children: Reac
 
   return (
     <ChurchDateLocale region={region}>
+      <DocumentLanguage lang={region} />
       <ClientLayout embed primaryColor={websitePrimaryColor(config.globalStyles?.palette)}>
         <Theme config={themeConfig} />
         <CssBaseline />

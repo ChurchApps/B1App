@@ -21,6 +21,34 @@ export class EnvironmentHelper {
     }
   };
 
+  private static browserLabels: Promise<void> | null = null;
+  /** Set when the first labels took too long and the page went ahead without them; resolves once they arrive. */
+  static lateLabels: Promise<void> | null = null;
+
+  /**
+   * What the website's first render waits for: English labels, on the server and in the browser alike, so the page
+   * hydrates as it was sent. null once they are in.
+   */
+  static firstLabels = (): Promise<void> | null => {
+    if (typeof window === "undefined") {
+      if (this.hasLocaleInit) return null;
+      void this.initServerSide();
+      return this.localeInitPromise;
+    }
+    if (!this.browserLabels) {
+      if (Locale.isInitialized()) return null;
+      const origin = localeOrigin();
+      const loaded = Locale.init([origin + "/locales/en.json?v=1", origin + "/apphelper/locales/en.json"]);
+      // A stalled download must not leave the page unusable.
+      const giveUp = new Promise<void>((resolve) => {
+        const timer = setTimeout(() => { this.lateLabels = loaded; resolve(); }, 5000);
+        void loaded.finally(() => clearTimeout(timer));
+      });
+      this.browserLabels = Promise.race([loaded, giveUp]);
+    }
+    return this.browserLabels;
+  };
+
   static init = () => {
     if (this.hasInit) return;
     this.hasInit = true;
