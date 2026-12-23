@@ -12,11 +12,11 @@ import { Locale } from "@churchapps/apphelper";
 import { AppearanceHelper } from "@churchapps/apphelper";
 import { ArrayHelper } from "@churchapps/apphelper";
 import { UserHelper } from "@churchapps/apphelper";
-import { Permissions } from "@churchapps/helpers";
 import type { LinkInterface } from "@churchapps/helpers";
 import CascadingHoverMenus from "./CascadingMenus/CascadingHoverMenus";
 import CascadingListMenu from "./CascadingMenus/CascadingListMenu";
 import { EnvironmentHelper, PersonHelper, SectionInterface, UrlHelper } from "@/helpers";
+import { canAccessAdmin } from "@/helpers/adminAccess";
 import { adminLoginUrl } from "@/helpers/adminUrl";
 import { usePathname, useRouter } from "next/navigation";
 import { StyleHelper } from "@churchapps/apphelper/website";
@@ -94,7 +94,7 @@ export function Header(props: Props) {
   }, [props.config?.appearance?.logoLight, props.config?.appearance?.logoDark, transparent]);
 
   const memberPortal = <MenuItem onClick={() => { router.push("/mobile"); }} dense data-testid="member-portal-menu-item" aria-label={Locale.label("header.goMemberPortal")}><Icon sx={{ marginRight: "10px", fontSize: "20px !important" }}>person</Icon> {Locale.label("header.memberPortal")}</MenuItem>;
-  const adminPortal = (UserHelper.currentUserChurch && UserHelper.checkAccess(Permissions.contentApi.content.edit)) && (
+  const adminPortal = canAccessAdmin() && (
     <MenuItem onClick={() => { window.location.href = adminLoginUrl(EnvironmentHelper.Common.B1AdminRoot, context?.userChurch?.church?.id || "", context?.userChurch?.jwt || ""); }} dense data-testid="admin-portal-menu-item" aria-label={Locale.label("header.goAdminPortal")}><Icon sx={{ marginRight: "10px", fontSize: "20px !important" }}>settings</Icon> {Locale.label("header.adminPortal")}</MenuItem>
   );
 
@@ -175,7 +175,7 @@ export function Header(props: Props) {
         <ListItemText primary={Locale.label("header.memberPortal")} />
       </ListItemButton>
     </ListItem>
-    {UserHelper.checkAccess(Permissions.contentApi.content.edit) && (<>
+    {canAccessAdmin() && (<>
       <ListItem disablePadding>
         <ListItemButton onClick={() => { window.location.href = adminLoginUrl(EnvironmentHelper.Common.B1AdminRoot, context?.userChurch?.church?.id || "", context?.userChurch?.jwt || ""); }} data-testid="admin-portal-list-item" aria-label={Locale.label("header.goAdminPortal")}>
           <ListItemIcon><Icon color="secondary">settings</Icon></ListItemIcon>

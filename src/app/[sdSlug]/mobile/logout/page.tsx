@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ApiHelper, UserHelper } from "@churchapps/apphelper";
 import UserContext from "@/context/UserContext";
 import { clearAppBadge, PersonHelper } from "@/helpers";
+import { clearSignedInCaches } from "@/helpers/signedInCaches";
 import { clearMobileQueryCache } from "../MobileQueryProvider";
 
 export default function MobileLogout(): null {
@@ -29,12 +30,14 @@ export default function MobileLogout(): null {
     UserHelper.person = null!;
     PersonHelper.person = null!;
     void clearMobileQueryCache(queryClient).catch(() => {});
+    void clearSignedInCaches();
     context?.setUser(null!);
     context?.setPerson(null!);
     context?.setUserChurches(null!);
     context?.setUserChurch(null!);
 
-    const t = setTimeout(() => router.replace("/mobile"), 300);
+    // Clear again on the way out: a request that was in flight at sign-out may have been stored since.
+    const t = setTimeout(() => { void clearSignedInCaches().finally(() => router.replace("/mobile")); }, 300);
     return () => clearTimeout(t);
   }, []);
 

@@ -7,9 +7,8 @@ import {
   type Persister,
   type PersistedClient
 } from "@tanstack/react-query-persist-client";
+import { MOBILE_QUERY_CACHE_KEY as CACHE_KEY } from "@/helpers/signedInCaches";
 import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
-
-const CACHE_KEY = "b1-mobile-query-cache";
 
 function createIdbPersister(): Persister {
   return {

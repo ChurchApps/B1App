@@ -5,7 +5,7 @@ import { mobileLogoutButton } from "./helpers/mobile";
 // setDirectoryVisibility mutates a church-wide setting the other blocks read.
 test.describe.configure({ mode: "serial" });
 
-async function setDirectoryVisibility(value: string) {
+async function setDirectorySetting(keyName: string, value: string) {
   const ctx = await request.newContext();
   const login = await ctx.post((process.env.API_BASE || "http://localhost:8084") + "/membership/users/login", {
     data: { email: "demo@b1.church", password: "password" },
@@ -18,13 +18,15 @@ async function setDirectoryVisibility(value: string) {
   if (!jwt) throw new Error("MembershipApi JWT not present");
   const headers = { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" };
   const settings = await (await ctx.get((process.env.API_BASE || "http://localhost:8084") + "/membership/settings", { headers })).json();
-  const setting = (settings || []).find((x: any) => x.keyName === "directoryVisibility")
-    || { churchId: DEMO_CHURCH.ID, public: 1, keyName: "directoryVisibility" };
+  const setting = (settings || []).find((x: any) => x.keyName === keyName)
+    || { churchId: DEMO_CHURCH.ID, public: 1, keyName };
   setting.value = value;
   const res = await ctx.post((process.env.API_BASE || "http://localhost:8084") + "/membership/settings", { headers, data: [setting] });
   if (!res.ok()) throw new Error(`settings save failed: ${res.status()}`);
   await ctx.dispose();
 }
+
+const setDirectoryVisibility = (value: string) => setDirectorySetting("directoryVisibility", value);
 
 test.describe("Mobile community", () => {
   test("community page renders Search Members input", async ({ page }) => {
@@ -138,6 +140,42 @@ test.describe("Mobile community", () => {
     await setDirectoryVisibility("Members");
     await page.goto("/mobile/community");
     await expect(page.getByRole("textbox", { name: /Search Members/i })).toBeVisible({ timeout: 30000 });
+  });
+});
+
+// ChurchAppsSupport#1858: one entry per family, with links to a person unchanged.
+test.describe("Directory by household", () => {
+  const CLARKS = /Clark, Donald & Carol/;
+
+  test("switching to Households finds a family by a member's name, opens it, and Back keeps the list", async ({ page }) => {
+    await page.goto("/mobile/community");
+    const main = page.locator("main");
+    await main.getByRole("button", { name: "Households" }).click();
+    await expect(page).toHaveURL(/list=households/);
+    await page.getByRole("textbox", { name: /Search Members/i }).fill("Carol");
+    await main.getByRole("link", { name: CLARKS }).click();
+    await expect(main.getByRole("heading", { level: 1, name: CLARKS })).toBeVisible({ timeout: 15000 });
+    await main.getByRole("link", { name: /Carol Clark/ }).click();
+    await expect(page).toHaveURL(/\/mobile\/community\/PER00000081/);
+    await expect(page.locator("main").getByRole("heading", { level: 1, name: /Carol/ })).toBeVisible({ timeout: 15000 });
+    await page.goBack();
+    await expect(page.locator("main").getByRole("heading", { level: 1, name: CLARKS })).toBeVisible({ timeout: 15000 });
+    await page.goBack();
+    await expect(page.locator("main").getByRole("button", { name: "Households" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("a church that opens to Households still opens a person's link on that person", async ({ page }) => {
+    await setDirectorySetting("directoryDefaultView", "households");
+    try {
+      await page.goto("/mobile/community/PER00000080");
+      await expect(page.locator("main").getByRole("heading", { level: 1, name: "Donald Clark" })).toBeVisible({ timeout: 30000 });
+      await page.goto("/mobile/community");
+      await expect(page.locator("main").getByRole("link", { name: CLARKS })).toBeVisible({ timeout: 30000 });
+      await page.locator("main").getByRole("button", { name: "People" }).click();
+      await expect(page.locator("main").getByRole("link", { name: /Donald Clark/ })).toBeVisible({ timeout: 15000 });
+    } finally {
+      await setDirectorySetting("directoryDefaultView", "people");
+    }
   });
 });
 
