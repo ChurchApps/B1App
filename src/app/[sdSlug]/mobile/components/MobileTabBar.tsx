@@ -39,7 +39,8 @@ export const MobileTabBar = ({ links }: { links: LinkInterface[] }) => {
         pt: "6px",
         px: "4px",
         pb: `calc(8px + ${mobileTheme.safe.bottom})`,
-        minHeight: `${mobileTheme.tabBarHeight}px`,
+        boxSizing: "border-box",
+        height: `calc(${mobileTheme.tabBarHeight}px + ${mobileTheme.safe.bottom})`,
         zIndex: (theme) => theme.zIndex.appBar
       }}
     >

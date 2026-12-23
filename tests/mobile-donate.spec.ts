@@ -509,7 +509,7 @@ test.describe("Public donate page links", () => {
     const login = page.getByTestId("donate-login-button");
     await expect(login).toBeVisible({ timeout: 30000 });
     await expect(page.locator('a[href="/mobile/login?returnUrl=/mobile/donate"]')).toBeVisible();
-    await expect(page.getByTestId("donate-instructions-link")).toHaveAttribute("href", /b1-church\/giving\/making-donations/);
+    await expect(page.getByTestId("donate-instructions-link")).toHaveAttribute("href", /^https:\/\/support\.churchapps\.org\/docs\/b1-church\/giving\/making-donations\/?$/);
   });
 });
 

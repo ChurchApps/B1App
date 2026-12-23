@@ -19,6 +19,7 @@ import UserContext from "@/context/UserContext";
 import { mobileTheme } from "../mobileTheme";
 import { PersonAvatar, QuietEmpty, TextLink } from "../kit";
 import { enterSends, formatMessageTime } from "../util";
+import { useKeyboardViewport } from "../../hooks/useKeyboardViewport";
 import { useFormattingShortcuts } from "../FormattingPopup";
 import { MarkdownMessage } from "../MarkdownMessage";
 
@@ -55,7 +56,8 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
   const [menuAnchor, setMenuAnchor] = React.useState<{ el: HTMLElement; message: MessageInterface } | null>(null);
   const [confirmDelete, setConfirmDelete] = React.useState<MessageInterface | null>(null);
   const [emojiAnchor, setEmojiAnchor] = React.useState<HTMLElement | null>(null);
-  const [viewportHeight, setViewportHeight] = React.useState<number | null>(null);
+  const keyboardViewport = useKeyboardViewport();
+  const keyboardHeight = keyboardViewport?.height;
 
   const listRef = React.useRef<HTMLDivElement | null>(null);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -106,31 +108,8 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
   }, []);
 
   React.useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    let frame = 0;
-    const updateViewportHeight = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const nextHeight = window.visualViewport?.height || window.innerHeight || 0;
-        setViewportHeight((prev) => (prev !== nextHeight ? nextHeight : prev));
-      });
-    };
-
-    updateViewportHeight();
-    window.addEventListener("resize", updateViewportHeight);
-    window.addEventListener("orientationchange", updateViewportHeight);
-    window.visualViewport?.addEventListener("resize", updateViewportHeight);
-    window.visualViewport?.addEventListener("scroll", updateViewportHeight);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", updateViewportHeight);
-      window.removeEventListener("orientationchange", updateViewportHeight);
-      window.visualViewport?.removeEventListener("resize", updateViewportHeight);
-      window.visualViewport?.removeEventListener("scroll", updateViewportHeight);
-    };
-  }, []);
+    if (keyboardHeight) scrollToBottom();
+  }, [keyboardHeight, scrollToBottom]);
 
   const peopleCache = React.useRef<Map<string, PersonInterface>>(new Map());
 
@@ -451,25 +430,25 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     );
   };
 
-  // Fills the gap between the shell's app bar and tab bar on phone (cancelling main's extra 20px), and between its header and bottom padding on desktop.
-  const vh = viewportHeight ? `${viewportHeight}px` : "100dvh";
-  const phoneHeight = `calc(${vh} - ${mobileTheme.headerHeight + mobileTheme.tabBarHeight}px - ${mobileTheme.safe.top} - ${mobileTheme.safe.bottom})`;
-  const desktopHeight = `calc(${vh} - 136px)`;
+  // On a phone it is pinned between the shell's app bar and tab bar. With the keyboard open it covers both and fills what
+  // is left of the screen, because iOS pans the page instead of shrinking it.
+  const phonePosition = keyboardViewport
+    ? { top: `${keyboardViewport.top}px`, height: `${keyboardViewport.height}px`, pt: mobileTheme.safe.top }
+    : { top: `calc(${mobileTheme.headerHeight}px + ${mobileTheme.safe.top})`, bottom: `calc(${mobileTheme.tabBarHeight}px + ${mobileTheme.safe.bottom})` };
+  const desktopHeight = `calc(${keyboardHeight ? `${keyboardHeight}px` : "100dvh"} - 136px)`;
 
   return (
     <Box
-      sx={{
+      sx={(theme) => ({
         display: "flex",
         flexDirection: "column",
         width: "100%",
         maxWidth: "100%",
-        height: { xs: phoneHeight, md: desktopHeight },
-        mb: { xs: "-20px", md: 0 },
         overflow: "hidden",
         bgcolor: tc.background,
-        border: { md: `1px solid ${tc.border}` },
-        borderRadius: { md: "10px" }
-      }}
+        [theme.breakpoints.down("md")]: { position: "fixed", left: 0, right: 0, boxSizing: "border-box", zIndex: keyboardViewport ? theme.zIndex.appBar + 1 : "auto", ...phonePosition },
+        [theme.breakpoints.up("md")]: { height: desktopHeight, border: `1px solid ${tc.border}`, borderRadius: "10px" }
+      })}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: "10px", px: "16px", py: "8px", bgcolor: tc.surface, borderBottom: `1px solid ${tc.border}` }}>
         <Box component={Link} href={`/mobile/community/${id}`} sx={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: "10px", textDecoration: "none", color: "inherit" }}>

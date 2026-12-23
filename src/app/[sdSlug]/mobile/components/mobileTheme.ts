@@ -73,7 +73,8 @@ export const mobileTheme = {
   },
   contentMaxWidth: 1180,
   headerHeight: 56,
-  tabBarHeight: 64,
+  // Whole bar, border and padding included; the safe area is added on top.
+  tabBarHeight: 79,
   // Content safe zone. :root sets --safe-* from env(safe-area-inset-*).
   safe: {
     top: "var(--safe-top, env(safe-area-inset-top, 0px))",
