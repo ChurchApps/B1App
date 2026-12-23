@@ -77,7 +77,7 @@ export const LessonDialog: React.FC<Props> = (props) => {
       return (
         <iframe
           src={legacyIframeUrl}
-          title="Lesson Content"
+          title={Locale.label("mobile.plans.lessonContent")}
           style={{ width: "100%", height: iframeHeight, border: "none", display: "block" }}
         />
       );
@@ -188,7 +188,7 @@ export const LessonDialog: React.FC<Props> = (props) => {
             <ArrowBackIcon />
           </IconButton>
         )}
-        {selectedChild ? selectedChild.label : (props.sectionName || "Lesson Section")}
+        {selectedChild ? selectedChild.label : (props.sectionName || Locale.label("mobile.plans.lessonSection"))}
       </DialogTitle>
       <DialogContent sx={{ p: 0, overflow: "hidden" }}>
         {renderContent()}

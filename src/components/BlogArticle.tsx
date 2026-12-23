@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Box, Chip, Typography } from "@mui/material";
-import { Locale } from "@churchapps/apphelper";
+import { DateText, Label } from "@/components/ClientText";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { formatPostDate } from "@/helpers/blogPost";
 import type { PostInterface } from "@/helpers/interfaces";
@@ -38,7 +38,7 @@ export function BlogArticle({ post, region }: Props) {
       <Box component="header" sx={{ textAlign: "center", maxWidth: 720, mx: "auto" }}>
         <Link href={post.category ? "/blog?category=" + encodeURIComponent(post.category) : "/blog"} style={{ textDecoration: "none" }}>
           <Typography component="span" sx={{ textTransform: "uppercase", letterSpacing: "0.14em", fontSize: "0.75rem", fontWeight: 700, color: "primary.main" }}>
-            {post.category || Locale.label("blogPage.blog")}
+            {post.category || <Label k="blogPage.blog" />}
           </Typography>
         </Link>
         <Typography variant="h3" component="h1" sx={{ mt: 1.5, fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.01em", textWrap: "balance", fontSize: { xs: "2rem", md: "2.75rem" } }}>
@@ -46,7 +46,9 @@ export function BlogArticle({ post, region }: Props) {
         </Typography>
         {(post.authorName || post.publishDate) && (
           <Typography sx={{ mt: 2, color: "text.secondary", fontSize: "0.95rem" }}>
-            {[post.authorName ? Locale.label("blogPage.byAuthor").replace("{}", post.authorName) : "", formatPostDate(post.publishDate, region)].filter(Boolean).join(" · ")}
+            {post.authorName && <Label k="blogPage.byAuthor" value={post.authorName} />}
+            {post.authorName && post.publishDate && " · "}
+            <DateText value={post.publishDate} text={formatPostDate(post.publishDate, region)} region={region} />
           </Typography>
         )}
         <Box sx={{ width: 40, height: 3, borderRadius: 2, backgroundColor: "primary.main", mx: "auto", mt: 3 }} />

@@ -1,4 +1,5 @@
 import { GuestRegister } from "@/components";
+import { Label } from "@/components/ClientText";
 import { Theme } from "@/components/Theme";
 import { DefaultPageWrapper } from "@/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
@@ -46,7 +47,7 @@ export default async function GuestRegisterPage({ params }: { params: PageParams
           {enabled
             ? <GuestRegister churchId={config.church.id || ""} imageUrl={imageUrl} />
             : <Typography variant="h6" component="h1" sx={{ textAlign: "center", color: "text.secondary", paddingTop: 8 }}>
-              {Locale.label("guestRegister.notEnabled")}
+              <Label k="guestRegister.notEnabled" />
             </Typography>
           }
         </Container>

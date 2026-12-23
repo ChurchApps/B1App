@@ -10,6 +10,7 @@ import { FormSubmissionEdit } from "@churchapps/apphelper/forms";
 import type { EventInterface, FormSubmissionInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { formatMoney, useEventRegistration, type RegType, type RegistrationEvent } from "./useEventRegistration";
+import { registrationStatusLabel } from "@/helpers/valueLabels";
 
 // Stripe/donations pull browser-only modules; keep them out of the server render.
 const RegistrationPaymentForm = dynamic(() => import("./RegistrationPaymentForm").then((m) => m.RegistrationPaymentForm), { ssr: false });
@@ -132,7 +133,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
           <Stack spacing={1} sx={{ textAlign: "left" }}>
             <Typography variant="body2"><b>{Locale.label("registration.event")}:</b> {event.title}</Typography>
             <Typography variant="body2"><b>{Locale.label("common.date")}:</b> {getDisplayTime()}</Typography>
-            <Typography variant="body2" component="div"><b>{Locale.label("registration.status")}:</b> <Chip label={reg.registration.status} size="small" color={waitlisted ? "warning" : "success"} /></Typography>
+            <Typography variant="body2" component="div"><b>{Locale.label("registration.status")}:</b> <Chip label={registrationStatusLabel(reg.registration.status)} size="small" color={waitlisted ? "warning" : "success"} /></Typography>
             {(reg.registration.totalAmount || 0) > 0 && (
               <Typography variant="body2"><b>{Locale.label("registration.payment.total")}:</b> {formatMoney(reg.registration.amountPaid || 0, currency)} / {formatMoney(reg.registration.totalAmount, currency)}</Typography>
             )}

@@ -5,7 +5,7 @@ export type ShareResult = "shared" | "copied" | "downloaded" | "failed" | "cance
 
 const isAbort = (e: unknown) => (e as Error)?.name === "AbortError";
 
-export const verseShareText = (verse: DailyVerse | null) => (verse?.text ? `"${verse.text}" — ${verse.reference}` : verse?.reference || "Verse of the Day");
+export const verseShareText = (verse: DailyVerse | null, title = "Verse of the Day") => (verse?.text ? `"${verse.text}" — ${verse.reference}` : verse?.reference || title);
 
 export const verseImageUrl = (day: number, shape: string) => `https://votd.org/v1/${day}/${shape}.jpg`;
 
@@ -79,12 +79,12 @@ const saveFile = (file: File) => {
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 };
 
-export const shareVerseText = async (verse: DailyVerse | null, day: number, shape: string): Promise<ShareResult> => {
-  const text = verseShareText(verse);
+export const shareVerseText = async (verse: DailyVerse | null, day: number, shape: string, title = "Verse of the Day"): Promise<ShareResult> => {
+  const text = verseShareText(verse, title);
   const url = verseImageUrl(day, shape);
   try {
     if (typeof navigator !== "undefined" && navigator.share) {
-      await navigator.share({ title: "Verse of the Day", text, url });
+      await navigator.share({ title, text, url });
       return "shared";
     }
   } catch (e) {
@@ -102,12 +102,12 @@ export const shareVerseText = async (verse: DailyVerse | null, day: number, shap
 };
 
 // Shares the picture as a file; downloads it where file sharing isn't supported.
-export const shareVerseImage = async (verse: DailyVerse | null, day: number, shape: string, churchName?: string): Promise<ShareResult> => {
+export const shareVerseImage = async (verse: DailyVerse | null, day: number, shape: string, churchName?: string, title?: string): Promise<ShareResult> => {
   try {
     const file = await brandVerseImage(await fetchVerseImage(day, shape, "verse-of-the-day.jpg"), churchName);
     const nav = navigator;
     if (nav.canShare?.({ files: [file] }) && nav.share) {
-      await nav.share({ files: [file], text: verseShareText(verse) });
+      await nav.share({ files: [file], text: verseShareText(verse, title) });
       return "shared";
     }
     saveFile(file);

@@ -372,19 +372,19 @@ export const WebPushHelper = {
     let statusReason: string | null = null;
 
     if (permission === "denied") {
-      statusReason = "Notifications are blocked in browser settings.";
+      statusReason = Locale.label("mobile.screens.pushReason.blocked");
     } else if (permission === "default") {
-      statusReason = "Notification permission has not been granted yet.";
+      statusReason = Locale.label("mobile.screens.pushReason.noPermission");
     } else if (requiresInstallForPush()) {
-      statusReason = "Install this app to the home screen before Safari can complete push registration.";
+      statusReason = Locale.label("mobile.screens.pushReason.installRequired");
     } else if (!registration) {
-      statusReason = "Service worker registration is missing on this device.";
+      statusReason = Locale.label("mobile.screens.pushReason.noServiceWorker");
     } else if (!publicKeyConfig) {
-      statusReason = "The push public key is unavailable, so this device cannot register yet.";
+      statusReason = Locale.label("mobile.screens.pushReason.noKey");
     } else if (!subscription) {
-      statusReason = "Notification permission is granted, but the browser did not create a device subscription.";
+      statusReason = Locale.label("mobile.screens.pushReason.noSubscription");
     } else if (isWebPushServerEnabled() && !hasConfirmedEnrollment) {
-      statusReason = "The device subscription exists, but backend registration did not complete.";
+      statusReason = Locale.label("mobile.screens.pushReason.notEnrolled");
     }
 
     return {

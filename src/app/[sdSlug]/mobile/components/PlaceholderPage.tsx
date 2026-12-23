@@ -5,8 +5,8 @@ import { Box } from "@mui/material";
 import { PageHead, Plate, PlateSection, QuietEmpty, TextLink } from "./kit";
 
 interface Props {
-  title: string;
-  description?: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
   actionLabel?: string;
   actionHref?: string;
 }

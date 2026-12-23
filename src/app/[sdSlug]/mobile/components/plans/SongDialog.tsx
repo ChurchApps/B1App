@@ -151,7 +151,7 @@ export const SongDialog: React.FC<Props> = (props) => {
     <Sheet
       open={true}
       onClose={props.onClose}
-      title={songDetail?.title || "Song Details"}
+      title={songDetail?.title || Locale.label("mobile.plans.songDetails")}
       maxWidth="md"
       actions={<Button variant="outlined" onClick={props.onClose} data-testid="song-dialog-close-button">{Locale.label("mobile.plans.close")}</Button>}
     >

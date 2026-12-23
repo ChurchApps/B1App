@@ -3,6 +3,7 @@
 import { Children, cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { Box } from "@mui/material";
 import type { ResponsiveStyleValue } from "@mui/system";
+import { Locale } from "@churchapps/apphelper";
 import { useAutoScroll } from "@/app/[sdSlug]/mobile/helpers/useAutoScroll";
 
 interface Props {
@@ -61,7 +62,7 @@ export const AutoScrollStrip = ({ enabled, testId, children, gap = 3, tileWidth 
         <Box data-testid={`${testId}-dots`} sx={{ display: "flex", justifyContent: "center", flexWrap: "wrap", gap: 1, mt: 1 }}>
           {tiles.map((tile, i) => (
             <Box key={tile.key ?? i} component="button" type="button" onClick={() => goTo(i)}
-              aria-label={`Go to item ${i + 1} of ${tiles.length}`} aria-current={i === index ? "true" : undefined}
+              aria-label={Locale.label("elements.goToItem").replace("{0}", String(i + 1)).replace("{1}", String(tiles.length))} aria-current={i === index ? "true" : undefined}
               sx={{ width: 10, height: 10, p: 0, borderRadius: "50%", cursor: "pointer", border: "1.5px solid", borderColor: i === index ? "text.primary" : "text.secondary", bgcolor: i === index ? "text.primary" : "transparent", transition: "background-color 200ms ease" }} />
           ))}
         </Box>

@@ -53,7 +53,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
       <Box sx={{ p: 4, textAlign: "center" }}>
         <Typography color="error" gutterBottom>{error}</Typography>
         <Typography color="text.secondary" variant="body2">
-          Unable to load preview. The content may require authentication or is temporarily unavailable.
+          {Locale.label("mobile.plans.previewFailed")}
         </Typography>
       </Box>
     );
@@ -93,7 +93,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
       return (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", bgcolor: "black" }}>
           <video controls autoPlay={false} style={{ maxWidth: "100%", maxHeight: "70vh" }} src={url}>
-            Your browser does not support the video tag.
+            {Locale.label("mobile.plans.videoUnsupported")}
           </video>
         </Box>
       );
@@ -111,7 +111,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
       return (
         <iframe
           src={url}
-          title={title || "Content Preview"}
+          title={title || Locale.label("mobile.plans.contentPreview")}
           style={{ width: "100%", height: iframeHeight, border: "none", display: "block" }}
         />
       );
@@ -131,7 +131,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
     default:
       return (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", p: 2 }}>
-          <img src={url} alt={title || "Preview"} style={{ maxWidth: "100%", maxHeight: "70vh", objectFit: "contain" }} />
+          <img src={url} alt={title || Locale.label("mobile.plans.preview")} style={{ maxWidth: "100%", maxHeight: "70vh", objectFit: "contain" }} />
         </Box>
       );
   }

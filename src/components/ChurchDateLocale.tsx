@@ -1,9 +1,9 @@
 "use client";
 
-import { DateHelper } from "@churchapps/helpers";
+import { setChurchRegion } from "@/helpers/dateLocale";
 
 // Applies the church's region setting to DateHelper before any child renders a date.
 export function ChurchDateLocale({ region, children }: { region?: string; children: React.ReactNode }) {
-  DateHelper.setLocale(region);
+  setChurchRegion(region);
   return <>{children}</>;
 }

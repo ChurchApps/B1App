@@ -230,7 +230,7 @@ export const ServingTeaser = ({ upcoming, queryKey }: ReturnType<typeof useUpcom
         queryClient.invalidateQueries({ queryKey: ["/assignments/my"] })
       ]);
     } catch (err) {
-      setError((err as Error | undefined)?.message || Locale.label("mobile.details.unableToRespond").replace("{}", action));
+      setError((err as Error | undefined)?.message || Locale.label(action === "accept" ? "mobile.details.unableToAccept" : "mobile.details.unableToDecline"));
     } finally {
       setBusyId("");
     }

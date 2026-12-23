@@ -1,7 +1,7 @@
 "use client";
 
 import UserContext, { UserProvider } from "@/context/UserContext";
-import { ApiHelper, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import type { ErrorAppDataInterface, ErrorLogInterface, LoginResponseInterface } from "@churchapps/helpers";
 import React, { useContext, useEffect } from "react";
 import { ErrorHelper } from "@churchapps/apphelper";
@@ -11,6 +11,8 @@ import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { CookieProviderWrapper } from "@/components/CookieProviderWrapper";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import { labelLanguage } from "@/helpers/language";
+import { setViewerLanguage } from "@/helpers/dateLocale";
+import { LABELS_CHANGED } from "@/components/SkipLink";
 import { useHashScroll } from "@/hooks/useHashScroll";
 import { useParams, usePathname } from "next/navigation";
 import { useCookies } from "react-cookie";
@@ -56,7 +58,14 @@ function ClientLayout({ children, embed = false, primaryColor }: { children: Rea
     // The cached page is in English for everyone; a visitor who reads another language gets theirs by one remount.
     const pending = labelLanguage(navigator.language) === "en" ? EnvironmentHelper.lateLabels : EnvironmentHelper.initLocale();
     if (!pending) setSettled(true);
-    else pending.then(() => { setRelabeled(true); setSettled(true); });
+    else {
+      pending.then(() => {
+        setViewerLanguage(navigator.language);
+        window.dispatchEvent(new Event(LABELS_CHANGED));
+        setRelabeled(true);
+        setSettled(true);
+      });
+    }
     // Error handling configuration
     ErrorHelper.init(getErrorAppData, customErrorHandler);
   }, []);
@@ -76,8 +85,8 @@ function ClientLayout({ children, embed = false, primaryColor }: { children: Rea
 
   const customErrorHandler = (error: ErrorLogInterface) => {
     switch (error.errorType) {
-      case "401": setErrors(["Access denied when loading " + error.message]); break;
-      case "500": setErrors(["Server error when loading " + error.message]); break;
+      case "401": setErrors([Locale.label("common.accessDenied").replace("{}", error.message || "")]); break;
+      case "500": setErrors([Locale.label("common.serverError").replace("{}", error.message || "")]); break;
     }
   };
 

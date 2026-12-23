@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ConversationStore, PresenceStore, SocketHelper, SubscriptionManager } from "@churchapps/apphelper";
+import { ConversationStore, Locale, PresenceStore, SocketHelper, SubscriptionManager } from "@churchapps/apphelper";
 import { formatNotificationError, getSocketDiagnostics, WebPushHelper } from "@/helpers";
 
 interface Props {
@@ -112,8 +112,8 @@ export const ChatNotificationBridge = ({ personId, churchId }: Props): null => {
           pageVisible: typeof document !== "undefined" ? document.visibilityState : "unknown"
         });
 
-        await registration.showNotification(message?.displayName || "New message", {
-          body: message?.content || "You received a new private message.",
+        await registration.showNotification(message?.displayName || Locale.label("mobile.screens.newMessage"), {
+          body: message?.content || Locale.label("mobile.messages.newPrivateBody"),
           icon: "/images/logo-icon.png",
           badge: "/images/logo-icon.png",
           tag: `privatemessage:${conversationId}`,

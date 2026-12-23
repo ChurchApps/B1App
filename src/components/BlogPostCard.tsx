@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Box, Chip, Typography } from "@mui/material";
 import LockIcon from "@mui/icons-material/Lock";
-import { Locale } from "@churchapps/apphelper";
+import { DateText, Label } from "@/components/ClientText";
 import { formatPostDate, isRestrictedPost, postExcerpt } from "@/helpers/blogPost";
 import type { PostInterface } from "@/helpers/interfaces";
 
@@ -30,14 +30,16 @@ export function BlogPostCard({ post, region, heading = "h2" }: Props) {
           </Link>
         )}
         {isRestrictedPost(post) && (
-          <Chip data-testid="post-visibility-chip" size="small" variant="outlined" icon={<LockIcon />} label={Locale.label("blogPage." + post.visibility)} sx={{ ml: post.category ? 1.5 : 0 }} />
+          <Chip data-testid="post-visibility-chip" size="small" variant="outlined" icon={<LockIcon />} label={<Label k={"blogPage." + post.visibility} />} sx={{ ml: post.category ? 1.5 : 0 }} />
         )}
         <Typography variant="h5" component={heading} sx={{ mt: 0.5, fontWeight: 600, lineHeight: 1.25, "& a": { textDecoration: "none", color: "inherit" }, "& a:hover": { textDecoration: "underline" } }}>
           <Link href={"/blog/" + post.slug}>{post.title}</Link>
         </Typography>
         {(post.authorName || post.publishDate) && (
           <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
-            {[post.authorName ? Locale.label("blogPage.byAuthor").replace("{}", post.authorName) : "", formatPostDate(post.publishDate, region)].filter(Boolean).join(" · ")}
+            {post.authorName && <Label k="blogPage.byAuthor" value={post.authorName} />}
+            {post.authorName && post.publishDate && " · "}
+            <DateText value={post.publishDate} text={formatPostDate(post.publishDate, region)} region={region} />
           </Typography>
         )}
         {postExcerpt(post) && <Typography variant="body2" color="text.secondary" sx={{ mt: 1, lineHeight: 1.6 }}>{postExcerpt(post)}</Typography>}

@@ -11,6 +11,7 @@ import { apiGetOrNull } from "@/helpers/apiGetOrNull";
 import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { KeyValues, PageHead, PersonAvatar, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, TextLink } from "../kit";
+import { householdRoleLabel, membershipStatusLabel } from "@/helpers/valueLabels";
 
 interface Props {
   id: string;
@@ -91,7 +92,7 @@ export const CommunityDetail = ({ id, config: _config }: Props) => {
             {name}
           </Typography>
           <Typography sx={{ mt: "2px", color: tc.textSecondary, fontSize: 15, lineHeight: "22px" }}>
-            {person?.membershipStatus || Locale.label("mobile.details.churchMember")}
+            {membershipStatusLabel(person?.membershipStatus) || Locale.label("mobile.details.churchMember")}
           </Typography>
         </Box>
       </Box>
@@ -179,7 +180,7 @@ export const CommunityDetail = ({ id, config: _config }: Props) => {
                   href={`/mobile/community/${h.id}`}
                   leading={<PersonAvatar person={h} />}
                   title={h.name?.display || Locale.label("mobile.components.unknown")}
-                  subtitle={h.householdRole || Locale.label("mobile.details.householdMember")}
+                  subtitle={householdRoleLabel(h.householdRole) || Locale.label("mobile.details.householdMember")}
                   chevron
                 />
               ))}

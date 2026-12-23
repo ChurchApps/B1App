@@ -45,7 +45,7 @@ const formatPrettyDateTime = (date: Date) => {
   try {
     const d = date.toLocaleDateString(DateHelper.locale, { weekday: "long", month: "short", day: "numeric" });
     const t = date.toLocaleTimeString(DateHelper.locale, { hour: "numeric", minute: "2-digit" });
-    return `${d} at ${t}`;
+    return Locale.label("mobile.components.dateAtTime").replace("{0}", d).replace("{1}", t);
   } catch {
     return date.toString();
   }
@@ -139,7 +139,7 @@ export const SermonsPage = ({ config }: Props) => {
     if (!withinWindow) return null;
     return {
       startDate: best.start,
-      title: best.service.label || best.service.sermon?.title || "Live Service",
+      title: best.service.label || best.service.sermon?.title || Locale.label("mobile.screens.liveService"),
       description: best.service.sermon?.description || "",
       isLive
     };

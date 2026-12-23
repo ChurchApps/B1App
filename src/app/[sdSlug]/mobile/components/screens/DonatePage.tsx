@@ -39,6 +39,7 @@ import { memberGivingYearLimit } from "../../helpers/givingYears";
 import { currentStatementYear, parseStartMonth, statementYearLabel, statementYearOf } from "../../helpers/statementPeriod";
 import { churchCurrency } from "../../helpers/churchCurrency";
 import { BackVerb, BigNumber, FilterPills, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, StatusBadge, TextLink, useSliceView } from "../kit";
+import { donationMethodLabel } from "@/helpers/valueLabels";
 
 interface Props {
   config: ConfigurationInterface;
@@ -292,7 +293,7 @@ function DonatePageInner({ config }: Props) {
   const donationRow = (d: DonationInterface, i: number) => {
     const method = d.method;
     const methodDetails = d.methodDetails;
-    const subtitle = DateHelper.prettyDate(DateHelper.toDate(d.donationDate)) + (method ? ` · ${method}${methodDetails ? ` - ${methodDetails}` : ""}` : "");
+    const subtitle = DateHelper.prettyDate(DateHelper.toDate(d.donationDate)) + (method ? ` · ${donationMethodLabel(method)}${methodDetails ? ` - ${methodDetails}` : ""}` : "");
     // An In-Kind gift recorded with no amount shows only its item, never $0.00.
     const noAmount = method === "In-Kind" && !amountOf(d);
     return (
@@ -477,14 +478,14 @@ function DonatePageInner({ config }: Props) {
               <RowList>
                 {subscriptions.map((sub) => {
                   const intervalCount = sub.plan?.interval_count || 1;
-                  const interval = `${intervalCount} ${sub.plan?.interval || "month"}${intervalCount > 1 ? "s" : ""}`;
+                  const every = Locale.label(`mobile.giving.every.${sub.plan?.interval || "month"}${intervalCount > 1 ? "" : "One"}`).replace("{}", String(intervalCount));
                   const subCurrency = sub.plan?.currency || pageCurrency;
                   const funds = (sub.funds || []).map((f) => f.name).join(", ");
                   return (
                     <Row
                       key={sub.id}
                       title={CurrencyHelper.formatCurrencyWithLocale((sub.plan?.amount || 0) / 100, subCurrency) + (funds ? ` · ${funds}` : "")}
-                      subtitle={`${Locale.label("mobile.screens.everyInterval").replace("{}", interval)} · ${getSubPaymentMethod(sub)}`}
+                      subtitle={`${every} · ${getSubPaymentMethod(sub)}`}
                     />
                   );
                 })}
