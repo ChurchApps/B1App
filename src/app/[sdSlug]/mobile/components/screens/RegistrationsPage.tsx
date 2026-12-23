@@ -81,6 +81,7 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
     const total = num(reg.totalAmount);
     const paid = num(reg.amountPaid);
     const balance = balanceOf(reg);
+    const currency = (reg.event as RegistrationEvent | undefined)?.currency;
     const hasBalance = !isCancelled && reg.status !== "waitlisted" && balance > 0;
     const names = (reg.members || []).map((m) => [m.firstName, m.lastName].filter(Boolean).join(" ")).filter(Boolean).join(", ");
     const subtitle = [eventStart ? DateHelper.prettyDateTime(new Date(eventStart)) : "", names].filter(Boolean).join(" · ");
@@ -96,13 +97,13 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
             {hasBalance && (
               <>
                 <Typography sx={{ fontSize: 15, color: tc.text }}>
-                  {Locale.label("mobile.registrations.balanceOf").replace("{}", formatMoney(balance)).replace("{}", formatMoney(total))}
+                  {Locale.label("mobile.registrations.balanceOf").replace("{}", formatMoney(balance, currency)).replace("{}", formatMoney(total, currency))}
                 </Typography>
                 <Box><Button size="small" variant="contained" onClick={() => setPayReg(reg)}>{Locale.label("registration.mine.completePayment")}</Button></Box>
               </>
             )}
             {!hasBalance && total > 0 && (
-              <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{`${Locale.label("registration.payment.total")}: ${formatMoney(paid)} / ${formatMoney(total)}`}</Typography>
+              <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{`${Locale.label("registration.payment.total")}: ${formatMoney(paid, currency)} / ${formatMoney(total, currency)}`}</Typography>
             )}
             {needsAnswers && (
               <Box><Button size="small" variant={hasBalance ? "outlined" : "contained"} onClick={() => setAnswerReg(reg)} data-testid={`answer-questions-${reg.id}`}>{Locale.label("registration.mine.answerQuestions")}</Button></Box>
@@ -254,6 +255,7 @@ interface EditProps {
 
 const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: EditProps) => {
   const eventId = registration.eventId;
+  const currency = (registration.event as RegistrationEvent | undefined)?.currency;
   const [members, setMembers] = useState<{ firstName: string; lastName: string; registrationTypeId?: string }[]>([]);
   const [types, setTypes] = useState<RegType[]>([]);
   const [selections, setSelections] = useState<RegSelection[]>([]);
@@ -329,7 +331,7 @@ const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: Ed
             {hasTypes && (
               <Select fullWidth size="small" displayEmpty value={m.registrationTypeId || ""} onChange={(e) => updateMember(i, "registrationTypeId", e.target.value)} data-testid={`edit-member-type-${i}`} sx={{ mt: 1 }}>
                 <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-                {types.map((t) => (<MenuItem key={t.id} value={t.id}>{t.name}{t.price != null && t.price > 0 ? ` (${formatMoney(t.price)})` : ""}</MenuItem>))}
+                {types.map((t) => (<MenuItem key={t.id} value={t.id}>{t.name}{t.price != null && t.price > 0 ? ` (${formatMoney(t.price, currency)})` : ""}</MenuItem>))}
               </Select>
             )}
           </Box>
@@ -343,7 +345,7 @@ const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: Ed
               const max = s.maxQuantity ?? 99;
               return (
                 <Box key={s.id} sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
-                  <Typography variant="body2">{s.name}{s.price != null && s.price > 0 ? ` (${formatMoney(s.price)})` : ""}</Typography>
+                  <Typography variant="body2">{s.name}{s.price != null && s.price > 0 ? ` (${formatMoney(s.price, currency)})` : ""}</Typography>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     <IconButton size="small" data-testid={`edit-sel-dec-${s.id}`} disabled={q <= 0} onClick={() => setQty({ ...qty, [s.id]: Math.max(0, q - 1) })}><Icon>remove</Icon></IconButton>
                     <Typography data-testid={`edit-sel-qty-${s.id}`}>{q}</Typography>
