@@ -10,3 +10,9 @@ export const labelLanguage = (navigatorLanguage?: string): string => {
   if (base === "zh" && ["tw", "hk", "mo", "hant"].includes(subtag)) return "zh-TW";
   return LABEL_LANGUAGES.includes(base) ? base : "en";
 };
+
+/** The locale for dates next to labels in the viewer's language: the church's own region when it speaks that language, else the viewer's. */
+export const viewerDateLocale = (churchLocale: string, navigatorLanguage?: string): string => {
+  const language = labelLanguage(navigatorLanguage);
+  return !navigatorLanguage || language === "en" || labelLanguage(churchLocale) === language ? churchLocale : navigatorLanguage;
+};

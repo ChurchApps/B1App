@@ -34,6 +34,7 @@ import { canEditHouseholdMember } from "@/helpers/HouseholdEdit";
 import UserContext from "@/context/UserContext";
 import { mobileTheme } from "../mobileTheme";
 import { Eyebrow, KeyValues, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, Sheet, SignInPrompt, StatusBadge, TextLink } from "../kit";
+import { householdRoleLabel } from "@/helpers/valueLabels";
 
 interface Props {
   config?: ConfigurationInterface;
@@ -968,7 +969,7 @@ export const ProfileEditPage = ({ config }: Props) => {
                         </Avatar>
                       )}
                       title={name}
-                      subtitle={h.householdRole || Locale.label("mobile.details.householdMember")}
+                      subtitle={householdRoleLabel(h.householdRole) || Locale.label("mobile.details.householdMember")}
                     />
                   );
                 })}

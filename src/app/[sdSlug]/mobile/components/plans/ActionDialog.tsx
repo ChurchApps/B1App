@@ -60,7 +60,7 @@ export const ActionDialog: React.FC<Props> = (props) => {
       return (
         <iframe
           src={legacyIframeUrl}
-          title="Action Content"
+          title={Locale.label("mobile.plans.actionContent")}
           style={{ width: "100%", height: iframeHeight, border: "none", display: "block" }}
         />
       );
@@ -82,7 +82,7 @@ export const ActionDialog: React.FC<Props> = (props) => {
 
   return (
     <Dialog open={true} onClose={props.onClose} fullWidth maxWidth="lg">
-      <DialogTitle>{props.contentName || "Action"}</DialogTitle>
+      <DialogTitle>{props.contentName || Locale.label("mobile.plans.action")}</DialogTitle>
       <DialogContent sx={{ p: 0, overflow: "hidden" }}>
         {renderContent()}
       </DialogContent>

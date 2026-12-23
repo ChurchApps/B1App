@@ -144,7 +144,7 @@ export function VolunteerSignup({ planData: initialData, churchId }: Props) {
       {plan.notes && <Typography variant="body2" sx={{ mb: 2 }}>{plan.notes}</Typography>}
       {deadlinePassed && <Alert severity="warning" sx={{ mb: 2 }}>{Locale.label("serving.signup.planDeadlinePassed")}</Alert>}
 
-      {message && <Alert severity={message.type} sx={{ mb: 2 }} onClose={() => setMessage(null)}>{message.text}</Alert>}
+      {message && <Alert severity={message.type} sx={{ mb: 2 }} closeText={Locale.label("common.close")} onClose={() => setMessage(null)}>{message.text}</Alert>}
 
       {!isLoggedIn && (
         <Alert severity="info" sx={{ mb: 2 }}>

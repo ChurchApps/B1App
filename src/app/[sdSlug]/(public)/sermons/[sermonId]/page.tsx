@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { PlaylistInterface, SermonInterface } from "@churchapps/helpers";
 import { ApiHelper } from "@churchapps/apphelper";
+import { DateText } from "@/components/ClientText";
 import { Theme } from "@/components";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 import { ConfigurationInterface, fetchCached } from "@/helpers/ConfigHelper";
@@ -84,10 +85,10 @@ export default async function SermonPage({ params }: { params: PageParams }) {
             ? <div className="videoWrapper"><iframe src={embedUrl} title={sermon.title} style={{ border: 0 }} allow="autoplay; fullscreen; picture-in-picture" /></div>
             : (sermon.thumbnail && <img src={sermon.thumbnail} alt={sermon.title} style={{ width: "100%", height: "auto" }} />)}
           {audioUrl && <audio controls preload="none" src={audioUrl} data-testid="sermon-audio" style={{ width: "100%", marginTop: 8 }} />}
-          <SermonActions title={sermon.title || config.church.name || ""} downloadHref={downloadHref} shareText={`Check out this sermon: "${sermon.title || config.church.name}"`} />
+          <SermonActions title={sermon.title || config.church.name || ""} downloadHref={downloadHref} />
           {playlistTitle && <div style={{ marginTop: 16, textTransform: "uppercase", letterSpacing: 1, fontSize: 13, fontWeight: 600, color: "#666" }}>{playlistTitle}</div>}
           <h1 style={{ marginTop: 8 }}>{sermon.title}</h1>
-          {dateLabel && <p style={{ color: "#666", marginTop: 0 }}>{dateLabel}</p>}
+          {dateLabel && <p style={{ color: "#666", marginTop: 0 }}><DateText value={publishDate!} text={dateLabel} region={(config.appearance as { region?: string })?.region} /></p>}
           {sermon.description && <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}>{sermon.description}</p>}
         </div>
       </DefaultPageWrapper>

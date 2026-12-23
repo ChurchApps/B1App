@@ -183,11 +183,11 @@ export const EventReminderEdit = ({ eventId, hasRegistration }: Props) => {
             <Box sx={{ display: "flex", gap: 2 }}>
               <FormControlLabel
                 control={<Checkbox size="small" checked={channels.includes("push")} onChange={() => toggleChannel("push")} />}
-                label="Push"
+                label={Locale.label("mobile.notificationPrefs.channelPush")}
               />
               <FormControlLabel
                 control={<Checkbox size="small" checked={channels.includes("email")} onChange={() => toggleChannel("email")} />}
-                label="Email"
+                label={Locale.label("mobile.notificationPrefs.channelEmail")}
               />
               {textingEnabled && (
                 <FormControlLabel

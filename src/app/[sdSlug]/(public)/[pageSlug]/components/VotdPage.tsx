@@ -82,8 +82,8 @@ export function VotdPage({ churchName }: { churchName?: string }) {
     const day = getDayOfYear(date);
     return (
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", mt: 2 }}>
-        <Button variant="contained" startIcon={<ShareIcon />} onClick={async () => report(await shareVerseText(v, day, SHARE_SHAPE))}>{Locale.label("mobile.votd.share")}</Button>
-        <Button variant="outlined" startIcon={<ImageIcon />} onClick={async () => report(await shareVerseImage(v, day, SHARE_SHAPE, churchName))}>{Locale.label("mobile.votd.shareImage")}</Button>
+        <Button variant="contained" startIcon={<ShareIcon />} onClick={async () => report(await shareVerseText(v, day, SHARE_SHAPE, title))}>{Locale.label("mobile.votd.share")}</Button>
+        <Button variant="outlined" startIcon={<ImageIcon />} onClick={async () => report(await shareVerseImage(v, day, SHARE_SHAPE, churchName, title))}>{Locale.label("mobile.votd.shareImage")}</Button>
         <Button variant="text" startIcon={<DownloadIcon />} onClick={async () => report(await downloadVerseImage(day, SHARE_SHAPE, churchName))}>{Locale.label("mobile.votd.download")}</Button>
       </Stack>
     );

@@ -5,6 +5,7 @@ import { Box } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { householdAddresses, type DirectoryHousehold } from "@/helpers/directoryHouseholds";
 import { PageHead, PersonAvatar, Plate, PlateSection, Row, TextLink } from "../kit";
+import { householdRoleLabel } from "@/helpers/valueLabels";
 
 export const HouseholdDetail = ({ household }: { household: DirectoryHousehold }) => {
   const addresses = householdAddresses(household.members);
@@ -38,7 +39,7 @@ export const HouseholdDetail = ({ household }: { household: DirectoryHousehold }
                   href={`/mobile/community/${m.id}`}
                   leading={<PersonAvatar person={m} />}
                   title={m.name?.display || unknown}
-                  subtitle={m.householdRole || undefined}
+                  subtitle={householdRoleLabel(m.householdRole) || undefined}
                   chevron
                 />
                 {(phones.length > 0 || contact.email) && (

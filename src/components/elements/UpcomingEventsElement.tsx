@@ -95,7 +95,7 @@ export const UpcomingEventsElement = ({ element, churchId }: Props) => {
     );
   });
 
-  if (!calendarId) return <div style={{ textAlign: "center", padding: 20 }}><p>No calendar selected. Please configure this element.</p></div>;
+  if (!calendarId) return <div style={{ textAlign: "center", padding: 20 }}><p>{Locale.label("elements.noCalendar")}</p></div>;
 
   return (
     <div id={"el-" + element.id}>

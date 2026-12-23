@@ -223,8 +223,8 @@ export const MobileLoginScreen = ({ config }: Props) => {
       return false;
     } catch (e) {
       const err = e as Error | undefined;
-      if ("mfaToken" in payload) showError(err?.message === "Too many requests" ? err.message : Locale.label("mobile.login.errMfaCode"));
-      if ("code" in payload) showError(err?.message === "Too many requests" ? err.message : Locale.label("mobile.login.errInvalidCode"));
+      if ("mfaToken" in payload) showError(err?.message === "Too many requests" ? Locale.label("mobile.login.errTooManyRequests") : Locale.label("mobile.login.errMfaCode"));
+      if ("code" in payload) showError(err?.message === "Too many requests" ? Locale.label("mobile.login.errTooManyRequests") : Locale.label("mobile.login.errInvalidCode"));
       if ("password" in payload) await handleLoginFailure();
       return false;
     } finally {

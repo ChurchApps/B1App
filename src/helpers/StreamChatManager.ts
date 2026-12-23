@@ -1,6 +1,6 @@
 import { ChatHelper } from "./ChatHelper";
 import { ChatUserInterface, StreamConfigInterface, StreamingServiceExtendedInterface } from "./interfaces";
-import { ApiHelper, ConversationStore, PresenceStore, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, ConversationStore, Locale, PresenceStore, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
 import { Permissions } from "@churchapps/helpers";
 import type { ConversationInterface } from "@churchapps/helpers";
 
@@ -29,7 +29,7 @@ export class StreamChatManager {
     const hostChatDetails = await ApiHelper.get(`/streamingServices/${currentServiceId}/hostChat`, "ContentApi");
     if (!hostChatDetails?.room) return null;
     if (!d.tabs?.some(t => t.type === "hostchat")) {
-      d.tabs?.push({ type: "hostchat", text: "Host Chat", icon: "group", data: "", url: "" });
+      d.tabs?.push({ type: "hostchat", text: Locale.label("video.chat.hostChat"), icon: "group", data: "", url: "" });
     }
     const conversation: ConversationInterface = await ApiHelper.get(`/conversations/current/${d.churchId}/streamingLiveHost/${encodeURIComponent(hostChatDetails.room)}`, "MessagingApi");
     conversation.title = "Host Chat";

@@ -3,19 +3,23 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Box, Button, Container, Typography } from "@mui/material";
+import { Locale } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { EventHelper } from "@churchapps/helpers";
 import type { EventInterface } from "@churchapps/helpers";
+import { describeRecurrence } from "@/helpers/describeRecurrence";
 import { buildOccurrences, timeRange } from "@/helpers/EventOccurrences";
+import { labelLanguage } from "@/helpers/language";
 
 export interface EventPageLabels { allEvents: string; when: string; where: string; register: string; addToCalendar: string; }
 
-// Labels come from the server page: the client Locale loads asynchronously and would flash raw keys.
+// labels: the server page's English, shown only if the visitor's own labels could not load.
 interface Props { event: EventInterface & { roomNames?: string[]; photoUrl?: string; location?: string }; icsUrl: string; labels: EventPageLabels; }
 
 const longDate = (d: Date) => d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
 export const EventPageContent = ({ event, icsUrl, labels }: Props) => {
+  const label = (key: keyof EventPageLabels) => Locale.label("eventPage." + key, labels[key]);
   const [when, setWhen] = useState({ start: new Date(event.start || ""), end: new Date(event.end || event.start || "") });
   const [ruleText, setRuleText] = useState("");
 
@@ -28,7 +32,8 @@ export const EventPageContent = ({ event, icsUrl, labels }: Props) => {
       if (next) setWhen({ start: next.start, end: next.end });
       if (event.recurrenceRule) {
         try {
-          const text = EventHelper.getFullRRule(event).toText();
+          // rrule only writes English.
+          const text = labelLanguage(navigator.language) === "en" ? EventHelper.getFullRRule(event).toText() : describeRecurrence(event.recurrenceRule);
           setRuleText(text.charAt(0).toUpperCase() + text.slice(1));
         } catch { setRuleText(""); }
       }
@@ -46,7 +51,7 @@ export const EventPageContent = ({ event, icsUrl, labels }: Props) => {
 
   return (
     <Container maxWidth="lg" sx={{ py: 3 }}>
-      <Link href="/" onClick={goBack} data-testid="event-back-link" style={{ display: "inline-block", color: "var(--accent, #2A6F97)", textDecoration: "none", marginBottom: 14 }}>← {labels.allEvents}</Link>
+      <Link href="/" onClick={goBack} data-testid="event-back-link" style={{ display: "inline-block", color: "var(--accent, #2A6F97)", textDecoration: "none", marginBottom: 14 }}>← {label("allEvents")}</Link>
       {event.photoUrl && <Box component="img" src={event.photoUrl} alt={event.title || ""} data-testid="event-photo" sx={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: 3, display: "block" }} />}
       <Box sx={{ display: "grid", gap: { xs: 3, md: 6 }, gridTemplateColumns: { xs: "1fr", md: "1fr 320px" }, pt: 3.5, pb: 6 }}>
         <Box>
@@ -57,18 +62,18 @@ export const EventPageContent = ({ event, icsUrl, labels }: Props) => {
           </Box>
         </Box>
         <Box component="aside" sx={{ border: "1px solid", borderColor: "divider", borderRadius: 3, p: 2.75, height: "fit-content", boxShadow: "0 1px 3px rgba(0,0,0,.06)" }}>
-          <Typography sx={{ display: "flex", gap: 1.25, fontSize: 15, mb: 1.5 }} data-testid="event-when"><b>{labels.when}</b><span>{whenText}</span></Typography>
+          <Typography sx={{ display: "flex", gap: 1.25, fontSize: 15, mb: 1.5 }} data-testid="event-when"><b>{label("when")}</b><span>{whenText}</span></Typography>
           {(event.location || rooms) && (
             <Typography sx={{ display: "flex", gap: 1.25, fontSize: 15, mb: 1.5 }} data-testid="event-where">
-              <b>{labels.where}</b>
+              <b>{label("where")}</b>
               <Box component="span" sx={{ display: "flex", flexDirection: "column" }}>
                 {event.location && <span data-testid="event-location">{event.location}</span>}
                 {rooms && <span data-testid="event-rooms">{rooms}</span>}
               </Box>
             </Typography>
           )}
-          {event.registrationEnabled && <Button component={Link} href={"/register/" + event.id} variant="contained" fullWidth sx={{ mt: 1, mb: 1.25, py: 1.25 }} data-testid="event-register-button">{labels.register}</Button>}
-          <Typography component="a" href={icsUrl} download={(event.title || "event") + ".ics"} data-testid="event-add-to-calendar" sx={{ display: "block", textAlign: "center", color: "var(--accent, #2A6F97)", fontSize: 15, mt: 1 }}>{labels.addToCalendar}</Typography>
+          {event.registrationEnabled && <Button component={Link} href={"/register/" + event.id} variant="contained" fullWidth sx={{ mt: 1, mb: 1.25, py: 1.25 }} data-testid="event-register-button">{label("register")}</Button>}
+          <Typography component="a" href={icsUrl} download={(event.title || "event") + ".ics"} data-testid="event-add-to-calendar" sx={{ display: "block", textAlign: "center", color: "var(--accent, #2A6F97)", fontSize: 15, mt: 1 }}>{label("addToCalendar")}</Typography>
         </Box>
       </Box>
     </Container>

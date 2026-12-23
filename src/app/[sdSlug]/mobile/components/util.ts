@@ -69,10 +69,10 @@ export const formatRelative = (value?: Date | string | number | null): string =>
   const diffDays = Math.floor(diffMs / 86400000);
   if (diffDays === 0) {
     if (diffHours <= 0) return Locale.label("mobile.now");
-    return `${diffHours}h`;
+    return Locale.label("mobile.hoursShort").replace("{}", String(diffHours));
   }
   if (diffDays === 1) return Locale.label("mobile.yesterday");
-  if (diffDays < 7) return `${diffDays}d`;
+  if (diffDays < 7) return Locale.label("mobile.daysShort").replace("{}", String(diffDays));
   return d.toLocaleDateString(DateHelper.locale, { month: "short", day: "numeric", year: "numeric" });
 };
 

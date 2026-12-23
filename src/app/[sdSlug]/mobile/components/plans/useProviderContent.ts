@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useMemo } from "react";
 import { getProvider, navigateToPath, type Instructions, type InstructionItem } from "@churchapps/content-providers";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale } from "@churchapps/apphelper";
 
 // Index paths go stale when the provider edits content; relatedId doesn't.
 function findByRelatedId(items: InstructionItem[], relatedId: string): InstructionItem | null {
@@ -93,7 +93,7 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
       try {
         const provider = getProvider(providerId);
         if (!provider) {
-          setError(`Provider ${providerId} not found`);
+          setError(Locale.label("mobile.plans.providerNotFound").replace("{}", providerId));
           setLoading(false);
           return;
         }
@@ -124,7 +124,7 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
 
         if (cancelled) return;
         if (!instructions) {
-          setError("Could not load content from provider");
+          setError(Locale.label("mobile.plans.providerLoadFailed"));
           setLoading(false);
           return;
         }
@@ -176,12 +176,12 @@ export function useProviderContent(params: UseProviderContentParams): UseProvide
             setContent({ description: item.content, label: item.label, mediaType: "text" });
           }
         } else {
-          setError("Content not found at specified path");
+          setError(Locale.label("mobile.plans.contentNotFound"));
         }
       } catch (err) {
         if (cancelled) return;
         console.error("Error fetching provider content:", err);
-        setError(err instanceof Error ? err.message : "Failed to load content");
+        setError(err instanceof Error ? err.message : Locale.label("mobile.plans.contentLoadFailed"));
       } finally {
         if (!cancelled) setLoading(false);
       }

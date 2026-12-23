@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Box } from "@mui/material";
+import { DateHelper } from "@churchapps/helpers";
 import { rotateWeekdays, weekdayColumn } from "@/helpers/firstDayOfWeek";
 import { mobileTheme } from "./mobileTheme";
 
@@ -26,6 +27,9 @@ export const eventDayKeys = (start: Date, end: Date | undefined, month: Date): s
   return keys;
 };
 
+// Any Sunday through Saturday.
+const WEEK = Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 7 + i));
+
 interface Props {
   month: Date;
   eventDays: Record<string, unknown[]>;
@@ -41,7 +45,7 @@ export const MonthGrid = ({ month, eventDays, selected, onSelect, firstDayOfWeek
   const days: (Date | null)[] = [];
   for (let i = 0; i < firstWeekday; i++) days.push(null);
   for (let d = 1; d <= daysInMonth; d++) days.push(new Date(month.getFullYear(), month.getMonth(), d));
-  const weekdayLabels = rotateWeekdays(["S", "M", "T", "W", "T", "F", "S"], firstDayOfWeek);
+  const weekdayLabels = rotateWeekdays(WEEK.map((d) => d.toLocaleDateString(DateHelper.locale, { weekday: "narrow" })), firstDayOfWeek);
   const todayKey = isoDate(new Date());
 
   return (

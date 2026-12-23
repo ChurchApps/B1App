@@ -24,6 +24,7 @@ import { formatRelative, deriveNotificationUrl, getInitials } from "../util";
 import type { EventRow } from "../group/GroupCalendarTab";
 import { MyTaskSheet, TaskRow } from "./CardSheet";
 import { BackVerb, BigNumber, Eyebrow, PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, StatusBadge, TextLink, useSliceView, ViewToggle } from "../kit";
+import { householdRoleLabel, membershipStatusLabel } from "@/helpers/valueLabels";
 
 interface Props {
   config: ConfigurationInterface;
@@ -391,7 +392,7 @@ export const MePage = ({ config }: Props) => {
       <Avatar src={photoUrl} alt={name} sx={{ width: 72, height: 72, bgcolor: tc.chip, color: tc.onChip, fontSize: 26, fontWeight: 600 }}>
         {getInitials({ name: { first: context?.user?.firstName, last: context?.user?.lastName } })}
       </Avatar>
-      <PageHead title={name} lede={membership || undefined} sx={{ px: 0, pt: "14px" }}>
+      <PageHead title={name} lede={membershipStatusLabel(membership) || undefined} sx={{ px: 0, pt: "14px" }}>
         <Button variant="contained" component={Link} href="/mobile/profileEdit" data-testid="me-shortcut-profileEdit">
           {Locale.label("mobile.components.editProfile")}
         </Button>
@@ -426,7 +427,7 @@ export const MePage = ({ config }: Props) => {
             <PlateSection title={Locale.label("mobile.screens.tabHousehold")} action={<TextLink href="/mobile/profileEdit">{Locale.label("mobile.screens.tabManage")}</TextLink>}>
               <PillRow>
                 {otherHousehold.map((h) => (
-                  <Pill key={h.id} href={`/mobile/community/${h.id}`} qualifier={h.householdRole ? `· ${h.householdRole}` : undefined}>
+                  <Pill key={h.id} href={`/mobile/community/${h.id}`} qualifier={h.householdRole ? `· ${householdRoleLabel(h.householdRole)}` : undefined}>
                     {h.name?.display || Locale.label("mobile.components.unknown")}
                   </Pill>
                 ))}

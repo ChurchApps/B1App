@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Box, Container, Typography } from "@mui/material";
 import { Metadata } from "next";
-import { Locale } from "@churchapps/apphelper";
 import { DefaultPageWrapper } from "@/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper";
+import { DateText, Label } from "@/components/ClientText";
 import { Theme } from "@/components/Theme";
 import { BlogArticle } from "@/components/BlogArticle";
 import { RestrictedPost } from "@/components/RestrictedPost";
@@ -94,7 +94,7 @@ export default async function BlogPostPage({ params }: { params: PageParams }) {
             {related.length > 0 && (
               <Box component="aside" sx={{ mt: 8, pt: 5, borderTop: "1px solid", borderColor: "divider" }}>
                 <Typography component="h2" sx={{ textAlign: "center", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: "0.75rem", fontWeight: 700, color: "text.secondary" }}>
-                  {Locale.label("blogPage.moreIn").replace("{}", post.category || "")}
+                  <Label k="blogPage.moreIn" value={post.category || ""} />
                 </Typography>
                 <Box sx={{ mt: 3, display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "repeat(" + Math.min(related.length, 3) + ", 1fr)" } }}>
                   {related.map((r) => (
@@ -107,7 +107,7 @@ export default async function BlogPostPage({ params }: { params: PageParams }) {
                       <Typography variant="subtitle1" sx={{ mt: 1.5, fontWeight: 600, lineHeight: 1.3 }}>
                         <Link href={"/blog/" + r.slug} style={{ textDecoration: "none", color: "inherit" }}>{r.title}</Link>
                       </Typography>
-                      {r.publishDate && <Typography variant="caption" color="text.secondary">{formatPostDate(r.publishDate, region)}</Typography>}
+                      {r.publishDate && <Typography variant="caption" color="text.secondary"><DateText value={r.publishDate} text={formatPostDate(r.publishDate, region)} region={region} /></Typography>}
                     </Box>
                   ))}
                 </Box>

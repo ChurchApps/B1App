@@ -15,6 +15,19 @@
     "staff": "Staff",
     "tag": "Tag"
   },
+  "campaign": {
+    "beyondPledged": "Beyond pledged",
+    "fulfilled": "Fulfilled",
+    "inProgress": "In progress",
+    "makePledge": "Make a Pledge",
+    "myPledge": "You pledged {0} • {1} given",
+    "notStarted": "Not started",
+    "pledgeAmount": "Pledge Amount",
+    "pledgeIntro": "Pledge an amount you intend to give toward this campaign.",
+    "progress": "{0} given • {1} pledged",
+    "progressWithGoal": "{0} given of {1} goal • {2} pledged",
+    "updatePledge": "Update Pledge"
+  },
   "cascadingMenus": {
     "collapseMenu": "Collapse {} menu",
     "collapseSubmenu": "Collapse {} submenu",
@@ -48,6 +61,11 @@
         "Unspecified": "Unspecified"
       },
       "grade": "Grade",
+      "grades": {
+        "Graduated": "Graduated",
+        "K": "K",
+        "PreK": "PreK"
+      },
       "householdRole": "Household Role",
       "householdRoles": {
         "Child": "Child",
@@ -81,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Access denied when loading {}",
     "cancel": "Cancel",
     "close": "Close",
     "date": "Date",
     "pleaseWait": "Please Wait",
     "save": "Save",
+    "serverError": "Server error when loading {}",
     "update": "Update"
   },
   "element": {
@@ -93,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Fill Again",
-    "formSubmitted": "Your form has been successfully submitted."
+    "formSubmitted": "Your form has been successfully submitted.",
+    "goToItem": "Go to item {0} of {1}",
+    "noCalendar": "No calendar selected. Please configure this element."
   },
   "eventCalendar": {
     "recurring": {
@@ -163,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Member Portal",
     "openNav": "Open navigation menu",
+    "skipToContent": "Skip to content",
     "userMenu": "User menu"
   },
   "login": {
@@ -216,6 +239,7 @@
       "back": "Back",
       "backToDashboard": "Back to dashboard",
       "darkMode": "Dark Mode",
+      "dateAtTime": "{0} at {1}",
       "detailViewDescription": "Detail view for '{}' isn't available yet.",
       "detailViewTitle": "{} detail",
       "editProfile": "Edit Profile",
@@ -266,6 +290,7 @@
       "yourGroups": "Your groups",
       "youreServing": "You're serving"
     },
+    "daysShort": "{}d",
     "details": {
       "about": "About",
       "accept": "Accept",
@@ -413,6 +438,8 @@
       "text": "Text",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Type a message…",
+      "unableToAccept": "Unable to accept assignment. Please try again.",
+      "unableToDecline": "Unable to decline assignment. Please try again.",
       "unableToLoadMessages": "Unable to load messages.",
       "unableToLoadPlaylist": "Unable to Load Playlist",
       "unableToRespond": "Unable to {} assignment. Please try again.",
@@ -443,18 +470,46 @@
       "allYears": "All",
       "backToGiving": "Back to Giving",
       "donorNumber": "Donor Number:",
+      "every": {
+        "day": "Every {} days",
+        "dayOne": "Every 1 day",
+        "month": "Every {} months",
+        "monthOne": "Every 1 month",
+        "week": "Every {} weeks",
+        "weekOne": "Every 1 week",
+        "year": "Every {} years",
+        "yearOne": "Every 1 year"
+      },
       "giftCount": "{} gifts",
       "giftCountOne": "{} gift",
       "give": "Give",
       "manageTitle": "Recurring gifts and payment methods",
+      "methods": {
+        "Card": "Card",
+        "Cash": "Cash",
+        "Check": "Check",
+        "In-Kind": "In-Kind"
+      },
       "noPaymentMethods": "No saved payment methods.",
       "noRecurring": "No recurring gifts.",
       "paymentMethods": "Payment methods",
       "pendingCount": "{} pending",
       "repeatLastGift": "Repeat last gift",
+      "statementAmount": "Amount",
+      "statementDetails": "Contribution Details:",
       "statementDisclaimer": "{churchName} is a registered non-profit organization. No goods or services were provided in exchange for these contributions other than intangible religious benefits.",
+      "statementFund": "Fund",
+      "statementFunds": "Funds:",
+      "statementIssued": "Issued: {}",
+      "statementMemo": "Memo",
+      "statementMethod": "Method",
       "statementNote": "This statement summarizes all contributions received by {churchName} during {year}.",
       "statementNoteLabel": "Note:",
+      "statementPeriod": "Period: {start} - {end}",
+      "statementPeriodYear": "Period: Jan 1 - Dec 31, {year}",
+      "statementSummary": "Statement Summary:",
+      "statementTitle": "{year} Annual Giving Statement",
+      "statementTotal": "Total Contributions:",
       "statementUnavailable": "This giving statement isn't available. Contact your church for a copy.",
       "taxId": "Tax ID:",
       "years": "Years"
@@ -673,6 +728,7 @@
       "you": "You",
       "yourGroups": "Your groups"
     },
+    "hoursShort": "{}h",
     "inbox": {
       "backToInbox": "Back to Inbox",
       "earlier": "Earlier",
@@ -759,6 +815,7 @@
       "errResendFailed": "Failed to resend code.",
       "errSetPassword": "Could not set password.",
       "errSetPasswordRetry": "Could not set password. Please request a new code.",
+      "errTooManyRequests": "Too many requests",
       "errValidEmail": "Please enter a valid email address.",
       "forgotPassword": "Forgot password?",
       "foundRecordAfter": ". Complete registration to link your account.",
@@ -840,11 +897,21 @@
       "title": "Me",
       "upcoming": "Upcoming"
     },
+    "membershipStatuses": {
+      "Deceased": "Deceased",
+      "Guest": "Guest",
+      "Inactive": "Inactive",
+      "Member": "Member",
+      "Regular Attendee": "Regular Attendee",
+      "Staff": "Staff",
+      "Visitor": "Visitor"
+    },
     "messages": {
       "composeEmpty": "Search for a person to start a conversation.",
       "composeLede": "Pick someone from the directory",
       "matches": "Matches",
       "new": "New",
+      "newPrivateBody": "You received a new private message.",
       "noConversationMatches": "No conversations match your search.",
       "noMatches": "No matches found.",
       "recent": "Recent",
@@ -936,11 +1003,16 @@
     },
     "now": "now",
     "plans": {
+      "action": "Action",
+      "actionContent": "Action Content",
       "album": "Album",
       "artist": "Artist",
       "audioTracks": "Audio Tracks",
       "audioUnsupported": "Your browser does not support audio playback.",
       "close": "Close",
+      "contentLoadFailed": "Failed to load content",
+      "contentNotFound": "Content not found at specified path",
+      "contentPreview": "Content Preview",
       "deleteBlockout": "Delete blockout",
       "deleteBlockoutTitle": "Delete blockout date?",
       "endDate": "End date",
@@ -949,17 +1021,26 @@
       "keys": "Keys",
       "language": "Language",
       "length": "Length",
+      "lessonContent": "Lesson Content",
+      "lessonSection": "Lesson Section",
       "links": "Links",
       "lyrics": "Lyrics",
       "meter": "Meter",
       "noContent": "No content to display.",
       "noPreviewItem": "No preview available for this item.",
       "noTextContent": "No text content to display.",
+      "preview": "Preview",
+      "previewFailed": "Unable to load preview. The content may require authentication or is temporarily unavailable.",
       "previewNotAvailable": "Preview not available for this content.",
       "previewNotAvailableSection": "Preview not available for this section.",
+      "providerLoadFailed": "Could not load content from provider",
+      "providerNotFound": "Provider {} not found",
       "releaseDate": "Release Date",
       "sequence": "Sequence",
-      "startDate": "Start date"
+      "songDetails": "Song Details",
+      "startDate": "Start date",
+      "untitledPlan": "Untitled plan",
+      "videoUnsupported": "Your browser does not support the video tag."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1192,6 +1273,7 @@
       "lastNameRegister": "Last name",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Live Service",
       "loading": "Loading...",
       "loadingForm": "Loading donation form...",
       "membersOnly": "Members Only",
@@ -1233,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Notifications are blocked in browser settings.",
+        "installRequired": "Install this app to the home screen before Safari can complete push registration.",
+        "noKey": "The push public key is unavailable, so this device cannot register yet.",
+        "noPermission": "Notification permission has not been granted yet.",
+        "noServiceWorker": "Service worker registration is missing on this device.",
+        "noSubscription": "Notification permission is granted, but the browser did not create a device subscription.",
+        "notEnrolled": "The device subscription exists, but backend registration did not complete."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registration for this event has closed.",
@@ -1418,6 +1509,14 @@
     },
     "yesterday": "yesterday"
   },
+  "notFoundPage": {
+    "body": "We couldn't find the page you were looking for.",
+    "bodyChurch": "We couldn't find the page you were looking for on {}'s site.",
+    "home": "Home",
+    "returnHome": "Return home",
+    "returnTo": "Return to {}",
+    "title": "Page not found"
+  },
   "pageSlug": {
     "achInstructions": "Instructions for ACH Payment",
     "bible": "Bible",
@@ -1541,6 +1640,12 @@
     "spotsLeft": "Spots left: {}",
     "spotsWord": "spots filled",
     "status": "Status",
+    "statuses": {
+      "cancelled": "cancelled",
+      "confirmed": "confirmed",
+      "pending": "pending",
+      "waitlisted": "waitlisted"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
@@ -1597,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Please enter a full name",
+      "hostChat": "Host Chat",
       "message": "Message",
       "namePlaceholder": "John Smith",
       "oneAttendee": "1 attendee",
