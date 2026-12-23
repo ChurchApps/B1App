@@ -122,7 +122,8 @@ export function MobileClientLayout({ children, churchGaId }: { children: React.R
     <CookieProviderWrapper>
       <ThemeProvider theme={mobileMuiTheme}>
         <GlobalStyles styles={{
-          "html, body": { overflowX: "hidden", maxWidth: "100%" },
+          "html, body": { maxWidth: "100%" },
+          html: { overflowX: "hidden" },
           img: { maxWidth: "100%" }
         }} />
         <UserProvider>
