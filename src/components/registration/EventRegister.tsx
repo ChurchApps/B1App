@@ -28,10 +28,12 @@ export function EventRegister({ churchId, eventId, event }: Props) {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
 
+  const currency = (event as RegistrationEvent).currency;
   const reg = useEventRegistration({
     churchId,
     eventId,
     event,
+    peopleRegistered: activeCount,
     isLoggedIn,
     person: {
       id: context?.person?.id,
@@ -47,8 +49,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
       .then((data: { count?: number }) => setActiveCount(data?.count || 0));
   }, [eventId, churchId]);
 
-  const isFull = event.capacity ? activeCount >= event.capacity : false;
-  useEffect(() => { reg.setAtCapacity(isFull); }, [isFull, reg]);
+  const { isFull } = reg;
 
   const isOpen = checkDates();
 
@@ -73,7 +74,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
   };
 
   const typeLabel = (t: RegType) => {
-    const price = t.price != null && t.price > 0 ? ` (${formatMoney(t.price)})` : "";
+    const price = t.price != null && t.price > 0 ? ` (${formatMoney(t.price, currency)})` : "";
     const soldOut = t.remainingCapacity != null && t.remainingCapacity <= 0 ? ` - ${Locale.label("registration.soldOut")}` : "";
     return `${t.name}${price}${soldOut}`;
   };
@@ -133,7 +134,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
             <Typography variant="body2"><b>{Locale.label("common.date")}:</b> {getDisplayTime()}</Typography>
             <Typography variant="body2" component="div"><b>{Locale.label("registration.status")}:</b> <Chip label={reg.registration.status} size="small" color={waitlisted ? "warning" : "success"} /></Typography>
             {(reg.registration.totalAmount || 0) > 0 && (
-              <Typography variant="body2"><b>{Locale.label("registration.payment.total")}:</b> {formatMoney(reg.registration.amountPaid || 0)} / {formatMoney(reg.registration.totalAmount)}</Typography>
+              <Typography variant="body2"><b>{Locale.label("registration.payment.total")}:</b> {formatMoney(reg.registration.amountPaid || 0, currency)} / {formatMoney(reg.registration.totalAmount, currency)}</Typography>
             )}
             {reg.registration.members && reg.registration.members.length > 0 && (
               <>
@@ -160,7 +161,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
             personEmail={isLoggedIn ? context?.person?.contactInfo?.email : reg.guestEmail}
             personName={`${reg.primaryFirstName} ${reg.primaryLastName}`.trim()}
             amount={reg.total}
-            currency={(event as EventInterface & { currency?: string }).currency}
+            currency={currency}
             summaryLines={reg.summaryLines}
             subtotal={reg.subtotal}
             discountAmount={reg.discountAmount}
@@ -197,7 +198,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
                 <Box key={s.id} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 1, opacity: soldOut ? 0.6 : 1 }}>
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{s.name}</Typography>
-                    <Typography variant="subtitle1">{s.price != null && s.price > 0 ? formatMoney(s.price) : Locale.label("registration.free")}</Typography>
+                    <Typography variant="subtitle1">{s.price != null && s.price > 0 ? formatMoney(s.price, currency) : Locale.label("registration.free")}</Typography>
                   </Box>
                   {s.description && <Typography variant="body2" color="text.secondary">{s.description}</Typography>}
                   {s.remainingCapacity != null && <Typography variant="caption" color="text.secondary">{Locale.label("registration.remaining").replace("{}", String(s.remainingCapacity))}</Typography>}
@@ -229,6 +230,9 @@ export function EventRegister({ churchId, eventId, event }: Props) {
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {Locale.label("registration.additionalMembersInfo")}
           </Typography>
+          {reg.spotsNotice && (reg.overCapacity
+            ? <Alert severity="warning" sx={{ mb: 2 }} data-testid="spots-notice">{reg.spotsNotice}</Alert>
+            : <Typography variant="body2" sx={{ mb: 2 }} data-testid="spots-notice">{reg.spotsNotice}</Typography>)}
 
           {reg.householdMembers.length > 0 && (
             <Box sx={{ mb: 2 }} data-testid="household-members">

@@ -212,6 +212,7 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [payingLater, setPayingLater] = useState(false);
+  const [payLaterError, setPayLaterError] = useState("");
   const displayCurrency = gateway?.currency || props.currency;
 
   useEffect(() => {
@@ -240,6 +241,19 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
     })();
     return () => { active = false; };
   }, [churchId, personId]);
+
+  const handlePayLater = async () => {
+    setPayLaterError("");
+    setPayingLater(true);
+    try {
+      const result = await props.onPayLater?.();
+      if (result?.error) setPayLaterError(result.error);
+    } catch {
+      setPayLaterError(Locale.label("registration.errors.registrationFailed"));
+    } finally {
+      setPayingLater(false);
+    }
+  };
 
   const provider = useMemo(() => (gateway ? getPaymentProvider(gateway.provider) : null), [gateway]);
 
@@ -325,7 +339,7 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
               sx={{ mt: 2 }}
               disabled={payingLater}
               data-testid="reg-pay-later"
-              onClick={async () => { setPayingLater(true); try { await props.onPayLater?.(); } finally { setPayingLater(false); } }}
+              onClick={handlePayLater}
             >
               {payingLater ? Locale.label("registration.registering") : Locale.label("registration.payment.registerPayLater")}
             </Button>
@@ -374,12 +388,13 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
             variant="outlined"
             disabled={payingLater}
             data-testid="reg-pay-later"
-            onClick={async () => { setPayingLater(true); try { await props.onPayLater?.(); } finally { setPayingLater(false); } }}
+            onClick={handlePayLater}
           >
             {payingLater ? Locale.label("registration.registering") : Locale.label("registration.payment.registerPayLater")}
           </Button>
         </Box>
       )}
+      {payLaterError && <Alert severity="error" sx={{ mt: 2 }} data-testid="reg-pay-later-error">{payLaterError}</Alert>}
       <Button sx={{ mt: 2 }} onClick={props.onBack}>{Locale.label("registration.back")}</Button>
       <Typography variant="caption" sx={{ display: "block", mt: 1, color: "text.secondary" }}>
         {formatMoney(subtotal, displayCurrency)} {Locale.label("registration.payment.subtotalNote")}

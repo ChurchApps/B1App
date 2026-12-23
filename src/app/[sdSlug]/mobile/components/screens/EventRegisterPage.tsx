@@ -98,6 +98,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
     eventId,
     event: event || {},
     isLoggedIn,
+    peopleRegistered: activeCount,
     person: { id: personId, email: person?.contactInfo?.email || profile?.contactInfo?.email, firstName: person?.name?.first || profile?.name?.first, lastName: person?.name?.last || profile?.name?.last, householdId: profile?.householdId }
   });
 
@@ -108,8 +109,8 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
 
   const handleBack = () => navigateBack(router, "/mobile/dashboard");
 
-  const isFull = useMemo(() => (event?.capacity ? activeCount >= event.capacity : false), [event, activeCount]);
-  useEffect(() => { reg.setAtCapacity(isFull); }, [isFull, reg]);
+  const { isFull } = reg;
+  const currency = event?.currency;
 
   const isOpen = useMemo(() => {
     if (!event) return false;
@@ -120,7 +121,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
   }, [event]);
 
   const typeLabel = (t: RegType) => {
-    const price = t.price != null && t.price > 0 ? ` (${formatMoney(t.price)})` : "";
+    const price = t.price != null && t.price > 0 ? ` (${formatMoney(t.price, currency)})` : "";
     const soldOut = t.remainingCapacity != null && t.remainingCapacity <= 0 ? ` - ${Locale.label("registration.soldOut")}` : "";
     return `${t.name}${price}${soldOut}`;
   };
@@ -196,12 +197,12 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
             </QuietEmpty>
             {pending && balance > 0 && (
               <Typography sx={{ mt: "8px", fontSize: 14, color: tc.text }}>
-                {Locale.label("mobile.registrations.balanceOf").replace("{}", formatMoney(balance)).replace("{}", formatMoney(reg.registration.totalAmount))}
+                {Locale.label("mobile.registrations.balanceOf").replace("{}", formatMoney(balance, currency)).replace("{}", formatMoney(reg.registration.totalAmount, currency))}
               </Typography>
             )}
             {(reg.registration.totalAmount || 0) > 0 && !pending && (
               <Typography sx={{ mt: "8px", fontSize: 14, color: tc.textSecondary }}>
-                {Locale.label("registration.payment.total")}: {formatMoney(reg.registration.amountPaid || 0)} / {formatMoney(reg.registration.totalAmount)}
+                {Locale.label("registration.payment.total")}: {formatMoney(reg.registration.amountPaid || 0, currency)} / {formatMoney(reg.registration.totalAmount, currency)}
               </Typography>
             )}
           </PlateSection>
@@ -282,7 +283,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
                 const qty = reg.selectionQty[s.id] || 0;
                 const max = s.maxQuantity ?? 99;
                 const subtitle = [
-                  s.price != null && s.price > 0 ? formatMoney(s.price) : Locale.label("registration.free"),
+                  s.price != null && s.price > 0 ? formatMoney(s.price, currency) : Locale.label("registration.free"),
                   s.description,
                   s.remainingCapacity != null ? Locale.label("registration.remaining").replace("{}", String(s.remainingCapacity)) : ""
                 ].filter(Boolean).join(" · ");
@@ -322,6 +323,9 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
         <Plate>
           <PlateSection title={stepTitle(Locale.label("registration.additionalMembers"))}>
             <QuietEmpty sx={{ mb: "8px" }}>{Locale.label("registration.additionalMembersInfo")}</QuietEmpty>
+            {reg.spotsNotice && (
+              <Typography role={reg.overCapacity ? "alert" : undefined} data-testid="spots-notice" sx={{ mb: "8px", fontSize: 14, color: reg.overCapacity ? tc.warning : tc.textSecondary }}>{reg.spotsNotice}</Typography>
+            )}
 
             {reg.householdMembers.length > 0 && (
               <Box data-testid="household-members" sx={{ display: "flex", flexDirection: "column" }}>

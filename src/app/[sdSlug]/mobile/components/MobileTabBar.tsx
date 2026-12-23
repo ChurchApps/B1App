@@ -66,9 +66,12 @@ export const MobileTabBar = ({ links }: { links: LinkInterface[] }) => {
           <Box sx={{ width: 56, height: 30, borderRadius: 999, display: "grid", placeItems: "center", color: t.active ? tc.onPrimary : "inherit", bgcolor: t.active ? tc.primary : "transparent" }}>
             <Icon sx={{ fontSize: 22 }}>{t.icon}</Icon>
           </Box>
-          <Typography noWrap sx={{ fontSize: 13, fontWeight: t.active ? 650 : 500, lineHeight: 1, color: "inherit", maxWidth: "100%" }}>
-            {t.label}
-          </Typography>
+          {/* Every tab keeps room for two lines, so the icons stay level and the bar keeps its height. */}
+          <Box sx={{ height: 28, maxWidth: "100%", display: "flex", alignItems: "center" }}>
+            <Typography sx={{ fontSize: 13, fontWeight: t.active ? 650 : 500, lineHeight: "14px", color: "inherit", width: "100%", textAlign: "center", overflow: "hidden", overflowWrap: "anywhere", hyphens: "auto", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }}>
+              {t.label}
+            </Typography>
+          </Box>
         </Box>
       ))}
     </Box>
