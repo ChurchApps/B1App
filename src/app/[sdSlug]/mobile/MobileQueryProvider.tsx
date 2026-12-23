@@ -34,7 +34,9 @@ function buildQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        networkMode: "offlineFirst",
+        // "always": the other modes pause a failed request while offline, which is neither loading nor an error,
+        // so screens would report "nothing here" instead of offering to try again. Reconnecting still refetches.
+        networkMode: "always",
 
         staleTime: 60 * 1000,
         gcTime: 24 * 60 * 60 * 1000,

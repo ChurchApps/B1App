@@ -21,6 +21,7 @@ import type {
 import UserContext from "@/context/UserContext";
 import { CheckinHelper, PersonHelper } from "@/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, Row, RowList, Sheet, StatusBadge, TextLink } from "../kit";
 
@@ -85,7 +86,7 @@ const ServicesStep = ({ onSelected }: { onSelected: () => void }) => {
   const [error, setError] = useState("");
   const [notOpen, setNotOpen] = useState<string | null>(null);
 
-  const { data: services = [], isLoading } = useQuery<ServiceInterface[]>({
+  const { data: services = [], isLoading, isError, refetch } = useQuery<ServiceInterface[]>({
     queryKey: ["/services", "AttendanceApi"],
     queryFn: async () => {
       const data = await ApiHelper.get("/services", "AttendanceApi");
@@ -192,6 +193,8 @@ const ServicesStep = ({ onSelected }: { onSelected: () => void }) => {
 
       {isLoading ? (
         <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}><CircularProgress /></Box>
+      ) : isError && services.length === 0 ? (
+        <LoadErrorAlert onRetry={() => refetch()} />
       ) : services.length === 0 ? (
         <QuietEmpty>{Locale.label("mobile.screens.noServicesMessage")}</QuietEmpty>
       ) : (

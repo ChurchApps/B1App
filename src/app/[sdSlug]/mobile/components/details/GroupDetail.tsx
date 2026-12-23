@@ -12,6 +12,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Permissions, type ContactInfoInterface, type EventInterface, type GroupInterface, type GroupJoinRequestInterface, type PersonInterface, type PlanInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { getFirstDayOfWeek } from "@/helpers/firstDayOfWeek";
+import { apiGetOrNull } from "@/helpers/apiGetOrNull";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { BackVerb, PageHead, PersonAvatar, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, SearchField, Sheet, StatusBadge, TextLink, Thumb, useSliceView } from "../kit";
 import { GroupCalendarTab, GroupNextEvent, type EventRow } from "../group/GroupCalendarTab";
@@ -145,24 +147,27 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
   const isValidGroup = (data: unknown): data is GroupWithExtras =>
     !!data && typeof data === "object" && !!(data as GroupWithExtras).id;
 
-  const { data: groupData, isLoading: groupLoading } = useQuery<GroupWithExtras | null>({
+  const { data: groupData, isLoading: groupLoading, isLoadingError: groupFailed, refetch: refetchGroup } = useQuery<GroupWithExtras | null>({
     queryKey: ["group-detail", id],
     queryFn: async () => {
       // `id` may be a real group id (shortIds can contain '-' or '_') or a slug, so
       // we can't tell them apart by shape — try id forms first, then the slug lookup.
+      let failure: unknown;
       const tryGet = async (url: string) => {
         try {
-          const d = await ApiHelper.get(url, "MembershipApi");
+          const d = await apiGetOrNull<GroupWithExtras>(url, "MembershipApi");
           return isValidGroup(d) ? d : null;
-        } catch {
+        } catch (e) {
+          failure = e;
           return null;
         }
       };
-      return (
-        (await tryGet(`/groups/${id}`)) ||
+      const found = (await tryGet(`/groups/${id}`)) ||
         (await tryGet(`/groups/public/${churchId}/${id}`)) ||
-        (await tryGet(`/groups/public/${churchId}/slug/${id}`))
-      );
+        (await tryGet(`/groups/public/${churchId}/slug/${id}`));
+      // Only call it missing when every lookup answered.
+      if (!found && failure) throw failure;
+      return found;
     },
     enabled: !!id && !!churchId
   });
@@ -199,7 +204,7 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
 
   const hasPlans = (groupPlans?.length || 0) > 0;
 
-  const group: GroupWithExtras | null | undefined = groupLoading ? undefined : (groupData ?? null);
+  const group: GroupWithExtras | null | undefined = groupLoading || groupFailed ? undefined : (groupData ?? null);
 
   React.useEffect(() => {
     if (group === null) {
@@ -361,6 +366,8 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
       leaderCount ? plural(leaderCount, Locale.label("mobile.group.leaderLowercase"), Locale.label("mobile.group.leadersLowercase")) : ""
     ].filter(Boolean).join(" · ")
     : "";
+
+  if (groupFailed) return <Plate><PlateSection><LoadErrorAlert onRetry={() => refetchGroup()} /></PlateSection></Plate>;
 
   if (group === undefined) {
     return (

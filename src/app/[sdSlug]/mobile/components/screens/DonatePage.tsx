@@ -33,6 +33,7 @@ import type {
 import { CampaignProgress } from "@/components/donate/CampaignProgress";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { memberGivingYearLimit } from "../../helpers/givingYears";
 import { currentStatementYear, parseStartMonth, statementYearLabel, statementYearOf } from "../../helpers/statementPeriod";
@@ -100,7 +101,7 @@ function DonatePageInner({ config }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<string>(String(latestYear));
 
-  const { data: allDonations = [], isLoading: donationsLoading } = useQuery<DonationInterface[]>({
+  const { data: allDonations = [], isLoading: donationsLoading, isLoadingError: donationsFailed, refetch: refetchDonations } = useQuery<DonationInterface[]>({
     queryKey: ["donations", personId],
     queryFn: async () => {
       const data = await ApiHelper.get("/donations/my", "GivingApi");
@@ -117,7 +118,7 @@ function DonatePageInner({ config }: Props) {
     paymentGateways: PaymentGateway[];
   }
 
-  const { data: paymentData, isLoading: isMethodsLoading } = useQuery<PaymentData>({
+  const { data: paymentData, isLoading: isMethodsLoading, isLoadingError: methodsFailed, refetch: refetchMethods } = useQuery<PaymentData>({
     queryKey: ["donate-payment-data", personId],
     queryFn: async () => {
       const gateways: PaymentGateway[] = await ApiHelper.get("/gateways", "GivingApi");
@@ -162,7 +163,7 @@ function DonatePageInner({ config }: Props) {
   const pageCurrency = paymentData?.currency ?? "usd";
   const paymentGateways = paymentData?.paymentGateways ?? [];
 
-  const { data: subscriptions = [] } = useQuery<SubscriptionRow[]>({
+  const { data: subscriptions = [], isLoadingError: subscriptionsFailed, refetch: refetchSubscriptions } = useQuery<SubscriptionRow[]>({
     queryKey: ["donate-subscriptions", customerId],
     queryFn: async () => {
       if (!customerId) return [];
@@ -184,6 +185,16 @@ function DonatePageInner({ config }: Props) {
     enabled: donationsEnabled && !!customerId,
     staleTime: 0
   });
+
+  // Totals also need the church currency, which comes with the payment data.
+  const totalsFailed = donationsFailed || methodsFailed;
+  const totalsLoading = donationsLoading || isMethodsLoading;
+  const retryTotals = () => {
+    if (donationsFailed) void refetchDonations();
+    if (methodsFailed) void refetchMethods();
+  };
+  const recurringFailed = methodsFailed || subscriptionsFailed;
+  const retryRecurring = () => void (methodsFailed ? refetchMethods() : refetchSubscriptions());
 
   const handleDataUpdate = (msg?: string) => {
     setMessage(msg || null);
@@ -330,7 +341,7 @@ function DonatePageInner({ config }: Props) {
           <PlateSection sx={flatBoxes}>
             {isMethodsLoading
               ? <QuietEmpty>{Locale.label("mobile.screens.loadingForm")}</QuietEmpty>
-              : (
+              : methodsFailed ? <LoadErrorAlert onRetry={() => refetchMethods()} /> : (
                 // The slice can open on cached methods; remount when the refetch changes them so the form picks its default again.
                 <MultiGatewayDonationForm
                   key={(paymentMethods || []).map((pm) => pm.id).join(",")}
@@ -358,8 +369,9 @@ function DonatePageInner({ config }: Props) {
         <Plate>
           {isMethodsLoading
             ? <PlateSection><QuietEmpty>{Locale.label("mobile.screens.loading")}</QuietEmpty></PlateSection>
-            : (
+            : methodsFailed ? <PlateSection><LoadErrorAlert onRetry={() => refetchMethods()} /></PlateSection> : (
               <>
+                {subscriptionsFailed && <PlateSection title={Locale.label("mobile.screens.recurring")}><LoadErrorAlert onRetry={() => refetchSubscriptions()} /></PlateSection>}
                 {subscriptions.length > 0 && (
                   <PlateSection sx={{ ...flatBoxes, "& #display-box-content": { overflowX: "auto !important" }, "& .MuiTable-root": { minWidth: 600 } }}>
                     <RecurringDonations customerId={customerId!} paymentMethods={paymentMethods || []} appName="B1App" dataUpdate={handleDataUpdate} />
@@ -396,9 +408,9 @@ function DonatePageInner({ config }: Props) {
           {noteSection}
           <PlateSection>
             <FilterPills options={yearOptions} value={historyYear} onChange={setHistoryYear} label={Locale.label("mobile.giving.years")} />
-            {donationsLoading
+            {totalsLoading
               ? <QuietEmpty sx={{ mt: "14px" }}>{Locale.label("mobile.screens.loading")}</QuietEmpty>
-              : (
+              : totalsFailed ? <Box sx={{ mt: "14px" }}><LoadErrorAlert onRetry={retryTotals} /></Box> : (
                 <Box sx={{ mt: "14px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
                   <Box>
                     <Box data-testid="giving-period-total"><BigNumber>{CurrencyHelper.formatCurrencyWithLocale(history.total, pageCurrency)}</BigNumber></Box>
@@ -415,7 +427,7 @@ function DonatePageInner({ config }: Props) {
                 </Box>
               )}
           </PlateSection>
-          {!donationsLoading && historyDonations.length === 0 && (
+          {!donationsLoading && !donationsFailed && historyDonations.length === 0 && (
             <PlateSection><QuietEmpty>{Locale.label("mobile.screens.noRecentTransactions")}</QuietEmpty></PlateSection>
           )}
           {months.map((m) => (
@@ -444,20 +456,22 @@ function DonatePageInner({ config }: Props) {
         )}
         {historyVisible && (
           <PlateSection title={statementYearLabel(latestYear, startMonth)} action={<TextLink href={sliceHref("history")}>{Locale.label("mobile.giving.allHistory")}</TextLink>}>
-            <Box data-testid="giving-ytd-total"><BigNumber>{CurrencyHelper.formatCurrencyWithLocale(ytd.total || 0, pageCurrency)}</BigNumber></Box>
-            <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>
-              {latestYear === currentYear
-                ? (ytd.count === 1 ? Locale.label("mobile.screens.totalThisYearGift") : Locale.label("mobile.screens.totalThisYearGifts")).replace("{}", String(ytd.count))
-                : giftsLabel(ytd.count)}
-            </Typography>
-            {ytd.isConverted && (
-              <Typography data-testid="giving-ytd-converted-note" sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("mobile.screens.convertedAtCurrentRates")}</Typography>
-            )}
+            {totalsLoading ? <QuietEmpty>{Locale.label("mobile.screens.loading")}</QuietEmpty> : totalsFailed ? <LoadErrorAlert onRetry={retryTotals} /> : (<>
+              <Box data-testid="giving-ytd-total"><BigNumber>{CurrencyHelper.formatCurrencyWithLocale(ytd.total || 0, pageCurrency)}</BigNumber></Box>
+              <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>
+                {latestYear === currentYear
+                  ? (ytd.count === 1 ? Locale.label("mobile.screens.totalThisYearGift") : Locale.label("mobile.screens.totalThisYearGifts")).replace("{}", String(ytd.count))
+                  : giftsLabel(ytd.count)}
+              </Typography>
+              {ytd.isConverted && (
+                <Typography data-testid="giving-ytd-converted-note" sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("mobile.screens.convertedAtCurrentRates")}</Typography>
+              )}
+            </>)}
           </PlateSection>
         )}
 
         {canGiveOnline && <PlateSection title={Locale.label("mobile.screens.recurring")} action={<TextLink href={sliceHref("manage")}>{Locale.label("mobile.screens.tabManage")}</TextLink>}>
-          {subscriptions.length === 0
+          {recurringFailed ? <LoadErrorAlert onRetry={retryRecurring} /> : subscriptions.length === 0
             ? <QuietEmpty>{Locale.label("mobile.giving.noRecurring")}</QuietEmpty>
             : (
               <RowList>
@@ -484,14 +498,16 @@ function DonatePageInner({ config }: Props) {
             action={canGiveOnline && recent.length > 0 && <TextLink onClick={() => setView("give")}>{Locale.label("mobile.giving.repeatLastGift")}</TextLink>}
           >
             {donationsLoading && <QuietEmpty>{Locale.label("mobile.screens.loading")}</QuietEmpty>}
-            {!donationsLoading && recent.length === 0 && <QuietEmpty>{Locale.label("mobile.screens.donationsWillAppear")}</QuietEmpty>}
+            {donationsFailed && <LoadErrorAlert onRetry={() => refetchDonations()} />}
+            {!donationsLoading && !donationsFailed && recent.length === 0 && <QuietEmpty>{Locale.label("mobile.screens.donationsWillAppear")}</QuietEmpty>}
             {recent.length > 0 && <RowList>{recent.map(donationRow)}</RowList>}
           </PlateSection>
         )}
 
         {canGiveOnline && <PlateSection title={Locale.label("mobile.giving.paymentMethods")} action={<TextLink href={sliceHref("manage")}>{Locale.label("mobile.screens.tabManage")}</TextLink>}>
           {isMethodsLoading && <QuietEmpty>{Locale.label("mobile.screens.loading")}</QuietEmpty>}
-          {!isMethodsLoading && !paymentMethods?.length && <QuietEmpty>{Locale.label("mobile.giving.noPaymentMethods")}</QuietEmpty>}
+          {methodsFailed && <LoadErrorAlert onRetry={() => refetchMethods()} />}
+          {!isMethodsLoading && !methodsFailed && !paymentMethods?.length && <QuietEmpty>{Locale.label("mobile.giving.noPaymentMethods")}</QuietEmpty>}
           {!!paymentMethods?.length && (
             <RowList>
               {paymentMethods.map((pm) => (

@@ -56,7 +56,7 @@
     },
     "mobileGroups": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/GroupsPage.tsx", "src/app/[sdSlug]/mobile/components/details/GroupDetail.tsx", "src/app/[sdSlug]/mobile/components/details/RequestToJoinDialog.tsx", "src/app/[sdSlug]/mobile/components/group/**", "src/components/eventCalendar/**"],
-      "specs": ["mobile-group*.spec.ts", "mobile-first-day.spec.ts", "mobile-rsvp.spec.ts", "mobile-confidential.spec.ts", "public-groups.spec.ts", "realtime-conversations.spec.ts", "realtime-reactions.spec.ts", "realtime-single-socket.spec.ts", "mobile-anonymous-events.spec.ts", "events-location.spec.ts"]
+      "specs": ["mobile-group*.spec.ts", "mobile-load-errors.spec.ts", "mobile-first-day.spec.ts", "mobile-rsvp.spec.ts", "mobile-confidential.spec.ts", "public-groups.spec.ts", "realtime-conversations.spec.ts", "realtime-reactions.spec.ts", "realtime-single-socket.spec.ts", "mobile-anonymous-events.spec.ts", "events-location.spec.ts"]
     },
     "publicGroups": {
       "src": ["src/app/[sdSlug]/(public)/groups/**", "src/components/groups/**", "src/components/elements/GroupListElement.tsx", "src/components/elements/GroupsBrowserElement.tsx"],
@@ -64,7 +64,7 @@
     },
     "community": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/CommunityPage.tsx", "src/app/[sdSlug]/mobile/components/details/CommunityDetail.tsx", "src/app/[sdSlug]/mobile/components/details/HouseholdDetail.tsx", "src/helpers/directoryHouseholds.ts", "src/helpers/Personhelper.ts"],
-      "specs": ["mobile-community*.spec.ts", "mobile-keepalive.spec.ts"]
+      "specs": ["mobile-load-errors.spec.ts", "mobile-community*.spec.ts", "mobile-keepalive.spec.ts"]
     },
     "messaging": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/MessagesPage.tsx", "src/app/[sdSlug]/mobile/components/screens/MessageComposePage.tsx", "src/app/[sdSlug]/mobile/components/details/MessageConversation.tsx", "src/app/[sdSlug]/mobile/components/MarkdownMessage.tsx", "src/app/[sdSlug]/mobile/components/FormattingPopup.tsx", "src/app/[sdSlug]/mobile/components/formatting.ts", "src/app/[sdSlug]/mobile/components/ChatNotificationBridge.tsx", "src/helpers/ChatHelper.ts", "src/helpers/ChatConfigHelper.ts"],
@@ -84,15 +84,15 @@
     },
     "donate": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/DonatePage.tsx", "src/app/[sdSlug]/mobile/donate/**", "src/app/[sdSlug]/(public)/[pageSlug]/components/DonatePage.tsx", "src/components/donate/**", "src/app/[sdSlug]/mobile/helpers/churchCurrency.ts", "src/app/[sdSlug]/mobile/helpers/givingYears.ts", "src/app/[sdSlug]/mobile/helpers/memberDonateUrl.ts", "src/app/[sdSlug]/mobile/helpers/statementPeriod.ts"],
-      "specs": ["mobile-donate*.spec.ts", "mobile-campaigns.spec.ts", "giving-paypal-buttons.spec.ts", "public-built-in.spec.ts"]
+      "specs": ["mobile-donate*.spec.ts", "mobile-load-errors.spec.ts", "mobile-campaigns.spec.ts", "giving-paypal-buttons.spec.ts", "public-built-in.spec.ts"]
     },
     "serving": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/PlansPage.tsx", "src/app/[sdSlug]/mobile/components/screens/VolunteerPage.tsx", "src/app/[sdSlug]/mobile/components/screens/SongsPage.tsx", "src/app/[sdSlug]/mobile/components/details/PlanDetail.tsx", "src/app/[sdSlug]/mobile/components/details/VolunteerDetail.tsx", "src/app/[sdSlug]/mobile/components/plans/**", "src/app/[sdSlug]/mobile/components/ConfirmDeclineSheet.tsx", "src/app/[sdSlug]/(public)/volunteer/**", "src/components/serving/**", "src/helpers/PraiseChartsHelper.ts", "src/helpers/servingConflicts.ts", "src/helpers/schedulingPreferences.ts"],
-      "specs": ["mobile-plans*.spec.ts", "mobile-songs.spec.ts", "volunteer-signup.spec.ts", "mobile-volunteer-conflicts.spec.ts", "mobile-misc.spec.ts", "mobile-me.spec.ts"]
+      "specs": ["mobile-plans*.spec.ts", "mobile-load-errors.spec.ts", "mobile-songs.spec.ts", "volunteer-signup.spec.ts", "mobile-volunteer-conflicts.spec.ts", "mobile-misc.spec.ts", "mobile-me.spec.ts"]
     },
     "registration": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/EventRegisterPage.tsx", "src/app/[sdSlug]/mobile/components/screens/RegistrationsPage.tsx", "src/app/[sdSlug]/(public)/register/**", "src/app/[sdSlug]/(public)/guest-register/**", "src/components/registration/**", "src/components/checkin/GuestRegister.tsx"],
-      "specs": ["mobile-events.spec.ts", "mobile-registration-commerce.spec.ts", "registration*.spec.ts", "guest-registration.spec.ts", "mobile-misc.spec.ts"]
+      "specs": ["mobile-events.spec.ts", "mobile-load-errors.spec.ts", "mobile-registration-commerce.spec.ts", "registration*.spec.ts", "guest-registration.spec.ts", "mobile-misc.spec.ts"]
     },
     "events": {
       "src": ["src/app/[sdSlug]/(public)/events/**", "src/components/events/**", "src/components/elements/UpcomingEventsElement.tsx", "src/helpers/EventOccurrences.ts"],
@@ -100,7 +100,7 @@
     },
     "checkin": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/CheckinPage.tsx", "src/components/checkin/CheckinStyles.tsx", "src/helpers/CheckinHelper.ts"],
-      "specs": ["mobile-checkin.spec.ts", "mobile-checkin-hide-deceased.spec.ts"]
+      "specs": ["mobile-load-errors.spec.ts", "mobile-checkin.spec.ts", "mobile-checkin-hide-deceased.spec.ts"]
     },
     "sermons": {
       "src": ["src/app/[sdSlug]/(public)/sermons/**", "src/app/[sdSlug]/(public)/[pageSlug]/components/SermonsPage.tsx", "src/app/[sdSlug]/mobile/components/screens/SermonsPage.tsx", "src/app/[sdSlug]/mobile/components/details/SermonDetail.tsx", "src/app/[sdSlug]/mobile/components/sermonAudio.ts", "src/app/[sdSlug]/mobile/components/details/PlaylistDetail.tsx", "src/app/api/podcast/**", "src/helpers/sermonEmbed.ts", "src/helpers/sermonList.ts", "src/helpers/podcastDownload.ts"],
