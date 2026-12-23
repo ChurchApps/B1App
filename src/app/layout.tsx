@@ -23,7 +23,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await EnvironmentHelper.initServerSide();
 
   return (
-    <html className={roboto.className}>
+    <html lang="en" suppressHydrationWarning className={roboto.className}>
       <body>
         <DropMalformedHash />
         {children}

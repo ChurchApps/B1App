@@ -10,6 +10,7 @@ import { EnvironmentHelper } from "@/helpers";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import { CookieProviderWrapper } from "@/components/CookieProviderWrapper";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
+import { labelLanguage } from "@/helpers/language";
 import { useHashScroll } from "@/hooks/useHashScroll";
 import { useParams, usePathname } from "next/navigation";
 import { useCookies } from "react-cookie";
@@ -43,16 +44,24 @@ function WebsiteSessionRestore() {
 // primaryColor: the church's saved website Primary color, so color="primary" buttons match the palette.
 function ClientLayout({ children, embed = false, primaryColor }: { children: React.ReactNode; embed?: boolean; primaryColor?: string }) {
   const [errors, setErrors] = React.useState<string[]>([]);
-  const [localeInit, setLocaleInit] = React.useState(false);
+  // Hold hydration until the labels are in. Swapping them in afterwards means remounting the page: every request made
+  // twice, videos restarted and anything already typed lost.
+  const labels = EnvironmentHelper.firstLabels();
+  if (labels) React.use(labels);
+  const [relabeled, setRelabeled] = React.useState(false);
+  const [settled, setSettled] = React.useState(false);
   const location = (typeof (window) === "undefined") ? null : window.location;
 
   useEffect(() => {
-    EnvironmentHelper.initLocale().then(() => setLocaleInit(true));
+    // The cached page is in English for everyone; a visitor who reads another language gets theirs by one remount.
+    const pending = labelLanguage(navigator.language) === "en" ? EnvironmentHelper.lateLabels : EnvironmentHelper.initLocale();
+    if (!pending) setSettled(true);
+    else pending.then(() => { setRelabeled(true); setSettled(true); });
     // Error handling configuration
     ErrorHelper.init(getErrorAppData, customErrorHandler);
   }, []);
 
-  useHashScroll(localeInit);
+  useHashScroll(settled);
 
 
   const getErrorAppData = () => {
@@ -101,7 +110,7 @@ function ClientLayout({ children, embed = false, primaryColor }: { children: Rea
         <UserProvider>
           {!embed && <WebsiteSessionRestore />}
           <ErrorMessages errors={errors} />
-          <React.Fragment key={localeInit ? "locale-ready" : "locale-loading"}>{children}</React.Fragment>
+          <React.Fragment key={relabeled ? "relabeled" : "as-sent"}>{children}</React.Fragment>
         </UserProvider>
       </ThemeProvider>
     </CookieProviderWrapper>

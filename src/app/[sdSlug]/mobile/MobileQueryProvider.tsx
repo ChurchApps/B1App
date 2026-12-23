@@ -7,17 +7,20 @@ import {
   type Persister,
   type PersistedClient
 } from "@tanstack/react-query-persist-client";
-import { MOBILE_QUERY_CACHE_KEY as CACHE_KEY } from "@/helpers/signedInCaches";
+import { MOBILE_QUERY_CACHE_KEY as CACHE_KEY, signedInUserId } from "@/helpers/signedInCaches";
 import { get as idbGet, set as idbSet, del as idbDel } from "idb-keyval";
+
+// Many query keys carry no person, so the stored copy records whose it is and only that person gets it back.
+type StoredClient = PersistedClient & { ownerId?: string };
 
 function createIdbPersister(): Persister {
   return {
     persistClient: async (client: PersistedClient) => {
-      await idbSet(CACHE_KEY, client);
+      await idbSet(CACHE_KEY, { ...client, ownerId: signedInUserId() });
     },
     restoreClient: async () => {
-      const cached = await idbGet<PersistedClient>(CACHE_KEY);
-      return cached ?? undefined;
+      const cached = await idbGet<StoredClient>(CACHE_KEY);
+      return cached && cached.ownerId === signedInUserId() ? cached : undefined;
     },
     removeClient: async () => {
       await idbDel(CACHE_KEY);
@@ -25,16 +28,13 @@ function createIdbPersister(): Persister {
   };
 }
 
-export async function clearMobileQueryCache(queryClient: QueryClient) {
-  queryClient.clear();
-  await idbDel(CACHE_KEY);
-}
-
 function buildQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        networkMode: "offlineFirst",
+        // "always": the other modes pause a failed request while offline, which is neither loading nor an error,
+        // so screens would report "nothing here" instead of offering to try again. Reconnecting still refetches.
+        networkMode: "always",
 
         staleTime: 60 * 1000,
         gcTime: 24 * 60 * 60 * 1000,

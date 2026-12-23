@@ -11,6 +11,7 @@ import { UserProvider } from "@/context/UserContext";
 import { MobileQueryProvider } from "./MobileQueryProvider";
 import MobileGoogleAnalytics from "./MobileGoogleAnalytics";
 import { useHydrateSession } from "./hooks/useHydrateSession";
+import { labelLanguage } from "@/helpers/language";
 import { useHashScroll } from "@/hooks/useHashScroll";
 
 // Child effects run before this component's useEffect, and production runs them once.
@@ -111,6 +112,9 @@ export function MobileClientLayout({ children, churchGaId }: { children: React.R
   }, [mounted]);
 
   useHashScroll(localeReady);
+
+  // The app is mostly its own labels, which follow the member's browser.
+  useEffect(() => { if (localeReady) document.documentElement.lang = labelLanguage(navigator.language); }, [localeReady]);
 
   if (!mounted) return mobileShellFallback;
 

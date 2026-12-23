@@ -11,6 +11,7 @@ import { PwaRegister } from "../mobile/PwaRegister";
 import { loadChurchAppearance } from "../mobile/loadChurchAppearance";
 import { SiteWidgets } from "@/components/SiteWidgets";
 import { ChurchAnalytics } from "@/components/ChurchAnalytics";
+import { DocumentLanguage } from "@/components/DocumentLanguage";
 import { ChurchDateLocale } from "@/components/ChurchDateLocale";
 import { DateHelper } from "@churchapps/helpers";
 import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
@@ -75,6 +76,9 @@ export default async function PublicLayout({
       <meta name="apple-mobile-web-app-title" content={appTitle} />
       <link rel="preconnect" href="https://content.churchapps.org" />
       <link rel="preconnect" href="https://content.lessons.church" />
+      <link rel="preload" href="/locales/en.json?v=1" as="fetch" crossOrigin="anonymous" />
+      <link rel="preload" href="/apphelper/locales/en.json" as="fetch" crossOrigin="anonymous" />
+      <DocumentLanguage lang={region} />
       <PwaRegister />
       <ChurchDateLocale region={region}><ClientLayout primaryColor={primaryColor}>{children}</ClientLayout></ChurchDateLocale>
     </>

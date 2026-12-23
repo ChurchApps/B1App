@@ -26,6 +26,8 @@ import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
 import { includesTeam, serviceOptions, serviceOrder } from "@/helpers/serviceOrder";
 import { ServingCalendarSection } from "../plans/ServingCalendarSection";
+import { apiGetOrNull } from "@/helpers/apiGetOrNull";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { ConfirmDeclineSheet } from "../ConfirmDeclineSheet";
 import { BackVerb, PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, StatusBadge, TextLink, useSliceView, FilterPills, type BadgeTone } from "../kit";
@@ -140,14 +142,14 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
 
   const queryKey = useMemo(() => ["plan-detail", id], [id]);
 
-  const { data: planBundle, isLoading: loading } = useQuery<PlanBundle>({
+  const { data: planBundle, isLoading: loading, isLoadingError: loadFailed, refetch } = useQuery<PlanBundle>({
     queryKey,
     queryFn: async () => {
       const [planRes, itemsRes, positionsRes, assignmentsRes, timesRes, exclusionsRes] = await Promise.all([
-        ApiHelper.get(`/plans/${id}`, "DoingApi").catch((): null => null),
+        apiGetOrNull<PlanInterface>(`/plans/${id}`, "DoingApi"),
         ApiHelper.get(`/planItems/plan/${id}`, "DoingApi").catch(() => null),
-        ApiHelper.get(`/positions/plan/${id}`, "DoingApi").catch((): PositionInterface[] => []),
-        ApiHelper.get(`/assignments/plan/${id}`, "DoingApi").catch((): AssignmentInterface[] => []),
+        apiGetOrNull<PositionInterface[]>(`/positions/plan/${id}`, "DoingApi"),
+        apiGetOrNull<AssignmentInterface[]>(`/assignments/plan/${id}`, "DoingApi"),
         ApiHelper.get(`/times/plan/${id}`, "DoingApi").catch(() => null),
         ApiHelper.get(`/planItemTimes/plan/${id}`, "DoingApi").catch(() => null)
       ]);
@@ -312,6 +314,8 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
       </Box>
     );
   }
+
+  if (loadFailed) return <Plate><PlateSection><LoadErrorAlert onRetry={() => refetch()} /></PlateSection></Plate>;
 
   if (notFound || !plan) {
     return (

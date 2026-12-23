@@ -16,6 +16,7 @@ import { includesTeam, replyConflict } from "@/helpers/serviceOrder";
 import { findServingConflicts } from "@/helpers/servingConflicts";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { BlockoutDatesSection } from "../plans/BlockoutDatesSection";
 import { SchedulingPreferencesSection } from "../plans/SchedulingPreferencesSection";
@@ -70,7 +71,7 @@ export const PlansPage = ({ config: _config }: Props) => {
   const [declineRow, setDeclineRow] = useState<AssignmentRow | null>(null);
 
   const assignmentsKey = ["/assignments/my", "DoingApi", context?.user?.id];
-  const { data: assignments = [], isLoading: assignmentsLoading } = useQuery<AssignmentInterface[]>({
+  const { data: assignments = [], isLoading: assignmentsLoading, isLoadingError: assignmentsFailed, refetch: refetchAssignments } = useQuery<AssignmentInterface[]>({
     queryKey: assignmentsKey,
     queryFn: async () => {
       const data = await ApiHelper.get("/assignments/my", "DoingApi");
@@ -88,7 +89,7 @@ export const PlansPage = ({ config: _config }: Props) => {
 
   const positionIdsKey = positionIds.join(",");
 
-  const { data: positions = [], isLoading: positionsLoading } = useQuery<PositionInterface[]>({
+  const { data: positions = [], isLoading: positionsLoading, isLoadingError: positionsFailed, refetch: refetchPositions } = useQuery<PositionInterface[]>({
     queryKey: ["/positions/ids", "DoingApi", positionIdsKey],
     queryFn: async () => {
       const data = await ApiHelper.get("/positions/ids?ids=" + positionIdsKey, "DoingApi");
@@ -106,7 +107,7 @@ export const PlansPage = ({ config: _config }: Props) => {
 
   const planIdsKey = planIds.join(",");
 
-  const { data: plans = [], isLoading: plansLoading } = useQuery<PlanInterface[]>({
+  const { data: plans = [], isLoading: plansLoading, isLoadingError: plansFailed, refetch: refetchPlans } = useQuery<PlanInterface[]>({
     queryKey: ["/plans/ids", "DoingApi", planIdsKey],
     queryFn: async () => {
       const data = await ApiHelper.get("/plans/ids?ids=" + planIdsKey, "DoingApi");
@@ -118,6 +119,13 @@ export const PlansPage = ({ config: _config }: Props) => {
   });
 
   const isLoading = loggedIn && (assignmentsLoading || positionsLoading || plansLoading);
+  // Rows need all three, so any one failing would otherwise read as "nothing scheduled".
+  const loadFailed = loggedIn && !isLoading && (assignmentsFailed || positionsFailed || plansFailed);
+  const retryLoad = () => {
+    if (assignmentsFailed) void refetchAssignments();
+    if (positionsFailed) void refetchPositions();
+    if (plansFailed) void refetchPlans();
+  };
 
   const [startOfToday, setStartOfToday] = useState(getStartOfToday);
 
@@ -306,7 +314,7 @@ export const PlansPage = ({ config: _config }: Props) => {
                 />
               </Box>
             )}
-            {isLoading ? renderSkeleton() : rows.length === 0 ? (
+            {isLoading ? renderSkeleton() : loadFailed ? <LoadErrorAlert onRetry={retryLoad} /> : rows.length === 0 ? (
               <QuietEmpty>{isPast ? Locale.label("mobile.serving.noPast") : Locale.label("mobile.serving.noUpcoming")}</QuietEmpty>
             ) : (
               <RowList>{rows.map((r) => renderRow(r, !isPast || normalizeStatus(r.status) === "declined"))}</RowList>
@@ -325,7 +333,7 @@ export const PlansPage = ({ config: _config }: Props) => {
 
   return (
     <Box>
-      <PageHead title={Locale.label("mobile.screenTitles.plans")} lede={loggedIn && !isLoading ? ledeParts.join(" · ") : undefined}>
+      <PageHead title={Locale.label("mobile.screenTitles.plans")} lede={loggedIn && !isLoading && !loadFailed ? ledeParts.join(" · ") : undefined}>
         <Button variant="contained" component={Link} href="/mobile/volunteer">{Locale.label("mobile.serving.signUpToServe")}</Button>
       </PageHead>
       <Plate>
@@ -347,7 +355,7 @@ export const PlansPage = ({ config: _config }: Props) => {
           title={Locale.label("mobile.screens.tabUpcoming")}
           action={upcomingRows.length > 3 ? <TextLink onClick={() => setView("upcoming")}>{Locale.label("mobile.serving.allUpcoming")}</TextLink> : undefined}
         >
-          {isLoading ? renderSkeleton() : scheduled.length === 0 ? (
+          {isLoading ? renderSkeleton() : loadFailed ? <LoadErrorAlert onRetry={retryLoad} /> : scheduled.length === 0 ? (
             <QuietEmpty>{Locale.label("mobile.serving.noUpcoming")}</QuietEmpty>
           ) : (
             <RowList>{scheduled.slice(0, 3).map((r) => renderRow(r))}</RowList>
@@ -366,7 +374,7 @@ export const PlansPage = ({ config: _config }: Props) => {
               {" · "}
               {Locale.label("mobile.serving.lastServed").replace("{}", `${DateHelper.prettyDate(lastServed.serviceDate)}, ${lastServed.position}`)}
             </Typography>
-          ) : (
+          ) : !isLoading && !loadFailed && (
             <QuietEmpty>{Locale.label("mobile.serving.noPast")}</QuietEmpty>
           )}
         </PlateSection>

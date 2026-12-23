@@ -2,22 +2,15 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import { QueryClientContext } from "@tanstack/react-query";
 import { ApiHelper, UserHelper } from "@churchapps/apphelper";
 import type { LoginResponseInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { EnvironmentHelper } from "@/helpers";
-import { hydrateUserSession } from "./hydrateUserSession";
+import { jwtIsLive, jwtUserId, loadSavedSession, readCookie, usableSession } from "@/helpers/signedInCaches";
+import { applySavedSession, clearSession, hydrateUserSession } from "./hydrateUserSession";
 
 type HydrationStatus = "idle" | "hydrating" | "ready" | "anonymous" | "error";
-
-function readCookie(name: string): string | undefined {
-  if (typeof document === "undefined") return undefined;
-  const match = document.cookie
-    .split(";")
-    .map((c) => c.trim().split("="))
-    .find(([k]) => k === name);
-  return match?.[1] ? decodeURIComponent(match[1]) : undefined;
-}
 
 function readQueryParam(name: string): string | undefined {
   if (typeof window === "undefined") return undefined;
@@ -50,10 +43,31 @@ function getChurchId(): string | undefined {
   return readQueryParam("churchId");
 }
 
+// How long to wait for a new token when the saved one has expired, before opening on saved data anyway.
+const REFRESH_WAIT_MS = 8000;
+
+// ApiHelper.postAnonymous drops the status code, and only a 401 means the sign-in itself was refused.
+async function postLogin(payload: { jwt: string } | { authGuid: string }): Promise<{ resp?: LoginResponseInterface; rejected: boolean }> {
+  try {
+    const response = await fetch(ApiHelper.getConfig("MembershipApi").url + "/users/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) return { rejected: response.status === 401 };
+    const resp: LoginResponseInterface = await response.json();
+    return resp?.user ? { resp, rejected: false } : { rejected: false };
+  } catch {
+    return { rejected: false };
+  }
+}
+
 export function useHydrateSession(): HydrationStatus {
   const params = useParams<{ sdSlug?: string }>();
   const sdSlug = params?.sdSlug;
   const context = useContext(UserContext);
+  // Members-only website pages use this too, outside the app's query provider.
+  const queryClient = useContext(QueryClientContext);
   const [status, setStatus] = useState<HydrationStatus>("idle");
 
   const contextRef = useRef(context);
@@ -61,6 +75,7 @@ export function useHydrateSession(): HydrationStatus {
 
   useEffect(() => {
     let cancelled = false;
+    let stopRetrying = () => {};
 
     const hydrate = async () => {
       // This effect runs before MobileClientLayout's useEffect. Without this, the
@@ -83,32 +98,76 @@ export function useHydrateSession(): HydrationStatus {
 
       if (!cancelled) setStatus("hydrating");
 
-      try {
-        const resp: LoginResponseInterface = await ApiHelper.postAnonymous(
-          "/users/login",
-          loginPayload,
-          "MembershipApi"
-        );
+      const cookieJwt = readCookie("jwt");
+      const fromUrl = !!(readQueryParam("auth") || readQueryParam("jwt") || churchId);
+      const saved = fromUrl ? null : usableSession(await loadSavedSession(), jwtUserId(cookieJwt), sdSlug);
+      if (cancelled) return;
 
-        if (!resp?.user) {
-          if (!cancelled) setStatus("anonymous");
-          return;
-        }
-        // A superseded run must not write the session: its late cookie write would undo a logout that ran meanwhile.
-        if (cancelled) return;
+      // Signing out, or in as someone else, replaces the cookie. A login response that lands after that must not
+      // write the session: it would undo the sign-out. A superseded run must not either.
+      let sentJwt = cookieJwt;
+      const isCurrent = () => !cancelled && readCookie("jwt") === sentJwt;
 
-        await hydrateUserSession(resp, contextRef.current, { sdSlug, churchId, writeCookies: true });
-
-        if (cancelled) return;
-        clearAuthParamsFromUrl();
+      let opened = false;
+      const openSaved = () => {
+        if (!saved || opened || !isCurrent()) return;
+        opened = true;
+        applySavedSession(saved, contextRef.current);
         setStatus("ready");
-      } catch {
-        if (!cancelled) setStatus("anonymous");
-      }
+      };
+
+      const live = !!saved && jwtIsLive(saved.userChurch?.jwt);
+      if (live) openSaved();
+      const waitLimit = saved && !live ? setTimeout(openSaved, REFRESH_WAIT_MS) : undefined;
+
+      const refresh = async (): Promise<boolean> => {
+        sentJwt = readCookie("jwt");
+        const { resp, rejected } = await postLogin(fromUrl ? loginPayload : { jwt: sentJwt || "" });
+        if (!isCurrent()) return true;
+
+        if (resp) {
+          const openedOnSaved = opened;
+          await hydrateUserSession(resp, contextRef.current, { sdSlug, churchId, writeCookies: true, queryClient, background: openedOnSaved && jwtIsLive(saved?.userChurch?.jwt), isCurrent });
+          clearTimeout(waitLimit);
+          if (cancelled) return true;
+          clearAuthParamsFromUrl();
+          setStatus("ready");
+          // Screens that opened on an expired token have failed loads to repeat.
+          if (openedOnSaved && !live) void queryClient?.invalidateQueries();
+          return true;
+        }
+
+        clearTimeout(waitLimit);
+        if (rejected || !saved) {
+          if (rejected && !fromUrl) await clearSession(contextRef.current, queryClient);
+          if (!cancelled) setStatus("anonymous");
+          return true;
+        }
+        // Offline, or the Api is having trouble: that is no reason to sign anyone out.
+        openSaved();
+        return false;
+      };
+
+      if (await refresh()) return;
+
+      let busy = false;
+      const retry = () => {
+        if (busy || document.visibilityState === "hidden") return;
+        if (!readCookie("jwt")) { stopRetrying(); return; }
+        busy = true;
+        void refresh().then((done) => { if (done) stopRetrying(); }).finally(() => { busy = false; });
+      };
+      stopRetrying = () => {
+        window.removeEventListener("online", retry);
+        document.removeEventListener("visibilitychange", retry);
+      };
+      if (cancelled) return;
+      window.addEventListener("online", retry);
+      document.addEventListener("visibilitychange", retry);
     };
 
-    hydrate();
-    return () => { cancelled = true; };
+    hydrate().catch(() => { if (!cancelled) setStatus("anonymous"); });
+    return () => { cancelled = true; stopRetrying(); };
   }, [sdSlug]);
 
   return status;
