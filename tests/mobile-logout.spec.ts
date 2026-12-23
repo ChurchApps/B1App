@@ -31,3 +31,20 @@ test("mobile logout clears the persisted query cache", async ({ page }) => {
   await page.waitForURL((url) => !url.pathname.includes("/logout"), { timeout: 15000 });
   await expect.poll(async () => (await readPersistedQueryKeys(page)).some((k) => k.includes("my-groups")), { timeout: 10000 }).toBe(false);
 });
+
+for (const path of ["/mobile/logout", "/logout"]) {
+  test(`${path} clears signed-in responses the service worker stored`, async ({ page }) => {
+    // Cache storage only exists on secure origins and the suite's host is plain http, so stand in for it.
+    // tests/unit/signedInCaches.test.ts covers which caches stay.
+    await page.addInitScript(() => {
+      const read = (): string[] => JSON.parse(localStorage.getItem("test-caches") || "[]");
+      const fake = { keys: async () => read(), delete: async (name: string) => { localStorage.setItem("test-caches", JSON.stringify(read().filter((n) => n !== name))); return true; } };
+      Object.defineProperty(window, "caches", { configurable: true, value: fake });
+    });
+    await page.goto("/mobile/login");
+    await page.evaluate(() => localStorage.setItem("test-caches", JSON.stringify(["api-content", "pages-mobile", "serwist-precache-v2-test"])));
+    await page.goto(path);
+    await page.waitForURL((url) => !url.pathname.includes("/logout"), { timeout: 15000 });
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("test-caches")), { timeout: 10000 }).toBe('["serwist-precache-v2-test"]');
+  });
+}
