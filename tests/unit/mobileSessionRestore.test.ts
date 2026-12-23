@@ -14,7 +14,7 @@ describe("mobile session restore", () => {
     const hook = read("../../src/app/[sdSlug]/mobile/hooks/useHydrateSession.ts");
     const hydrate = hook.slice(hook.indexOf("const hydrate = async"));
     const initAt = hydrate.indexOf("EnvironmentHelper.init()");
-    const postAt = hydrate.indexOf("ApiHelper.postAnonymous");
+    const postAt = hydrate.indexOf("postLogin(");
     assert.ok(initAt >= 0, "hydrate() must call EnvironmentHelper.init()");
     assert.ok(postAt > initAt, "init() must run before the login post");
   });
