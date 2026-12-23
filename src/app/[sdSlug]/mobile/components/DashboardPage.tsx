@@ -46,16 +46,23 @@ const LISTED_TILES = 3;
 export const linkPhoto = (l: LinkInterface) => (l as unknown as { photo?: string }).photo;
 
 // Churches that built their app from photo page links (ICOM, SICOM) get those as tiles instead of pills.
-export const PhotoTile = ({ link, wide }: { link: LinkInterface; wide: boolean }) => {
+// Tiles are 16:9, the shape B1Admin crops tab photos to, so the whole photo shows on every phone. Tiles in the
+// scrolling strip keep a fixed size, and the full-width tile keeps a fixed height on wide screens.
+export const PhotoTile = ({ link, wide, strip = false }: { link: LinkInterface; wide: boolean; strip?: boolean }) => {
   const target = linkTarget(link)!;
   const external = target.external ? { component: "button" as const, type: "button" as const, onClick: () => openExternal(target.href) } : { component: Link, href: target.href };
+  const shape = strip
+    ? { height: { xs: 104, md: 180 } }
+    : wide
+      ? { width: "100%", aspectRatio: { xs: "16 / 9", md: "auto" }, height: { xs: "auto", md: 260 } }
+      : { width: "100%", aspectRatio: "16 / 9" };
   return (
     <Box
       {...external}
       sx={{
+        ...shape,
         gridColumn: wide ? "1 / -1" : undefined,
         position: "relative",
-        height: wide ? { xs: 150, md: 260 } : { xs: 104, md: 180 },
         borderRadius: "10px",
         overflow: "hidden",
         border: 0,
@@ -254,7 +261,7 @@ export const DashboardPage = ({ config }: Props) => {
   );
   const renderTileStrip = (items: LinkInterface[], autoscroll: boolean) => (
     <AutoScrollStrip enabled={autoscroll} testId="home-tile-scroll" gap="8px" tileWidth={{ xs: "150px", md: "220px" }}>
-      {items.map((l) => <PhotoTile key={linkId(l)} link={l} wide={false} />)}
+      {items.map((l) => <PhotoTile key={linkId(l)} link={l} wide={false} strip />)}
     </AutoScrollStrip>
   );
   const renderTileGrid = (items: LinkInterface[]) => (

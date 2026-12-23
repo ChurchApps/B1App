@@ -33,6 +33,7 @@ export function PwaRegister(): null {
         }
 
         const registration = await navigator.serviceWorker.register(serviceWorkerPath, { scope: "/", updateViaCache: "none" });
+        if (!registration) return;
         if (registration.waiting) {
           try {
             registration.waiting.postMessage({ type: "B1_SKIP_WAITING" });
