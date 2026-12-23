@@ -25,7 +25,7 @@ describe("locale keys", () => {
     const helperEn = JSON.parse(readFileSync(join(root, "public/apphelper/locales/en.json"), "utf8"));
     const keys = new Set<string>();
     for (const file of walk(join(root, "src"))) {
-      for (const m of readFileSync(file, "utf8").matchAll(/Locale\.label\(\s*"([^"]+)"\s*[,)]/g)) keys.add(m[1]);
+      for (const m of readFileSync(file, "utf8").matchAll(/Locale\.label\(\s*"([^"]+)"\s*[,)]|<Label k="([^"]+)"/g)) keys.add(m[1] || m[2]);
     }
     const missing = [...keys].filter((k) => !has(appEn, k) && !has(helperEn, k)).sort();
     assert.deepEqual(missing, []);

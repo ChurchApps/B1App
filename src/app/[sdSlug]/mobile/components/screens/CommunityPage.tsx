@@ -15,6 +15,7 @@ import { mobileTheme } from "../mobileTheme";
 import { LoadErrorAlert } from "../LoadErrorAlert";
 import { HouseholdDetail } from "../details/HouseholdDetail";
 import { BackVerb, Eyebrow, Highlight, PageHead, PersonAvatar, Plate, QuietEmpty, Row, RowList, SearchField, ViewToggle } from "../kit";
+import { membershipStatusLabel } from "@/helpers/valueLabels";
 
 interface Props {
   config?: ConfigurationInterface;
@@ -176,7 +177,7 @@ export const CommunityPage = ({ config }: Props) => {
         href={`/mobile/community/${p.id}`}
         leading={<PersonAvatar person={p} />}
         title={<Highlight text={display} term={searchText} />}
-        subtitle={(p as { membershipStatus?: string }).membershipStatus || undefined}
+        subtitle={membershipStatusLabel((p as { membershipStatus?: string }).membershipStatus) || undefined}
         chevron
       />
     );

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, TextField, Typography } from "@mui/material";
-import { ApiHelper, CurrencyHelper, DateHelper } from "@churchapps/apphelper";
+import { ApiHelper, CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import type { CampaignProgressInterface, MyPledgeInterface } from "@/helpers/interfaces";
 
 interface Props {
@@ -11,12 +11,10 @@ interface Props {
   currency?: string;
 }
 
-const statusLabels: Record<string, string> = {
-  notStarted: "Not started",
-  inProgress: "In progress",
-  fulfilled: "Fulfilled",
-  beyondPledged: "Beyond pledged"
-};
+const PLEDGE_STATUSES = ["notStarted", "inProgress", "fulfilled", "beyondPledged"];
+const statusSuffix = (status?: string) => (status && PLEDGE_STATUSES.includes(status) ? " • " + Locale.label("campaign." + status) : "");
+
+const fill = (text: string, ...values: string[]) => values.reduce((result, value, i) => result.replace(`{${i}}`, () => value), text);
 
 export const CampaignProgress: React.FC<Props> = ({ churchId, isAuthenticated = false, currency = "usd" }) => {
   const [campaigns, setCampaigns] = React.useState<CampaignProgressInterface[]>([]);
@@ -63,6 +61,7 @@ export const CampaignProgress: React.FC<Props> = ({ churchId, isAuthenticated = 
     }
   };
 
+  const money = (amount?: number) => CurrencyHelper.formatCurrencyWithLocale(amount || 0, currency);
   const formatDate = (date?: string) => (date ? DateHelper.prettyDate(new Date(date.toString().split("T")[0] + "T00:00:00")) : "");
 
   return (
@@ -82,7 +81,7 @@ export const CampaignProgress: React.FC<Props> = ({ churchId, isAuthenticated = 
               </Box>
               {isAuthenticated && c.allowSelfPledge && (
                 <Button size="small" variant="outlined" onClick={() => openPledgeDialog(c.id || "")} data-testid={`pledge-button-${c.id}`}>
-                  {myPledge ? "Update Pledge" : "Make a Pledge"}
+                  {myPledge ? Locale.label("campaign.updatePledge") : Locale.label("campaign.makePledge")}
                 </Button>
               )}
             </Box>
@@ -94,15 +93,13 @@ export const CampaignProgress: React.FC<Props> = ({ churchId, isAuthenticated = 
               </Box>
             )}
             <Typography sx={{ fontSize: 13, color: "text.secondary", mt: 1 }}>
-              {CurrencyHelper.formatCurrencyWithLocale(cp.totalGiven || 0, currency)} given
-              {c.goalAmount ? " of " + CurrencyHelper.formatCurrencyWithLocale(c.goalAmount, currency) + " goal" : ""}
-              {" • "}{CurrencyHelper.formatCurrencyWithLocale(cp.totalPledged || 0, currency)} pledged
+              {c.goalAmount
+                ? fill(Locale.label("campaign.progressWithGoal"), money(cp.totalGiven), money(c.goalAmount), money(cp.totalPledged))
+                : fill(Locale.label("campaign.progress"), money(cp.totalGiven), money(cp.totalPledged))}
             </Typography>
             {myPledge && (
               <Typography sx={{ fontSize: 13, fontWeight: 600, mt: 0.5 }} data-testid={`my-pledge-${c.id}`}>
-                You pledged {CurrencyHelper.formatCurrencyWithLocale(myPledge.pledge?.amount || 0, currency)}
-                {" • "}{CurrencyHelper.formatCurrencyWithLocale(myPledge.givenAmount || 0, currency)} given
-                {statusLabels[myPledge.status || ""] ? " • " + statusLabels[myPledge.status || ""] : ""}
+                {fill(Locale.label("campaign.myPledge"), money(myPledge.pledge?.amount), money(myPledge.givenAmount)) + statusSuffix(myPledge.status)}
               </Typography>
             )}
           </Box>
@@ -110,26 +107,26 @@ export const CampaignProgress: React.FC<Props> = ({ churchId, isAuthenticated = 
       })}
 
       <Dialog open={!!pledgeCampaignId} onClose={() => setPledgeCampaignId(null)} fullWidth maxWidth="xs">
-        <DialogTitle>Make a Pledge</DialogTitle>
+        <DialogTitle>{Locale.label("campaign.makePledge")}</DialogTitle>
         <DialogContent>
           <Typography sx={{ fontSize: 14, color: "text.secondary", mb: 2 }}>
-            Pledge an amount you intend to give toward this campaign.
+            {Locale.label("campaign.pledgeIntro")}
           </Typography>
           <TextField
             fullWidth
             autoFocus
             type="number"
             inputProps={{ step: "0.01", min: "0" }}
-            label="Pledge Amount"
+            label={Locale.label("campaign.pledgeAmount")}
             value={pledgeAmount}
             onChange={(e) => setPledgeAmount(e.target.value)}
             data-testid="pledge-amount-input"
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setPledgeCampaignId(null)}>Cancel</Button>
+          <Button onClick={() => setPledgeCampaignId(null)}>{Locale.label("common.cancel")}</Button>
           <Button variant="contained" onClick={handleSavePledge} disabled={saving || !parseFloat(pledgeAmount)} data-testid="save-pledge-button">
-            Save
+            {Locale.label("common.save")}
           </Button>
         </DialogActions>
       </Dialog>

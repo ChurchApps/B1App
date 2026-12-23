@@ -2,8 +2,10 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { GlobalStyles } from "@mui/material";
+import { nlNL } from "@mui/material/locale";
 import { ThemeProvider as MuiThemeProvider, createTheme } from "@mui/material/styles";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { labelLanguage } from "@/helpers/language";
 import { buildThemeVars, isDark, type MobileThemeMode } from "./mobileThemeVars";
 
 export type { MobileThemeMode };
@@ -122,7 +124,7 @@ export const MobileThemeProvider: React.FC<{ children: React.ReactNode; config?:
       MuiDialog: { styleOverrides: { paper: { borderRadius: 10 } } },
       MuiCard: { defaultProps: { elevation: 0 }, styleOverrides: { root: { border: `1px solid ${vars["--mb-border"]}`, borderRadius: 10 } } }
     }
-  }), [mode, vars]);
+  }, ...(labelLanguage(navigator.language) === "nl" ? [nlNL] : [])), [mode, vars]);
 
   const mobileThemeGlobalStyles = (
     <GlobalStyles

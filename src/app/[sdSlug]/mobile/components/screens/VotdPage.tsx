@@ -99,12 +99,12 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
 
   const shareActions = (v: DailyVerse | null, d: number, withImage = true, labelToday = false) => (
     <>
-      <Button variant="contained" onClick={async () => report(await shareVerseText(v, d, shape))} startIcon={<ShareIcon />} aria-label={labelToday ? Locale.label("mobile.screens.shareVotd") : undefined}>
+      <Button variant="contained" onClick={async () => report(await shareVerseText(v, d, shape, Locale.label("mobile.screenTitles.votd")))} startIcon={<ShareIcon />} aria-label={labelToday ? Locale.label("mobile.screens.shareVotd") : undefined}>
         {Locale.label("mobile.votd.share")}
       </Button>
       {withImage && (
         <>
-          <Button variant="outlined" onClick={async () => report(await shareVerseImage(v, d, shape, brandName))} startIcon={<ImageIcon />} data-testid="votd-share-image">
+          <Button variant="outlined" onClick={async () => report(await shareVerseImage(v, d, shape, brandName, Locale.label("mobile.screenTitles.votd")))} startIcon={<ImageIcon />} data-testid="votd-share-image">
             {Locale.label("mobile.votd.shareImage")}
           </Button>
           <Button variant="text" onClick={async () => report(await downloadVerseImage(d, shape, brandName))} startIcon={<DownloadIcon />}>
@@ -127,7 +127,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
           <Box sx={{ borderRadius: "10px", overflow: "hidden", bgcolor: tc.primaryDeep, display: "flex", justifyContent: "center", mb: "14px" }}>
             <img
               src={`https://votd.org/v1/${getDayOfYear(selected.date)}/${shape}.jpg`}
-              alt={`${selected.verse.reference} — Verse of the Day`}
+              alt={`${selected.verse.reference} — ${Locale.label("mobile.screenTitles.votd")}`}
               style={{ display: "block", maxWidth: "100%", maxHeight: "60vh", objectFit: "contain" }}
             />
           </Box>
@@ -186,7 +186,7 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
             <Box sx={{ borderRadius: "10px", overflow: "hidden", bgcolor: tc.primaryDeep, display: imageLoaded ? "flex" : "none", justifyContent: "center", mb: "18px" }}>
               <img
                 src={imageUrl}
-                alt={verse ? `${verse.reference} — Verse of the Day` : "Verse of the Day"}
+                alt={verse ? `${verse.reference} — ${Locale.label("mobile.screenTitles.votd")}` : Locale.label("mobile.screenTitles.votd")}
                 onLoad={() => setImageLoaded(true)}
                 onError={() => setImageError(true)}
                 style={{ display: "block", maxWidth: "100%", maxHeight: "62vh", objectFit: "contain" }}

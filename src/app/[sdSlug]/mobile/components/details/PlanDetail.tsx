@@ -639,7 +639,7 @@ const AssignmentBlock = ({
       onUpdate();
     } catch (err) {
       console.error(`Error ${action}ing assignment:`, err);
-      setErrorMessage((err as Error | undefined)?.message || Locale.label("mobile.details.unableToRespond").replace("{}", action));
+      setErrorMessage((err as Error | undefined)?.message || Locale.label(action === "accept" ? "mobile.details.unableToAccept" : "mobile.details.unableToDecline"));
     } finally {
       setBusy(false);
     }

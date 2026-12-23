@@ -21,6 +21,7 @@ import { useMyRegistrations } from "../../helpers/myRecords";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { DateHelper } from "@churchapps/helpers";
 import { Eyebrow, FilterPills, PersonAvatar, PlateSection, QuietEmpty, Sheet, StatusBadge, TextLink, type BadgeTone, ViewToggle } from "../kit";
+import { describeRecurrence } from "@/helpers/describeRecurrence";
 
 interface Props {
   groupId: string;
@@ -71,25 +72,6 @@ const pad = (n: number) => (n < 10 ? `0${n}` : `${n}`);
 const occKey = (d: Date) => {
   if (isNaN(d.getTime())) return "";
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
-
-const describeRecurrence = (rule?: string) => {
-  if (!rule) return "";
-  const parts = rule.split(";").reduce<Record<string, string>>((acc, p) => {
-    const [k, v] = p.split("=");
-    if (k) acc[k.toUpperCase()] = v || "";
-    return acc;
-  }, {});
-  const freq = parts.FREQ;
-  const interval = parts.INTERVAL ? parseInt(parts.INTERVAL, 10) : 1;
-  if (!freq) return Locale.label("mobile.group.repeats");
-  const map: Record<string, string> = {
-    DAILY: interval === 1 ? Locale.label("mobile.group.daily") : Locale.label("mobile.group.everyNDays").replace("{}", String(interval)),
-    WEEKLY: interval === 1 ? Locale.label("mobile.group.weekly") : Locale.label("mobile.group.everyNWeeks").replace("{}", String(interval)),
-    MONTHLY: interval === 1 ? Locale.label("mobile.group.monthly") : Locale.label("mobile.group.everyNMonths").replace("{}", String(interval)),
-    YEARLY: interval === 1 ? Locale.label("mobile.group.yearly") : Locale.label("mobile.group.everyNYears").replace("{}", String(interval))
-  };
-  return map[freq] || Locale.label("mobile.group.repeats");
 };
 
 const formatMonth = (d: Date) => d.toLocaleDateString(DateHelper.locale, { month: "long", year: "numeric" });

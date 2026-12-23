@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { loadChurchAppearance } from "../../loadChurchAppearance";
 import { memberGivingYearLimit } from "../../helpers/givingYears";
 import { currentStatementYear, parseStartMonth, statementRangeDates, statementYearLabel, statementYearOf } from "../../helpers/statementPeriod";
+import { donationMethodLabel } from "@/helpers/valueLabels";
 
 type Params = Promise<{ sdSlug: string; }>;
 
@@ -154,7 +155,7 @@ export default function PrintPage({ params }: { params: Params }) {
         const noAmount = donation.method === "In-Kind" && !fd.amount;
         result.push(<tr key={fd.id || fd.donationId} style={{ height: "28px" }}>
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "20%", paddingLeft: "5px" }}>{DateHelper.prettyDate(DateHelper.toDate(donation.donationDate))}</td>
-          <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{noAmount ? [donation.method, donation.methodDetails].filter(Boolean).join(" - ") : donation?.method}</td>
+          <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{noAmount ? [donationMethodLabel(donation.method), donation.methodDetails].filter(Boolean).join(" - ") : donationMethodLabel(donation.method)}</td>
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: showMemo ? "20%" : "45%", paddingLeft: "5px" }}>{fund?.name}</td>
           {showMemo && <td data-testid="statement-memo" style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "25%", paddingLeft: "5px" }}>{donation.memo}</td>}
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderLeft: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px" }}>{noAmount ? "" : CurrencyHelper.formatCurrencyWithLocale(fd.amount || 0, donation?.currency || currency)}</td>
@@ -188,6 +189,7 @@ export default function PrintPage({ params }: { params: Params }) {
 
   // ponytail: duplicate of B1Admin's GivingStatementDocument legal block. Ceiling: the two
   // templates drift apart. Upgrade path: move the statement document into apphelper.
+  // Its wording is set by each country's tax authority, so it is not translated.
   const legalBlock = () => {
     const format = churchSettings.statementFormat;
     if (!format) return null;
@@ -234,9 +236,9 @@ export default function PrintPage({ params }: { params: Params }) {
   // A church-written disclaimer replaces the standard sentence; React prints it as plain text.
   const disclaimer = (churchSettings.statementDisclaimer?.trim() || Locale.label("mobile.giving.statementDisclaimer")).split("{churchName}").join(churchName);
   const periodText = () => {
-    if (startMonth === 1) return `Period: Jan 1 - Dec 31, ${currYear}`;
+    if (startMonth === 1) return Locale.label("mobile.giving.statementPeriodYear").replace("{year}", String(currYear));
     const { start, end } = statementRangeDates(currYear, startMonth);
-    return `Period: ${DateHelper.prettyDate(start)} - ${DateHelper.prettyDate(end)}`;
+    return Locale.label("mobile.giving.statementPeriod").replace("{start}", DateHelper.prettyDate(start)).replace("{end}", DateHelper.prettyDate(end));
   };
 
   // The standard layout has no legal block, so a filled-in Tax ID and organization address print with the
@@ -259,9 +261,9 @@ export default function PrintPage({ params }: { params: Params }) {
         <div className="statement-page">
           <div style={{ margin: "0px 0px 32px 0px", padding: "0px", width: "100%", textAlign: "center" }}>
             {churchSettings.logoLight && <img src={churchSettings.logoLight} alt={churchName} data-testid="print-church-logo" style={{ display: "block", maxHeight: 60, maxWidth: 240, objectFit: "contain", margin: "0 auto 16px" }} />}
-            <h1>{yearLabel} Annual Giving Statement</h1>
+            <h1>{Locale.label("mobile.giving.statementTitle").replace("{year}", yearLabel)}</h1>
             <p data-testid="statement-period">{periodText()}</p>
-            <p>Issued: {getDate()}</p>
+            <p>{Locale.label("mobile.giving.statementIssued").replace("{}", getDate())}</p>
           </div>
           <div style={{ margin: "0px", padding: "0px", borderTop: "2px solid var(--print-accent)", width: "100%" }}></div>
 
@@ -293,19 +295,19 @@ export default function PrintPage({ params }: { params: Params }) {
           {legalBlock()}
 
           <div>
-            <h1>Statement Summary:</h1>
+            <h1>{Locale.label("mobile.giving.statementSummary")}</h1>
             <div style={{ display: "flex", flexWrap: "wrap", columnGap: "16px" }}>
               <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-                <h2>Total Contributions:</h2>
+                <h2>{Locale.label("mobile.giving.statementTotal")}</h2>
                 <div style={{ minHeight: "80px", padding: "12px 0", boxSizing: "border-box", width: "100%", textAlign: "center", border: "4px solid var(--print-accent)", fontSize: "clamp(24px, 8vw, 40px)", overflowWrap: "anywhere", display: "flex", alignItems: "center", justifyContent: "center" }}>{getTotalContributions()}</div>
               </div>
               <div style={{ flex: "1 1 280px", minWidth: 0 }}>
-                <h2>Funds:</h2>
+                <h2>{Locale.label("mobile.giving.statementFunds")}</h2>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead style={{ height: "24px" }}>
                     <tr>
-                      <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "70%", paddingLeft: "5px" }}>Fund</th>
-                      <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "30%", paddingRight: "5px" }}>Amount</th>
+                      <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "70%", paddingLeft: "5px" }}>{Locale.label("mobile.giving.statementFund")}</th>
+                      <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "30%", paddingRight: "5px" }}>{Locale.label("mobile.giving.statementAmount")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -317,15 +319,15 @@ export default function PrintPage({ params }: { params: Params }) {
           </div>
 
           <div>
-            <h1>Contribution Details:</h1>
+            <h1>{Locale.label("mobile.giving.statementDetails")}</h1>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead style={{ height: "28px" }}>
                 <tr>
-                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>Date</th>
-                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>Method</th>
-                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: showMemo ? "25%" : "50%", paddingLeft: "5px" }}>Fund</th>
-                  {showMemo && <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "25%", paddingLeft: "5px" }}>Memo</th>}
-                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px" }}>Amount</th>
+                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{Locale.label("common.date")}</th>
+                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{Locale.label("mobile.giving.statementMethod")}</th>
+                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: showMemo ? "25%" : "50%", paddingLeft: "5px" }}>{Locale.label("mobile.giving.statementFund")}</th>
+                  {showMemo && <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "25%", paddingLeft: "5px" }}>{Locale.label("mobile.giving.statementMemo")}</th>}
+                  <th style={{ borderBottom: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px" }}>{Locale.label("mobile.giving.statementAmount")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -333,7 +335,7 @@ export default function PrintPage({ params }: { params: Params }) {
                 <tr style={{ height: "28px" }}>
                   <td style={{ borderTop: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}></td>
                   <td style={{ borderTop: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}></td>
-                  <td colSpan={showMemo ? 2 : 1} style={{ borderTop: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "50%", paddingRight: "5px", fontWeight: "bold" }}>Total Contributions:</td>
+                  <td colSpan={showMemo ? 2 : 1} style={{ borderTop: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "50%", paddingRight: "5px", fontWeight: "bold" }}>{Locale.label("mobile.giving.statementTotal")}</td>
                   <td style={{ borderTop: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px", fontWeight: "bold" }}>{getTotalContributions()}</td>
                 </tr>
               </tbody>

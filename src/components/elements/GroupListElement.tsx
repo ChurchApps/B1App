@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
-import { ApiHelper, Loading } from "@churchapps/apphelper";
+import { ApiHelper, Loading, Locale } from "@churchapps/apphelper";
 import GroupCard from "@churchapps/apphelper/dist/website/components/groups/GroupCard.js";
 import type { GroupInterface } from "@churchapps/helpers";
 import type { ElementInterface } from "@/helpers";
@@ -23,7 +23,7 @@ export const GroupListElement = ({ element, churchId }: Props) => {
   }, [churchId, label]);
 
   if (!groups) return <Loading />;
-  if (groups.length === 0) return <p>No groups found</p>;
+  if (groups.length === 0) return <p>{Locale.label("groups.noGroups")}</p>;
 
   const tiles = groups.map((group) => <Box key={group.id} data-testid="group-list-tile"><GroupCard group={group} /></Box>);
   return (

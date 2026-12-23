@@ -12,6 +12,7 @@ import { MobileQueryProvider } from "./MobileQueryProvider";
 import MobileGoogleAnalytics from "./MobileGoogleAnalytics";
 import { useHydrateSession } from "./hooks/useHydrateSession";
 import { labelLanguage } from "@/helpers/language";
+import { setViewerLanguage } from "@/helpers/dateLocale";
 import { useHashScroll } from "@/hooks/useHashScroll";
 
 // Child effects run before this component's useEffect, and production runs them once.
@@ -96,6 +97,7 @@ export function MobileClientLayout({ children, churchGaId }: { children: React.R
       .finally(() => {
         clearTimeout(localeTimeout);
         if (cancelled) return;
+        setViewerLanguage(navigator.language);
         if (timedOut) setLocaleVersion((v) => v + 1);
         setLocaleReady(true);
       });

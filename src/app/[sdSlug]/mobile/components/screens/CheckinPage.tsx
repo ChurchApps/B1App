@@ -416,7 +416,7 @@ const HouseholdStep = ({
         );
         if (CheckinHelper.isVisitToday(existing)) {
           const person = CheckinHelper.householdMembers.find((m) => m.id === pv.personId);
-          if (person) already.push(person.name?.display || "Unknown");
+          if (person) already.push(person.name?.display || Locale.label("mobile.components.unknown"));
         }
       }
     });

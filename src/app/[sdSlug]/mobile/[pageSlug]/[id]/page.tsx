@@ -4,6 +4,7 @@ import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { MetaHelper } from "@/helpers/MetaHelper";
 import { Metadata } from "next";
 
+import { Label } from "@/components/ClientText";
 import { PlaceholderPage } from "../../components/PlaceholderPage";
 import { DetailRouter } from "../../components/DetailRouter";
 
@@ -28,7 +29,7 @@ export default async function MobileDetailPage({ params }: { params: PageParams 
   const { config } = await loadData(sdSlug);
 
   if (!id || id === "undefined" || id.trim() === "") {
-    return <PlaceholderPage title={Locale.label("mobile.invalidLink")} description={Locale.label("mobile.invalidLinkDescription")} />;
+    return <PlaceholderPage title={<Label k="mobile.invalidLink" />} description={<Label k="mobile.invalidLinkDescription" />} />;
   }
 
   return <DetailRouter pageSlug={pageSlug} id={id} config={config} />;

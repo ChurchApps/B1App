@@ -10,6 +10,7 @@ import ClientLayout from "@/app/ClientLayout";
 import { PwaRegister } from "../mobile/PwaRegister";
 import { loadChurchAppearance } from "../mobile/loadChurchAppearance";
 import { SiteWidgets } from "@/components/SiteWidgets";
+import { SkipLink } from "@/components/SkipLink";
 import { ChurchAnalytics } from "@/components/ChurchAnalytics";
 import { DocumentLanguage } from "@/components/DocumentLanguage";
 import { ChurchDateLocale } from "@/components/ChurchDateLocale";
@@ -63,7 +64,7 @@ export default async function PublicLayout({
 
   return (
     <>
-      <a href="#main-content" className="skipLink">Skip to content</a>
+      <SkipLink />
       <SiteWidgets announcementRaw={announcementRaw} launcherRaw={launcherRaw} />
       <ChurchAnalytics measurementId={ga4MeasurementId} />
       <link rel="manifest" href={`/manifest.webmanifest?church=${encodeURIComponent(sdSlug)}`} />

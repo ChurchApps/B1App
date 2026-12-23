@@ -1,4 +1,5 @@
 import { EventRegister } from "@/components/registration/EventRegister";
+import { Label } from "@/components/ClientText";
 import { Theme } from "@/components/Theme";
 import { DefaultPageWrapper } from "@/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
@@ -41,7 +42,7 @@ export default async function RegisterPage({ params }: { params: PageParams }) {
           {event?.registrationEnabled
             ? <EventRegister churchId={config.church.id || ""} eventId={eventId} event={event} />
             : <Typography variant="h6" component="h1" sx={{ textAlign: "center", color: "text.secondary", paddingTop: 8 }}>
-              {Locale.label("register.notAvailable")}
+              <Label k="register.notAvailable" />
             </Typography>
           }
         </Container>

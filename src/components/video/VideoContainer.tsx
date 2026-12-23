@@ -37,7 +37,7 @@ export const VideoContainer: React.FC<Props> = (props) => {
 
   const getCountdownTime = (serviceTime: Date) => {
     let remainingSeconds = Math.max(0, Math.floor((serviceTime.getTime() - currentTime) / 1000));
-    if (remainingSeconds > 86400) return serviceTime.toDateString() + " - " + serviceTime.toLocaleString(DateHelper.locale, { hour: "numeric", minute: "numeric" });
+    if (remainingSeconds > 86400) return (DateHelper.locale === "en-US" ? serviceTime.toDateString() : DateHelper.formatLocale(serviceTime, { weekday: "short", month: "short", day: "numeric", year: "numeric" })) + " - " + serviceTime.toLocaleString(DateHelper.locale, { hour: "numeric", minute: "numeric" });
     else {
       const hours = Math.floor(remainingSeconds / 3600);
       remainingSeconds = remainingSeconds - (hours * 3600);

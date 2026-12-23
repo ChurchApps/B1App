@@ -152,11 +152,11 @@ export const PlansPage = ({ config: _config }: Props) => {
       const row: AssignmentRow = {
         assignmentId: a.id || "",
         planId: plan.id as string,
-        planName: plan.name || "Untitled plan",
+        planName: plan.name || Locale.label("mobile.plans.untitledPlan"),
         serviceDate,
         team: position.categoryName,
         deadlineHours: plan.signupDeadlineHours,
-        position: position.name || "Position",
+        position: position.name || Locale.label("mobile.details.position"),
         status: a.status || ""
       };
       if (serviceDate >= startOfToday) upcomingRows.push(row);
@@ -192,7 +192,7 @@ export const PlansPage = ({ config: _config }: Props) => {
       await queryClient.invalidateQueries({ queryKey: assignmentsKey });
       queryClient.invalidateQueries({ queryKey: ["plan-detail"] });
     } catch (err) {
-      setRespondError((err as Error | undefined)?.message || Locale.label("mobile.details.unableToRespond").replace("{}", action));
+      setRespondError((err as Error | undefined)?.message || Locale.label(action === "accept" ? "mobile.details.unableToAccept" : "mobile.details.unableToDecline"));
     } finally {
       setRespondingId("");
     }

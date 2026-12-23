@@ -5,6 +5,7 @@ import { ApiHelper, ImageEditor } from "@churchapps/apphelper";
 import { Locale } from "@churchapps/apphelper";
 import { DEFAULT_TITLES, parseTitleOptions } from "@/helpers/TitleOptions";
 import { HeaderSection, HeaderIconContainer, HeaderImage, CheckinCard, colors } from "./CheckinStyles";
+import { gradeLabel } from "@/helpers/valueLabels";
 
 interface GuestMember {
   title?: string;
@@ -309,7 +310,7 @@ export function GuestRegister({ churchId, imageUrl }: Props) {
                   required={required("grade")}
                   fullWidth
                 >
-                  {GRADES.map(g => <MenuItem key={g} value={g}>{g}</MenuItem>)}
+                  {GRADES.map(g => <MenuItem key={g} value={g}>{gradeLabel(g)}</MenuItem>)}
                 </TextField>
               )}
             </Box>

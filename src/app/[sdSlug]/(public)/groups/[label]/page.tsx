@@ -1,5 +1,6 @@
 import { DefaultPageWrapper } from "@/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper";
 import { GroupList } from "@/components/groups/GroupList";
+import { Label } from "@/components/ClientText";
 import { Theme } from "@/components/Theme";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 
@@ -53,7 +54,7 @@ export default async function GroupPage({ params }: { params: PageParams }) {
 
         <Container>
           <div id="mainContent">
-            <h1>{displayLabel} {Locale.label("groupsPage.groupsHeading")}</h1>
+            <h1>{displayLabel} <Label k="groupsPage.groupsHeading" /></h1>
             <GroupList churchId={config.church.id || ""} label={searchLabel} />
           </div>
         </Container>
