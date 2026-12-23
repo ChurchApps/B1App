@@ -210,7 +210,8 @@ test.describe("Mobile upcoming event opens on its day", () => {
     await row.click();
     await expect(page).toHaveURL(/\/mobile\/groups\/[^?]+\?(.*&)?view=events/, { timeout: 15000 });
     const main = page.locator("main");
-    await expect(main.getByText(title)).toBeVisible({ timeout: 15000 });
+    // The Me screen stays mounted but hidden, and it lists the event too.
+    await expect(main.getByText(title).filter({ visible: true })).toBeVisible({ timeout: 15000 });
     await expect(main.getByText("No events on this day.")).toHaveCount(0);
   });
 });

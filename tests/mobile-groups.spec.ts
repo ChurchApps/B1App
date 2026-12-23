@@ -149,6 +149,13 @@ test.describe.serial("Mobile groups upcoming events", () => {
   });
 });
 
+// The Events tab opens on today, so a run close to midnight must not push the event to tomorrow.
+const laterToday = () => {
+  const lastMinute = new Date();
+  lastMinute.setHours(23, 59, 0, 0);
+  return new Date(Math.min(Date.now() + 20 * 60 * 1000, lastMinute.getTime()));
+};
+
 // ChurchAppsSupport#1451: the group's event card still offered Register to a member already registered.
 test.describe("Mobile group registered event", () => {
   test("the event card says Registered instead of offering Register", async ({ page }) => {
@@ -158,7 +165,7 @@ test.describe("Mobile group registered event", () => {
     const headers = { Authorization: `Bearer ${uc.jwt}` };
     const title = "Group Registered Event " + Date.now();
     // Sooner than any seeded event, so it is the group's next event.
-    const start = new Date(Date.now() + 20 * 60 * 1000);
+    const start = laterToday();
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     const created = await ctx.post(`${MAIN_API}/content/events`, {
       headers,
@@ -191,7 +198,7 @@ test.describe("Mobile group event share", () => {
     const uc = login.userChurches.find((c: any) => c.church?.id === CHURCH_ID);
     const headers = { Authorization: `Bearer ${uc.jwt}` };
     const title = "Group Share Event " + Date.now();
-    const start = new Date(Date.now() + 20 * 60 * 1000);
+    const start = laterToday();
     const end = new Date(start.getTime() + 60 * 60 * 1000);
     const created = await ctx.post(`${MAIN_API}/content/events`, {
       headers,
@@ -334,6 +341,8 @@ test.describe.serial("Mobile group event reminders", () => {
   });
 
   test("a leader can send event reminders by text", async ({ page }) => {
+    // The demo texting provider is seeded disabled, which hides the Text options.
+    await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true } }));
     await openEvents(page, GROUP_ID);
     const editEvent = page.getByRole("button", { name: /^Edit event$/i });
     const card = page.locator("main div").filter({ hasText: title }).filter({ has: editEvent }).last();
