@@ -77,6 +77,64 @@ test.describe("Message composer on a phone", () => {
   });
 });
 
+// ChurchAppsSupport#1876
+test.describe("Direct message composer position on a phone", () => {
+  test.use(iPhone);
+
+  const composerRow = async (page: Page, composer: Locator) => {
+    const box = await composer.boundingBox();
+    const send = await page.getByRole("button", { name: /^Send$/i }).boundingBox();
+    return { top: Math.min(box!.y, send!.y), bottom: Math.max(box!.y + box!.height, send!.y + send!.height) };
+  };
+
+  test("the message box and Send button sit fully above the tab bar", async ({ page }) => {
+    const composer = await openFirstConversation(page);
+    const tabBar = page.getByRole("navigation", { name: /Main navigation/i }).filter({ hasText: "More" });
+    await expect(tabBar).toBeVisible();
+    // The row has 8px of padding under the Send button.
+    await expect.poll(async () => (await tabBar.boundingBox())!.y - (await composerRow(page, composer)).bottom).toBeGreaterThanOrEqual(8);
+  });
+
+  test("while the keyboard is open the message box sits just above it with the conversation visible", async ({ page }) => {
+    const composer = await openFirstConversation(page);
+    const text = `keyboard ${Date.now()}`;
+    await composer.fill(text);
+    await page.getByRole("button", { name: /^Send$/i }).click();
+    const bubble = bubbleText(page.locator("main"), text);
+    await expect(bubble).toBeVisible({ timeout: 15000 });
+
+    // An iPhone keyboard leaves the page its full height and pans a shorter visual viewport to the page's bottom edge.
+    const layoutHeight = await page.evaluate(() => document.documentElement.clientHeight);
+    const keyboard = 300;
+    const setKeyboard = (height: number) => page.evaluate((h) => {
+      const viewport = window.visualViewport!;
+      const full = document.documentElement.clientHeight;
+      Object.defineProperty(viewport, "height", { configurable: true, value: full - h });
+      Object.defineProperty(viewport, "offsetTop", { configurable: true, value: h });
+      viewport.dispatchEvent(new Event("resize"));
+      viewport.dispatchEvent(new Event("scroll"));
+    }, height);
+    await composer.click();
+    await setKeyboard(keyboard);
+
+    await expect.poll(async () => layoutHeight - (await composerRow(page, composer)).bottom).toBeLessThan(60);
+    expect((await composerRow(page, composer)).bottom).toBeLessThanOrEqual(layoutHeight);
+    // Nothing, the tab bar included, is drawn over the message box.
+    expect(await composer.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 2));
+    })).toBe(true);
+    const bubbleBox = await bubble.boundingBox();
+    expect(bubbleBox!.y).toBeGreaterThanOrEqual(keyboard);
+    expect(bubbleBox!.y + bubbleBox!.height).toBeLessThanOrEqual((await composerRow(page, composer)).top);
+
+    await composer.blur();
+    await setKeyboard(0);
+    const tabBar = page.getByRole("navigation", { name: /Main navigation/i }).filter({ hasText: "More" });
+    await expect.poll(async () => (await tabBar.boundingBox())!.y - (await composerRow(page, composer)).bottom).toBeGreaterThanOrEqual(8);
+  });
+});
+
 test.describe("Message composer with a keyboard and mouse", () => {
   test("Enter still sends in group chat", async ({ page }) => {
     const { dialog, composer } = await openGroupChat(page);
