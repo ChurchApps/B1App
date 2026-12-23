@@ -124,7 +124,7 @@
     },
     "publicPages": {
       "src": ["src/app/[sdSlug]/(public)/page.tsx", "src/app/[sdSlug]/(public)/[pageSlug]/page.tsx", "src/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper.tsx", "src/components/Header.tsx", "src/components/SiteWidgets.tsx", "src/components/CascadingMenus/**", "src/components/layouts/**", "src/components/RestrictedPage.tsx", "src/components/YoutubeBackground.tsx", "src/components/DropMalformedHash.tsx", "src/hooks/useHashScroll.ts", "src/helpers/RedirectHelper.ts", "src/styles/youtubeBackground.module.css"],
-      "specs": ["public-home.spec.ts", "public-pages-no-error-shell.spec.ts", "public-fragment-link-scroll.spec.ts", "public-built-in.spec.ts", "public-restricted-page.spec.ts", "code-review-core.spec.ts", "hide-public-site.spec.ts", "site-announcement-bar.spec.ts", "public-theme-primary-color.spec.ts", "public-nav-styles-template-pages.spec.ts"]
+      "specs": ["public-home.spec.ts", "public-pages-no-error-shell.spec.ts", "public-single-load.spec.ts", "public-fragment-link-scroll.spec.ts", "public-built-in.spec.ts", "public-restricted-page.spec.ts", "code-review-core.spec.ts", "hide-public-site.spec.ts", "site-announcement-bar.spec.ts", "public-theme-primary-color.spec.ts", "public-nav-styles-template-pages.spec.ts"]
     },
     "embed": {
       "src": ["src/app/[sdSlug]/embed/**", "src/helpers/embed.ts", "src/styles/embed.css"],
@@ -139,7 +139,7 @@
       "specs": ["seo.spec.ts", "code-review-core.spec.ts", "hide-public-site.spec.ts"]
     },
     "siteCache": {
-      "src": ["src/app/api/revalidate/**"],
+      "src": ["src/app/api/revalidate/**", "src/helpers/revalidateLimit.ts"],
       "specs": ["site-cache.spec.ts", "hide-public-site.spec.ts"]
     },
     "affectedSelector": {
