@@ -169,7 +169,7 @@ export const NotificationsPage = ({ config: _config }: Props) => {
     const status = blocked
       ? Locale.label("mobile.screens.pushBlocked").replace("{}", WebPushHelper.getUnblockInstructions())
       : installRequired
-        ? (diagnostics.statusReason || Locale.label("mobile.screens.pushInstallRequired"))
+        ? Locale.label("mobile.screens.pushInstallRequired")
         : pendingRegistration
           ? (diagnostics.statusReason || Locale.label("mobile.screens.pushPendingRegistration"))
           : on

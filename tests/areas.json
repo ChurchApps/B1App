@@ -72,7 +72,7 @@
     },
     "notifications": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/NotificationsPage.tsx", "src/app/[sdSlug]/mobile/components/screens/NotificationPrefsPage.tsx", "src/app/[sdSlug]/mobile/components/NotificationBellMenu.tsx", "src/app/[sdSlug]/mobile/components/NotificationPermissionBanner.tsx", "src/app/[sdSlug]/mobile/components/WebPushEnrollmentSync.tsx", "src/app/[sdSlug]/mobile/hooks/useRealtimeNotifications.ts", "src/helpers/WebPushHelper.ts", "src/helpers/WebPushHelperBase.ts", "src/helpers/NotificationRuntimeHelper.ts", "src/app/[sdSlug]/mobile/helpers/notificationUrl.ts", "src/app/[sdSlug]/mobile/hooks/useNotificationDiagnostics.ts"],
-      "specs": ["mobile-notification-prefs.spec.ts", "mobile-push-no-server-keys.spec.ts", "mobile-delete.spec.ts", "mobile-misc.spec.ts", "mobile-groups-join.spec.ts", "webpush-api.spec.ts"]
+      "specs": ["mobile-notification-prefs.spec.ts", "mobile-push-no-server-keys.spec.ts", "mobile-push-iphone-install.spec.ts", "mobile-delete.spec.ts", "mobile-misc.spec.ts", "mobile-groups-join.spec.ts", "webpush-api.spec.ts"]
     },
     "me": {
       "src": ["src/app/[sdSlug]/mobile/components/screens/MePage.tsx", "src/app/[sdSlug]/mobile/components/screens/ProfileEditPage.tsx", "src/app/[sdSlug]/mobile/components/screens/MyAttendancePage.tsx", "src/app/[sdSlug]/mobile/components/screens/MyFormsPage.tsx", "src/app/[sdSlug]/mobile/components/screens/MyRequestsPage.tsx", "src/app/[sdSlug]/mobile/components/screens/RequestMessagesSheet.tsx", "src/app/[sdSlug]/mobile/components/screens/MyTasksPage.tsx", "src/app/[sdSlug]/mobile/components/screens/CardSheet.tsx", "src/app/[sdSlug]/mobile/helpers/myRecords.ts"],

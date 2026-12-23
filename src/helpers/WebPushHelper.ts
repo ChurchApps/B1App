@@ -112,7 +112,8 @@ const storeServerEnrollmentMetadata = (
 };
 
 const getPermissionState = (): WebPushPermissionState => {
-  if (!SharedWebPushHelper.isSupported()) return "unsupported";
+  // An iPhone browser tab has no push support at all; it arrives once the app is on the Home Screen, so it isn't a dead end.
+  if (!SharedWebPushHelper.isSupported()) return requiresInstallForPush() ? "default" : "unsupported";
   if (typeof Notification === "undefined") return "unsupported";
   if (Notification.permission === "granted") return "granted";
   if (Notification.permission === "denied") return "denied";
@@ -121,10 +122,18 @@ const getPermissionState = (): WebPushPermissionState => {
 
 const isIos = () => {
   if (typeof navigator === "undefined") return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent || "");
+  const ua = navigator.userAgent || "";
+  // iPadOS Safari calls itself a Mac.
+  return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 };
 
-const requiresInstallForPush = () => SharedWebPushHelper.isSupported() && isIos() && !SharedWebPushHelper.isStandalone();
+// Installed web apps get push from iOS 16.4 on.
+const iosHasPush = () => {
+  const version = (navigator.userAgent || "").match(/ OS (\d+)_(\d+)/);
+  return !version || Number(version[1]) > 16 || (Number(version[1]) === 16 && Number(version[2]) >= 4);
+};
+
+const requiresInstallForPush = () => isIos() && iosHasPush() && !SharedWebPushHelper.isStandalone();
 
 // On Android the installed app's notification toggle mirrors Chrome's site permission — App info alone can't unblock it.
 const getUnblockInstructions = () => {
