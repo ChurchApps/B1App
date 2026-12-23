@@ -17,13 +17,16 @@ interface Props {
 export const InteractionContainer: React.FC<Props> = (props) => {
   const [selectedTab, setSelectedTab] = React.useState(0);
 
+  // Prayer tabs were never built, so one saved earlier would open an empty panel.
+  const tabs = props.config.tabs?.filter((t) => t.type !== "prayer");
+
   const selectTab = (index: number) => { setSelectedTab(index); };
 
   const getAltTabs = () => {
     const result = [];
-    if (props.config.tabs != null) {
-      for (let i = 0; i < props.config.tabs.length; i++) {
-        const t = props.config.tabs[i];
+    if (tabs != null) {
+      for (let i = 0; i < tabs.length; i++) {
+        const t = tabs[i];
         result.push(<td key={i}><a href="about:blank" onClick={(e: React.MouseEvent) => { e.preventDefault(); selectTab(i); }} className="streamingAltTab"><Icon sx={{ marginRight: "5px" }}>{t.icon}</Icon></a></td>);
       }
     }
@@ -56,9 +59,9 @@ export const InteractionContainer: React.FC<Props> = (props) => {
 
   const getItems = () => {
     const result = [];
-    if (props.config.tabs != null) {
-      for (let i = 0; i < props.config.tabs.length; i++) {
-        const t = props.config.tabs[i];
+    if (tabs != null) {
+      for (let i = 0; i < tabs.length; i++) {
+        const t = tabs[i];
         const visible = i === selectedTab;
         const className = getFlashing(visible, t) ? "streamingTab flashing" : "streamingTab";
 
