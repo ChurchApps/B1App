@@ -35,6 +35,15 @@ test.describe("Mobile plans Accept all", () => {
     });
   };
 
+  // Pending requests from the seed and other specs are hidden, so only this test's rows are answered.
+  const onlyPending = async (page: Page, ids: string[]) => {
+    await page.route("**/doing/assignments/my", async (route) => {
+      const res = await route.fetch();
+      const rows: any[] = await res.json();
+      await route.fulfill({ response: res, json: rows.filter((r) => ids.includes(r.id) || (r.status || "").toLowerCase() !== "unconfirmed") });
+    });
+  };
+
   test.beforeAll(async () => {
     demo = await getApi("demo");
     const login = await (await demo.request.post(MAIN_API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } })).json();
@@ -50,6 +59,7 @@ test.describe("Mobile plans Accept all", () => {
   test("accepts every pending request and clears Needs your reply", async ({ page }) => {
     const ids = await seedRequests("Accept All", ["AcceptAll Usher", "AcceptAll Greeter"]);
     await routeAccepts(page, ids);
+    await onlyPending(page, ids);
     await page.goto("/mobile/plans");
     const needsReply = page.getByRole("region", { name: "Needs your reply" });
     await expect(needsReply).toContainText("AcceptAll Usher", { timeout: 30000 });
@@ -80,12 +90,7 @@ test.describe("Mobile plans Accept all", () => {
 
   test("one pending request shows no Accept all", async ({ page }) => {
     const [id] = await seedRequests("Accept One", ["AcceptOne Usher"]);
-    // Hide every other pending request so this one is alone.
-    await page.route("**/doing/assignments/my", async (route) => {
-      const res = await route.fetch();
-      const rows: any[] = await res.json();
-      await route.fulfill({ response: res, json: rows.filter((r) => r.id === id || (r.status || "").toLowerCase() !== "unconfirmed") });
-    });
+    await onlyPending(page, [id]);
     await page.goto("/mobile/plans");
     const needsReply = page.getByRole("region", { name: "Needs your reply" });
     await expect(needsReply).toContainText("AcceptOne Usher", { timeout: 30000 });

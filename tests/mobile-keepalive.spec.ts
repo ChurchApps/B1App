@@ -29,11 +29,13 @@ test.describe("Mobile keep-alive", () => {
     await expect(mobileSignedInChrome(page)).toBeVisible();
     await expect(page.locator("main")).toContainText(/Sermons|Playlists|Sunday/i, { timeout: 20000 });
 
-    await page.evaluate(() => window.scrollTo(0, 800));
-    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 10000 }).toBeGreaterThan(400);
+    // The page is too short to scroll until its sermons load.
+    await expect.poll(() => page.evaluate(() => { window.scrollTo(0, 800); return Math.round(window.scrollY); }), { timeout: 10000 }).toBeGreaterThan(400);
 
     const nav = page.getByRole("navigation", { name: /Main navigation/i });
-    await nav.getByRole("link", { name: /^Bible$/i }).first().click();
+    const bible = nav.getByRole("link", { name: /^Bible$/i }).first();
+    await expect(bible).toBeInViewport();
+    await bible.click();
     await expect(page).toHaveURL(/\/mobile\/bible/, { timeout: 15000 });
 
     await page.goBack();

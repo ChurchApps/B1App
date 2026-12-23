@@ -38,7 +38,7 @@ const MobileShellInner = ({ config, children }: Props) => {
   const goProfile = () => router.push("/mobile/profileEdit");
 
   return (
-    <Box className="mobileAppRoot" sx={{ minHeight: "100vh", maxWidth: "100%", overflowX: "hidden", bgcolor: mobileTheme.colors.background, color: mobileTheme.colors.text }}>
+    <Box className="mobileAppRoot" sx={{ minHeight: "100vh", maxWidth: "100%", overflowX: "clip", bgcolor: mobileTheme.colors.background, color: mobileTheme.colors.text }}>
       <WebPushEnrollmentSync />
       {jwt && <ChatNotificationBridge personId={context?.person?.id} churchId={context?.userChurch?.church?.id} />}
 

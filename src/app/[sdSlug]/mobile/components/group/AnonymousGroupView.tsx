@@ -23,8 +23,8 @@ export const AnonymousGroupView = ({ idOrSlug, config }: Props) => {
   const { data: group, isLoading: groupLoading } = useQuery<GroupInterface | null>({
     queryKey: ["group-public", churchId, idOrSlug],
     queryFn: async () => {
-      // `idOrSlug` may be a real group id (shortIds can contain '-' or '_') or a slug,
-      // so we can't tell them apart by shape — try the id lookup first, then the slug.
+      // `idOrSlug` may be a real group id or a slug. Ids are always 11 characters (and can contain
+      // '-' or '_'), so any other length is a slug; at 11 try the id lookup first.
       const tryPublic = async (url: string) => {
         try {
           const d = await ApiHelper.getAnonymous(url, "MembershipApi");
@@ -33,10 +33,10 @@ export const AnonymousGroupView = ({ idOrSlug, config }: Props) => {
           return null;
         }
       };
-      return (
-        (await tryPublic(`/groups/public/${churchId}/${idOrSlug}`)) ||
-        (await tryPublic(`/groups/public/${churchId}/slug/${idOrSlug}`))
-      );
+      const byId = `/groups/public/${churchId}/${idOrSlug}`;
+      const bySlug = `/groups/public/${churchId}/slug/${idOrSlug}`;
+      const [first, second] = idOrSlug.length === 11 ? [byId, bySlug] : [bySlug, byId];
+      return (await tryPublic(first)) || (await tryPublic(second));
     },
     enabled: !!idOrSlug && !!churchId
   });

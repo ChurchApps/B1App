@@ -16,6 +16,9 @@ function categoryRow(main: Locator, displayName: string): Locator {
   return main.getByTestId("notification-category").filter({ hasText: displayName });
 }
 
+// These tests save the same member's preferences, so they run in order.
+test.describe.configure({ mode: "default" });
+
 test.describe("Mobile notification preferences", () => {
   test("entry card on the notifications page opens the prefs screen", async ({ page }) => {
     await page.goto("/mobile/notifications");
@@ -82,8 +85,9 @@ test.describe("Mobile notification preferences", () => {
     await expect(save).toBeDisabled();
   });
 
-  // Demo church has a seeded texting provider, so members can opt in to text reminders.
   test("members can turn on text reminders, with a Text chip for reminder categories", async ({ page }) => {
+    // The demo texting provider is seeded disabled, which hides the Text options.
+    await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true } }));
     const main = await gotoPrefs(page);
     await expect(main.getByText("Text messages", { exact: true })).toBeVisible();
     await expect(main.getByRole("checkbox", { name: "Serving & Schedule Text" })).toBeVisible();

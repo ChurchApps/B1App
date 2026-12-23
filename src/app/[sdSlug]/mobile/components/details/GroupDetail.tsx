@@ -150,8 +150,8 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
   const { data: groupData, isLoading: groupLoading, isLoadingError: groupFailed, refetch: refetchGroup } = useQuery<GroupWithExtras | null>({
     queryKey: ["group-detail", id],
     queryFn: async () => {
-      // `id` may be a real group id (shortIds can contain '-' or '_') or a slug, so
-      // we can't tell them apart by shape — try id forms first, then the slug lookup.
+      // `id` may be a real group id or a slug. Ids are always 11 characters (and can contain
+      // '-' or '_'), so any other length is a slug; at 11 try the id forms first.
       let failure: unknown;
       const tryGet = async (url: string) => {
         try {
@@ -162,9 +162,10 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
           return null;
         }
       };
-      const found = (await tryGet(`/groups/${id}`)) ||
-        (await tryGet(`/groups/public/${churchId}/${id}`)) ||
-        (await tryGet(`/groups/public/${churchId}/slug/${id}`));
+      const byId = async () => (await tryGet(`/groups/${id}`)) || (await tryGet(`/groups/public/${churchId}/${id}`));
+      const bySlug = () => tryGet(`/groups/public/${churchId}/slug/${id}`);
+      const [first, second] = id?.length === 11 ? [byId, bySlug] : [bySlug, byId];
+      const found = (await first()) || (await second());
       // Only call it missing when every lookup answered.
       if (!found && failure) throw failure;
       return found;
