@@ -174,7 +174,8 @@ self.addEventListener("push", (event) => {
 
         await self.registration.showNotification(title, {
           body,
-          icon: "/images/logo-icon.png",
+          // The church's own icon, the one its installed app uses; the worker runs on the church's host.
+          icon: "/mobile/icon/192",
           badge: "/images/logo-icon.png",
           data: {
             ...payload,

@@ -486,6 +486,18 @@ test.describe("Mobile tab folders", () => {
     await expect(active).toHaveCount(1);
   });
 
+  test("long tab names show in full on a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await mockLinks(page, [["groups", "Announcements"], ["sermons", "Sunday Sermons"], ["plans", "Volunteer Schedule"]].map(([linkType, text], i) => ({
+      ...FOLDER_LINKS[0], id: "TAB" + i, linkType, text, sort: i
+    })));
+    await page.goto("/mobile/more");
+    const nav = page.getByRole("navigation", { name: /Main navigation/i });
+    await expect(nav).toContainText("Volunteer Schedule", { timeout: 30000 });
+    const cut = await nav.locator("p").evaluateAll(labels => labels.filter(el => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1).map(el => el.textContent));
+    expect(cut).toEqual([]);
+  });
+
   test("at the desktop breakpoint complete links fit and More stays visible", async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 700 });
     await mockLinks(page, ["groups", "sermons", "volunteer", "plans", "bible"].map((linkType, i) => ({
