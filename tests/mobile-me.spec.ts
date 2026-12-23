@@ -165,6 +165,40 @@ test.describe("Mobile Me page serving times", () => {
     await expect(servingRow).toBeVisible({ timeout: 15000 });
     await expect(servingRow).toContainText(expected);
   });
+
+  test("a declined position is left out of Upcoming, in the list and the calendar", async ({ page }) => {
+    const api = await getApi("demo");
+    const times = await (await apiCall(api, "get", doingUrl("/times/plans?planIds=PLA00000001"))).json();
+    await api.request.dispose();
+    const start = new Date(times.find((t: { startTime?: string }) => t.startTime).startTime);
+
+    // Two positions on the same upcoming plan: Sound Tech accepted, Projection Tech declined.
+    await page.route("**/assignments/my", async (route) => {
+      const response = await route.fetch();
+      const soundTech = (await response.json()).find((a: { positionId?: string }) => a.positionId === "POS00000008");
+      await route.fulfill({
+        response,
+        json: [
+          { ...soundTech, status: "Accepted" },
+          { ...soundTech, id: "ASSdeclined", positionId: "POS00000009", status: "Declined" }
+        ]
+      });
+    });
+
+    await page.goto("/mobile/me?view=upcoming");
+    await expect(mobileLogoutButton(page)).toBeVisible({ timeout: 30000 });
+    const serving = page.getByTestId("me-item-serving");
+    await expect(serving.filter({ hasText: "Sound Tech" })).toBeVisible({ timeout: 15000 });
+    await expect(serving.filter({ hasText: "Projection Tech" })).toHaveCount(0);
+
+    await page.getByTestId("me-upcoming-toggle").getByRole("button", { name: "Calendar" }).click();
+    const chicagoDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+    if (chicagoDate(start).slice(0, 7) !== chicagoDate(new Date()).slice(0, 7)) await page.getByRole("button", { name: "Next month" }).click();
+    await page.getByTestId(`day-${chicagoDate(start)}`).click();
+    const daysServing = page.getByTestId("me-selected-day").getByTestId("me-item-serving");
+    await expect(daysServing.filter({ hasText: "Sound Tech" })).toBeVisible();
+    await expect(daysServing.filter({ hasText: "Projection Tech" })).toHaveCount(0);
+  });
 });
 
 test.describe("Mobile Me page calendar", () => {
