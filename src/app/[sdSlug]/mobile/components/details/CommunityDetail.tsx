@@ -40,14 +40,16 @@ export const CommunityDetail = ({ id, config: _config }: Props) => {
     enabled: !!id
   });
 
+  // Staff and the member themselves get the household id. Anyone else asks by person, and the Api answers with only the
+  // members the directory would list to them.
   const householdId = personData?.householdId;
   const { data: household = null } = useQuery<HouseholdMember[]>({
-    queryKey: ["community-household", householdId],
+    queryKey: ["community-household", householdId || id],
     queryFn: async () => {
-      const hh = await ApiHelper.get(`/people/household/${householdId}`, "MembershipApi");
+      const hh = await ApiHelper.get(householdId ? `/people/household/${householdId}` : `/people/${id}/household`, "MembershipApi");
       return Array.isArray(hh) ? hh : [];
     },
-    enabled: !!householdId,
+    enabled: !!personData && !personData.optedOut,
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000
   });
@@ -160,7 +162,7 @@ export const CommunityDetail = ({ id, config: _config }: Props) => {
   return (
     <RecordLayout identity={identity(!isPrivate)}>
       <Plate>
-        {(isPrivate || (contactItems.length === 0 && others.length === 0)) && (
+        {(isPrivate || contactItems.length === 0) && (
           <PlateSection><QuietEmpty>{Locale.label("mobile.details.contactInfoNotAvailable")}</QuietEmpty></PlateSection>
         )}
         {!isPrivate && contactItems.length > 0 && (
