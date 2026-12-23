@@ -209,6 +209,7 @@ export const MePage = ({ config }: Props) => {
     const items: UpcomingItem[] = [];
 
     assignments.forEach((a) => {
+      if ((a.status || "").toLowerCase() === "declined") return;
       const position = positions.find((p) => p.id === a.positionId);
       if (!position) return;
       const plan = plans.find((p) => p.id === position.planId);
