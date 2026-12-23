@@ -82,8 +82,9 @@ test.describe("Mobile notification preferences", () => {
     await expect(save).toBeDisabled();
   });
 
-  // Demo church has a seeded texting provider, so members can opt in to text reminders.
   test("members can turn on text reminders, with a Text chip for reminder categories", async ({ page }) => {
+    // The demo texting provider is seeded disabled, which hides the Text options.
+    await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true } }));
     const main = await gotoPrefs(page);
     await expect(main.getByText("Text messages", { exact: true })).toBeVisible();
     await expect(main.getByRole("checkbox", { name: "Serving & Schedule Text" })).toBeVisible();

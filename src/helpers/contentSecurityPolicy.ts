@@ -63,7 +63,7 @@ const DEV_CONNECT_SRC = ["http://localhost:*", "http://127.0.0.1:*", "http://*.l
 export interface CspOptions {
   nonce?: string;
   dev?: boolean;
-  /** Origins of the app's own API stack; the http:/ws: ones (a local Api) join connect-src, https:/wss: are already covered. */
+  /** Origins of the app's own API stack; the http:/ws: ones (a local Api) join connect-src and img-src, https:/wss: are already covered. */
   apiOrigins?: string[];
   /** Extra frame-ancestors for an embed route: the output of embedFrameAncestors(), nothing else. */
   frameAncestors?: string[];
@@ -95,12 +95,13 @@ export const buildContentSecurityPolicy = (options: CspOptions = {}): string => 
 
   const scriptSrc = ["'self'", ...(nonce ? [`'nonce-${nonce}'`, "'strict-dynamic'"] : []), ...SCRIPT_SRC_HOSTS, ...(dev ? DEV_SCRIPT_SRC : [])];
   const connectSrc = ["'self'", ...CONNECT_SRC_HOSTS, ...(dev ? DEV_CONNECT_SRC : []), ...apiOrigins.filter((o) => !CONNECT_SRC_HOSTS.some((h) => o.startsWith(h)))];
+  const imgSrc = ["'self'", "data:", "blob:", "https:", ...apiOrigins.filter((o) => o.startsWith("http:"))];
 
   return [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
-    "img-src 'self' data: blob: https:",
+    "img-src " + imgSrc.join(" "),
     "font-src 'self' data: " + FONT_SRC_HOSTS.join(" "),
     "style-src 'self' 'unsafe-inline' " + STYLE_SRC_HOSTS.join(" "),
     "script-src " + scriptSrc.join(" "),

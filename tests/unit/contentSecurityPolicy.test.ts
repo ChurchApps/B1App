@@ -71,6 +71,9 @@ describe("buildContentSecurityPolicy", () => {
     const origins = insecureApiOrigins(["http://localhost:8084", "https://api.staging.lessons.church", "ws://localhost:8087", "http://localhost:8084/content", undefined, "not a url"]);
     assert.deepEqual(origins, ["http://localhost:8084", "ws://localhost:8087"]);
     const connectSrc = directive(buildContentSecurityPolicy({ nonce: "n", apiOrigins: origins }), "connect-src");
+    // Uploaded photos come from the same local Api.
+    assert.ok(directive(buildContentSecurityPolicy({ apiOrigins: ["http://localhost:8084", "ws://localhost:8087"] }), "img-src").endsWith(" https: http://localhost:8084"));
+    assert.equal(directive(buildContentSecurityPolicy({ apiOrigins: insecureApiOrigins(["https://api.churchapps.org"]) }), "img-src"), "img-src 'self' data: blob: https:");
     assert.ok(connectSrc.includes("http://localhost:8084"));
     assert.ok(connectSrc.includes("ws://localhost:8087"));
     assert.equal(connectSrc.includes("http://localhost:*"), false);
