@@ -7,6 +7,8 @@ import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import type { ContactInfoInterface, PersonInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { apiGetOrNull } from "@/helpers/apiGetOrNull";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { KeyValues, PageHead, PersonAvatar, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, TextLink } from "../kit";
 
@@ -28,11 +30,12 @@ export const CommunityDetail = ({ id, config: _config }: Props) => {
   const tc = mobileTheme.colors;
   const router = useRouter();
 
-  const { data: personData, isLoading: personLoading } = useQuery<PersonWithPrivacy | null>({
+  const { data: personData, isLoading: personLoading, isLoadingError: personFailed, refetch: refetchPerson } = useQuery<PersonWithPrivacy | null>({
     queryKey: ["community-person", id],
     queryFn: async () => {
-      const data = await ApiHelper.get(`/people/${id}`, "MembershipApi");
-      return data || null;
+      const data = await apiGetOrNull<PersonWithPrivacy>(`/people/${id}`, "MembershipApi");
+      // The Api answers {} for a person who doesn't exist.
+      return data?.id ? data : null;
     },
     enabled: !!id
   });
@@ -141,6 +144,8 @@ export const CommunityDetail = ({ id, config: _config }: Props) => {
   );
 
   if (person === undefined) return renderSkeleton();
+
+  if (personFailed) return <Plate><PlateSection><LoadErrorAlert onRetry={() => refetchPerson()} /></PlateSection></Plate>;
 
   if (person === null) {
     return (

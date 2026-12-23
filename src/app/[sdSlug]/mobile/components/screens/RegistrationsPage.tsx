@@ -8,6 +8,7 @@ import { FormSubmissionEdit } from "@churchapps/apphelper/forms";
 import type { FormSubmissionInterface, RegistrationInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { BackVerb, PageHead, Plate, PlateSection, QuietEmpty, Row, Sheet, StatusBadge, TextLink, useSliceView, type BadgeTone } from "../kit";
 import { apiPut, formatMoney, type RegType, type RegSelection, type RegistrationEvent, type RegistrationResult } from "@/components/registration/useEventRegistration";
@@ -48,7 +49,7 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
   const [editReg, setEditReg] = useState<RegistrationInterface | null>(null);
   const [answerReg, setAnswerReg] = useState<RegistrationInterface | null>(null);
 
-  const { data: registrations = null } = useQuery<RegistrationInterface[]>({
+  const { data: registrations = null, isError: loadFailed, refetch: retryLoad } = useQuery<RegistrationInterface[]>({
     queryKey: ["registrations", personId],
     queryFn: async () => {
       const data = await ApiHelper.get("/registrations/person/" + personId, "ContentApi");
@@ -199,7 +200,7 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
         <PageHead title={Locale.label("mobile.screens.tabPast")} />
         <Plate>
           <PlateSection>
-            {past.length === 0 ? <QuietEmpty>{Locale.label("mobile.registrations.noPast")}</QuietEmpty> : list(past)}
+            {registrations === null && loadFailed ? <LoadErrorAlert onRetry={() => retryLoad()} /> : past.length === 0 ? <QuietEmpty>{Locale.label("mobile.registrations.noPast")}</QuietEmpty> : list(past)}
           </PlateSection>
         </Plate>
         {dialogs}
@@ -212,7 +213,8 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
       <PageHead title={Locale.label("mobile.screenTitles.registrations")} lede={Locale.label("mobile.registrations.lede")} />
       <Plate>
         <PlateSection title={Locale.label("mobile.screens.tabUpcoming")}>
-          {upcoming === null && [0, 1].map((i) => (
+          {upcoming === null && loadFailed && <LoadErrorAlert onRetry={() => retryLoad()} />}
+          {upcoming === null && !loadFailed && [0, 1].map((i) => (
             <Box key={i} sx={{ py: "8px" }}>
               <Skeleton variant="text" width="60%" height={22} />
               <Skeleton variant="text" width="40%" height={16} />
