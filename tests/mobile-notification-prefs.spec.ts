@@ -16,6 +16,9 @@ function categoryRow(main: Locator, displayName: string): Locator {
   return main.getByTestId("notification-category").filter({ hasText: displayName });
 }
 
+// These tests save the same member's preferences, so they run in order.
+test.describe.configure({ mode: "default" });
+
 test.describe("Mobile notification preferences", () => {
   test("entry card on the notifications page opens the prefs screen", async ({ page }) => {
     await page.goto("/mobile/notifications");
