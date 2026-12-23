@@ -11,6 +11,7 @@ import UserContext from "@/context/UserContext";
 import { EnvironmentHelper } from "@/helpers";
 import { canAccessAdmin as hasAdminAccess } from "@/helpers/adminAccess";
 import { adminLoginUrl } from "@/helpers/adminUrl";
+import { useSignOut } from "../../hooks/useSignOut";
 import { WebPushHelperBase } from "@/helpers/WebPushHelperBase";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme, linkTypeToIcon } from "../mobileTheme";
@@ -43,6 +44,7 @@ export const MoreCardsPage = ({ config }: Props) => {
   const lastName = context?.person?.name?.last || context?.user?.lastName || "";
   const photoUrl = context?.person?.photo ? PersonHelper.getPhotoUrl(context.person) : undefined;
   const canAccessAdmin = hasAdminAccess();
+  const signOut = useSignOut();
 
   const [showInstall, setShowInstall] = React.useState(false);
   React.useEffect(() => { setShowInstall(!WebPushHelperBase.isStandalone()); }, []);
@@ -142,6 +144,8 @@ export const MoreCardsPage = ({ config }: Props) => {
             <Box
               component="a"
               href="/mobile/logout"
+              // Sign out before leaving: offline, the sign-out page itself can't load.
+              onClick={(e: React.MouseEvent) => { e.preventDefault(); void signOut().finally(() => { window.location.href = "/mobile/logout"; }); }}
               sx={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: 14, lineHeight: "20px", fontWeight: 600, color: tc.error, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
             >
               <LogoutIcon sx={{ fontSize: 18 }} />{Locale.label("mobile.more.signOut")}

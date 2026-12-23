@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import type { LoginResponseInterface, RegisterUserInterface, ResetPasswordResponseInterface } from "@churchapps/helpers";
+import { QueryClientContext } from "@tanstack/react-query";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
@@ -57,6 +58,7 @@ export const MobileLoginScreen = ({ config }: Props) => {
   const pathname = usePathname();
   const router = useRouter();
   const context = useContext(UserContext);
+  const queryClient = React.useContext(QueryClientContext);
 
   const sdSlug = React.useMemo(() => {
     if (config?.church?.subDomain) return config.church.subDomain;
@@ -132,7 +134,7 @@ export const MobileLoginScreen = ({ config }: Props) => {
   }, [resendCooldown]);
 
   const hydrateFromLoginResponse = (resp: LoginResponseInterface) =>
-    hydrateUserSession(resp, context, { sdSlug, churchId, writeCookies: true });
+    hydrateUserSession(resp, context, { sdSlug, churchId, writeCookies: true, queryClient });
 
   const prefillRegisterFromMatch = async (emailToCheck: string) => {
     if (!emailToCheck || !EMAIL_REGEX.test(emailToCheck)) return;
