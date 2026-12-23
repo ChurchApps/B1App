@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { eventSpots } from "./eventCapacity";
 import type { EventInterface, PersonInterface, RegistrationInterface } from "@churchapps/helpers";
 
 // Local casts — the Wave-1 helpers interfaces are not published yet.
@@ -61,7 +62,7 @@ export interface HouseholdMember {
   birthDate?: Date | string;
 }
 
-// Events carry the gateway currency when the church has one configured.
+// Events carry the church's currency, which their prices are in.
 export type RegistrationEvent = EventInterface & { currency?: string; allowSelfCancel?: boolean; allowPayLater?: boolean };
 
 // What /registrations/register returns: the registration, or a refusal; a 3DS charge adds a provider payload.
@@ -104,6 +105,8 @@ interface Params {
   event: RegistrationEvent | null;
   isLoggedIn: boolean;
   person?: WizardPerson;
+  /** People already registered, from /registrations/event/:id/count. */
+  peopleRegistered: number;
 }
 
 export const formatMoney = (n: number | undefined, currency?: string): string => {
@@ -145,7 +148,7 @@ const ageYears = (birthDate?: Date | string): number | null => {
   return age;
 };
 
-export function useEventRegistration({ churchId, eventId, event, isLoggedIn, person }: Params) {
+export function useEventRegistration({ churchId, eventId, event, isLoggedIn, person, peopleRegistered }: Params) {
   const [types, setTypes] = useState<RegType[]>([]);
   const [selections, setSelections] = useState<RegSelection[]>([]);
 
@@ -165,7 +168,6 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
   const [registration, setRegistration] = useState<RegistrationResult | null>(null);
   const [unRestrictedFormId, setUnRestrictedFormId] = useState("");
   const [formSubmissionId, setFormSubmissionId] = useState<string | undefined>(undefined);
-  const [atCapacity, setAtCapacity] = useState(false);
   const [householdMembers, setHouseholdMembers] = useState<HouseholdMember[]>([]);
   const [registeredPersonIds, setRegisteredPersonIds] = useState<string[]>([]);
 
@@ -213,6 +215,17 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
   const hasTypes = types.length > 0;
   const hasSelections = selections.length > 0;
   const typeMap = useMemo(() => new Map(types.map((t) => [t.id, t])), [types]);
+
+  // The registrant takes a spot too.
+  const partySize = 1 + members.length;
+  const { spotsLeft, isFull, overCapacity } = eventSpots(event?.capacity, peopleRegistered, partySize);
+  const spotsNotice = (): string => {
+    if (spotsLeft === null) return "";
+    if (!overCapacity) return Locale.label("registration.spotsLeft").replace("{}", String(spotsLeft));
+    if (isFull && event?.waitlistEnabled) return Locale.label("registration.waitlist.eventFullJoin");
+    return Locale.label(event?.waitlistEnabled ? "registration.waitlist.groupTooBig" : "registration.errors.notEnoughSpots")
+      .replace("{0}", String(spotsLeft)).replace("{1}", String(partySize));
+  };
 
   const primaryFirstName = isLoggedIn ? (person?.firstName || "") : guestFirstName;
   const primaryLastName = isLoggedIn ? (person?.lastName || "") : guestLastName;
@@ -408,7 +421,7 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     }
   };
 
-  const skipPaymentForWaitlist = () => atCapacity && isWaitlistMode;
+  const skipPaymentForWaitlist = () => overCapacity && isWaitlistMode;
 
   const afterQuestions = () => {
     if (needsPayment && !skipPaymentForWaitlist()) setStep("payment");
@@ -423,6 +436,10 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
   const continueFromMembers = async () => {
     setError("");
     if (!validateMembers()) return;
+    if (overCapacity && !isWaitlistMode) {
+      setError(spotsNotice());
+      return;
+    }
     if (hasSelections) {
       setStep("selections");
       return;
@@ -450,6 +467,7 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
   };
 
   const mapError = (result: RegistrationResult | { status?: string; error?: string } | null): string => {
+    if (result?.status === "full") return Locale.label("registration.errors.eventFull");
     if (result?.status === "type-full") return Locale.label("registration.errors.typeFull");
     if (result?.status === "selection-full") return Locale.label("registration.errors.selectionFull");
     if (result?.status === "already-registered") return Locale.label("registration.errors.memberAlreadyRegistered");
@@ -478,8 +496,9 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
         ? await ApiHelper.post("/registrations/register", payload, "ContentApi")
         : await ApiHelper.postAnonymous("/registrations/register", payload, "ContentApi");
       if (result?.error) {
-        setError(mapError(result));
-        return result;
+        const message = mapError(result);
+        setError(message);
+        return { ...result, error: message };
       }
       // 3DS: server returns a pending registration with a charge payload for the client to finalize.
       if (result?.payment && result?.status === "pending") {
@@ -493,8 +512,10 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
       // ApiHelper throws on a refusal with the response body as the message; show the server's reason.
       let body: RegistrationResult | null = null;
       try { body = JSON.parse((e as Error | undefined)?.message as string); } catch { /* not a JSON body */ }
-      setError(mapError(body));
-      return null;
+      const message = mapError(body);
+      setError(message);
+      // The payment step shows its own errors, so it needs the reason and not just "nothing came back".
+      return { error: message } as RegistrationResult;
     } finally {
       setIsSubmitting(false);
     }
@@ -557,8 +578,10 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     summaryLines,
     isWaitlistMode,
     // capacity
-    atCapacity,
-    setAtCapacity,
+    spotsLeft,
+    isFull,
+    overCapacity,
+    spotsNotice: spotsNotice(),
     // navigation
     continueFromInfo,
     continueFromMembers,
