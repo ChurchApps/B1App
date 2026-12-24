@@ -46,7 +46,8 @@ test.describe("Sign up to serve conflicts", () => {
   });
 
   test("flags a position on a day the member already serves", async ({ page }) => {
-    const day = ymd(2);
+    // Far out, so the demo user's seeded assignments never share the day.
+    const day = "2031-03-19";
     const busyPlan = await createPlan("Busy", day);
     const [position] = await (await apiCall(demo, "post", doingUrl("/positions"), [{ planId: busyPlan, categoryName: "Conflict Team", name: "E2E Conflict Usher", count: 1 }])).json();
     await apiCall(demo, "post", doingUrl("/assignments"), [{ positionId: position.id, personId, status: "Accepted" }]);
