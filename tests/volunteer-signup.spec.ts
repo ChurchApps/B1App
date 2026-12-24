@@ -1,6 +1,6 @@
 import { test as publicTest, expect as publicExpect } from "@playwright/test";
 import { loggedInTest as test, expect } from "./helpers/test-fixtures";
-import { fixtureDate, getApi, apiCall, doingUrl, type ApiHandle } from "./helpers/api";
+import { signupDate, getApi, apiCall, doingUrl, type ApiHandle } from "./helpers/api";
 
 // Volunteer signup reads the deadline instant the Api returns, counted back from the
 // first service time (ChurchAppsSupport#1325). One plan is still open on its service
@@ -20,7 +20,7 @@ const createPlan = async (label: string, hoursAhead: number, signupDeadlineHours
   const template = await (await apiCall(api, "get", doingUrl("/plans/PLA00000001"))).json();
   const start = new Date(Date.now() + hoursAhead * HOUR);
   const end = new Date(start.getTime() + HOUR);
-  const serviceDate = await fixtureDate(api.request);
+  const serviceDate = await signupDate(api.request);
   const [plan] = await (await apiCall(api, "post", doingUrl("/plans"), [{ ministryId: template.ministryId, planTypeId: template.planTypeId, name: `E2E Signup ${label}`, serviceDate, signupDeadlineHours }])).json();
   created.push(plan.id);
   await apiCall(api, "post", doingUrl("/times"), [{ planId: plan.id, displayName: "Service", startTime: start.toISOString(), endTime: end.toISOString(), teams: "", serviceTimeType: "service" }]);

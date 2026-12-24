@@ -18,7 +18,8 @@ const gotoHomeAndSettle = async (page: Page) => {
   const publicKey = page.waitForResponse((r) => r.url().includes("/webpush/publicKey"));
   await page.goto("/mobile/dashboard");
   expect(await (await publicKey).json()).toMatchObject({ enabled: false });
-  await page.waitForLoadState("networkidle");
+  // Dashboard background requests can continue after the push key has resolved.
+  await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
 };
 
 test.describe("Push notifications when the server has no push keys", () => {
