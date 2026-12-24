@@ -4,11 +4,29 @@
     "blog": "Blogg",
     "byAuthor": "Av {}",
     "category": "Kategori",
+    "forMembers": "För medlemmar",
+    "members": "Medlemmar",
+    "membersOnly": "Det här inlägget är för församlingens medlemmar",
     "moreIn": "Mer i {}",
     "newerPosts": "Nyare inlägg",
+    "noAccess": "Du har inte åtkomst till det här inlägget",
     "noPosts": "Inga inlägg ännu",
     "olderPosts": "Äldre inlägg",
+    "staff": "Personal",
     "tag": "Tagg"
+  },
+  "campaign": {
+    "beyondPledged": "Mer än utlovat",
+    "fulfilled": "Uppfyllt",
+    "inProgress": "Pågår",
+    "makePledge": "Ge ett löfte",
+    "myPledge": "Du har lovat {0} • {1} givet",
+    "notStarted": "Inte påbörjat",
+    "pledgeAmount": "Löftesbelopp",
+    "pledgeIntro": "Lova ett belopp som du tänker ge till den här kampanjen.",
+    "progress": "{0} givet • {1} utlovat",
+    "progressWithGoal": "{0} givet av målet {1} • {2} utlovat",
+    "updatePledge": "Uppdatera löfte"
   },
   "cascadingMenus": {
     "collapseMenu": "Fäll ihop menyn {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Ej angivet"
       },
       "grade": "Årskurs",
+      "grades": {
+        "Graduated": "Avslutat skolan",
+        "K": "Förskoleklass",
+        "PreK": "Förskola"
+      },
       "householdRole": "Roll i hushållet",
       "householdRoles": {
         "Child": "Barn",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Åtkomst nekad vid inläsning av {}",
     "cancel": "Avbryt",
     "close": "Stäng",
     "date": "Datum",
     "pleaseWait": "Vänta",
     "save": "Spara",
+    "serverError": "Serverfel vid inläsning av {}",
     "update": "Uppdatera"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Fyll i igen",
-    "formSubmitted": "Ditt formulär har skickats in."
+    "formSubmitted": "Ditt formulär har skickats in.",
+    "goToItem": "Gå till objekt {0} av {1}",
+    "noCalendar": "Ingen kalender vald. Konfigurera det här elementet."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Medlemsportal",
     "openNav": "Öppna navigeringsmeny",
+    "skipToContent": "Hoppa till innehållet",
     "userMenu": "Användarmeny"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Uppgifter"
     },
     "community": {
+      "householdCount": "{} hushåll",
+      "householdCountOne": "1 hushåll",
+      "householdNotFound": "Hushållet hittades inte",
+      "households": "Hushåll",
+      "listBy": "Visa efter",
+      "people": "Personer",
       "peopleCount": "{} personer",
       "peopleCountOne": "1 person",
       "searchByName": "Sök efter namn"
@@ -205,6 +239,7 @@
       "back": "Tillbaka",
       "backToDashboard": "Tillbaka till instrumentpanelen",
       "darkMode": "Mörkt läge",
+      "dateAtTime": "{0} kl. {1}",
       "detailViewDescription": "Detaljvy för '{}' är inte tillgänglig än.",
       "detailViewTitle": "{} detalj",
       "editProfile": "Redigera profil",
@@ -255,6 +290,7 @@
       "yourGroups": "Dina grupper",
       "youreServing": "Du tjänar"
     },
+    "daysShort": "{} d",
     "details": {
       "about": "Om",
       "accept": "Acceptera",
@@ -402,6 +438,8 @@
       "text": "Text",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Skriv ett meddelande…",
+      "unableToAccept": "Det gick inte att acceptera uppdraget. Försök igen.",
+      "unableToDecline": "Det gick inte att avböja uppdraget. Försök igen.",
       "unableToLoadMessages": "Kan inte ladda meddelanden.",
       "unableToLoadPlaylist": "Kan inte ladda spellistan",
       "unableToRespond": "Kan inte {} uppdrag. Försök igen.",
@@ -432,18 +470,46 @@
       "allYears": "Alla",
       "backToGiving": "Tillbaka till Givande",
       "donorNumber": "Givarnummer:",
+      "every": {
+        "day": "Var {}:e dag",
+        "dayOne": "Varje dag",
+        "month": "Var {}:e månad",
+        "monthOne": "Varje månad",
+        "week": "Var {}:e vecka",
+        "weekOne": "Varje vecka",
+        "year": "Vart {}:e år",
+        "yearOne": "Varje år"
+      },
       "giftCount": "{} gåvor",
       "giftCountOne": "{} gåva",
       "give": "Ge",
       "manageTitle": "Återkommande gåvor och betalningsmetoder",
+      "methods": {
+        "Card": "Kort",
+        "Cash": "Kontant",
+        "Check": "Check",
+        "In-Kind": "Naturaprestation"
+      },
       "noPaymentMethods": "Inga sparade betalningsmetoder.",
       "noRecurring": "Inga återkommande gåvor.",
       "paymentMethods": "Betalningsmetoder",
       "pendingCount": "{} väntande",
       "repeatLastGift": "Upprepa senaste gåvan",
+      "statementAmount": "Belopp",
+      "statementDetails": "Bidragsuppgifter:",
       "statementDisclaimer": "{churchName} är en registrerad ideell organisation. Inga varor eller tjänster har tillhandahållits i utbyte mot dessa bidrag förutom immateriella religiösa förmåner.",
+      "statementFund": "Fond",
+      "statementFunds": "Fonder:",
+      "statementIssued": "Utfärdat: {}",
+      "statementMemo": "Meddelande",
+      "statementMethod": "Metod",
       "statementNote": "Detta sammandrag omfattar alla bidrag som {churchName} har tagit emot under {year}.",
       "statementNoteLabel": "Obs!",
+      "statementPeriod": "Period: {start} - {end}",
+      "statementPeriodYear": "Period: 1 jan. - 31 dec. {year}",
+      "statementSummary": "Sammanfattning:",
+      "statementTitle": "Årligt gåvobesked {year}",
+      "statementTotal": "Totala bidrag:",
       "statementUnavailable": "Det här gåvosammandraget är inte tillgängligt. Kontakta din församling för en kopia.",
       "taxId": "Skatte-ID:",
       "years": "År"
@@ -662,6 +728,7 @@
       "you": "Du",
       "yourGroups": "Dina grupper"
     },
+    "hoursShort": "{} tim",
     "inbox": {
       "backToInbox": "Tillbaka till inkorgen",
       "earlier": "Tidigare",
@@ -748,6 +815,7 @@
       "errResendFailed": "Det gick inte att skicka koden igen.",
       "errSetPassword": "Det gick inte att ange lösenordet.",
       "errSetPasswordRetry": "Det gick inte att ange lösenordet. Begär en ny kod.",
+      "errTooManyRequests": "För många förfrågningar",
       "errValidEmail": "Ange en giltig e-postadress.",
       "forgotPassword": "Glömt lösenordet?",
       "foundRecordAfter": ". Slutför registreringen för att koppla ditt konto.",
@@ -829,11 +897,21 @@
       "title": "Jag",
       "upcoming": "Kommande"
     },
+    "membershipStatuses": {
+      "Deceased": "Avliden",
+      "Guest": "Gäst",
+      "Inactive": "Inaktiv",
+      "Member": "Medlem",
+      "Regular Attendee": "Regelbunden deltagare",
+      "Staff": "Personal",
+      "Visitor": "Besökare"
+    },
     "messages": {
       "composeEmpty": "Sök efter en person för att starta en konversation.",
       "composeLede": "Välj någon från katalogen",
       "matches": "Träffar",
       "new": "Nytt",
+      "newPrivateBody": "Du har fått ett nytt privat meddelande.",
       "noConversationMatches": "Inga konversationer matchar din sökning.",
       "noMatches": "Inga träffar hittades.",
       "recent": "Senaste",
@@ -925,11 +1003,16 @@
     },
     "now": "nu",
     "plans": {
+      "action": "Åtgärd",
+      "actionContent": "Åtgärdsinnehåll",
       "album": "Album",
       "artist": "Artist",
       "audioTracks": "Ljudspår",
       "audioUnsupported": "Din webbläsare stöder inte ljuduppspelning.",
       "close": "Stäng",
+      "contentLoadFailed": "Det gick inte att läsa in innehållet",
+      "contentNotFound": "Innehållet hittades inte på den angivna sökvägen",
+      "contentPreview": "Förhandsgranskning av innehåll",
       "deleteBlockout": "Ta bort spärrdatum",
       "deleteBlockoutTitle": "Ta bort spärrdatum?",
       "endDate": "Slutdatum",
@@ -938,17 +1021,26 @@
       "keys": "Tonarter",
       "language": "Språk",
       "length": "Längd",
+      "lessonContent": "Lektionsinnehåll",
+      "lessonSection": "Lektionsavsnitt",
       "links": "Länkar",
       "lyrics": "Sångtexter",
       "meter": "Taktart",
       "noContent": "Inget innehåll att visa.",
       "noPreviewItem": "Ingen förhandsgranskning tillgänglig för detta objekt.",
       "noTextContent": "Inget textinnehåll att visa.",
+      "preview": "Förhandsgranskning",
+      "previewFailed": "Det gick inte att läsa in förhandsgranskningen. Innehållet kan kräva inloggning eller är tillfälligt otillgängligt.",
       "previewNotAvailable": "Förhandsgranskning inte tillgänglig för detta innehåll.",
       "previewNotAvailableSection": "Förhandsgranskning inte tillgänglig för detta avsnitt.",
+      "providerLoadFailed": "Det gick inte att läsa in innehåll från leverantören",
+      "providerNotFound": "Leverantören {} hittades inte",
       "releaseDate": "Utgivningsdatum",
       "sequence": "Ordning",
-      "startDate": "Startdatum"
+      "songDetails": "Sångdetaljer",
+      "startDate": "Startdatum",
+      "untitledPlan": "Plan utan titel",
+      "videoUnsupported": "Din webbläsare stöder inte videouppspelning."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Efternamn",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Livegudstjänst",
       "loading": "Laddar...",
       "loadingForm": "Laddar gåvoformulär...",
       "membersOnly": "Endast medlemmar",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Aviseringar är blockerade i webbläsarens inställningar.",
+        "installRequired": "Installera den här appen på hemskärmen för att Safari ska kunna slutföra push-registreringen.",
+        "noKey": "Den offentliga push-nyckeln är inte tillgänglig, så den här enheten kan inte registreras ännu.",
+        "noPermission": "Behörighet för aviseringar har inte getts ännu.",
+        "noServiceWorker": "Service worker-registreringen saknas på den här enheten.",
+        "noSubscription": "Behörighet för aviseringar har getts, men webbläsaren skapade ingen prenumeration för enheten.",
+        "notEnrolled": "Enhetens prenumeration finns, men registreringen på servern slutfördes inte."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registreringen för det här evenemanget är stängd.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "igår"
   },
+  "notFoundPage": {
+    "body": "Vi kunde inte hitta sidan du letade efter.",
+    "bodyChurch": "Vi kunde inte hitta sidan du letade efter på webbplatsen för {}.",
+    "home": "Hem",
+    "returnHome": "Tillbaka till startsidan",
+    "returnTo": "Tillbaka till {}",
+    "title": "Sidan hittades inte"
+  },
   "pageSlug": {
     "achInstructions": "Instruktioner för ACH-betalning",
     "bible": "Bibeln",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Du är redan anmäld till det här evenemanget.",
       "emailRequired": "E-post krävs för gästregistrering.",
+      "eventFull": "Det finns inte tillräckligt med platser kvar för alla du anmäler.",
       "memberAlreadyRegistered": "Någon du valde är redan anmäld till det här evenemanget.",
       "memberNamesRequired": "Förnamn och efternamn krävs för varje ytterligare medlem.",
       "namesRequired": "Förnamn och efternamn krävs.",
+      "notEnoughSpots": "Platser kvar: {0}. Du anmäler {1} personer. Ta bort någon för att fortsätta.",
       "registrationFailed": "Anmälan misslyckades. Händelsen kan vara full eller anmälan kan ha stängts.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} platser fyllda",
+    "spotsLeft": "Platser kvar: {}",
     "spotsWord": "spots filled",
     "status": "Status",
+    "statuses": {
+      "cancelled": "avbokad",
+      "confirmed": "bekräftad",
+      "pending": "väntande",
+      "waitlisted": "på väntelista"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Platser kvar: {0}. Du anmäler {1} personer, så hela din grupp hamnar på väntelistan."
     },
     "you": "You",
     "youAreRegistered": "Du är anmäld till",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Vänligen ange fullständigt namn",
+      "hostChat": "Värdchatt",
       "message": "Meddelande",
       "namePlaceholder": "Anna Andersson",
       "oneAttendee": "1 deltagare",

@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Szerző: {}",
     "category": "Kategória",
+    "forMembers": "Tagoknak",
+    "members": "Tagok",
+    "membersOnly": "Ez a bejegyzés a gyülekezet tagjainak szól",
     "moreIn": "Továbbiak: {}",
     "newerPosts": "Újabb bejegyzések",
+    "noAccess": "Nincs hozzáférésed ehhez a bejegyzéshez",
     "noPosts": "Még nincsenek bejegyzések",
     "olderPosts": "Régebbi bejegyzések",
+    "staff": "Munkatársak",
     "tag": "Címke"
+  },
+  "campaign": {
+    "beyondPledged": "A felajánláson felül",
+    "fulfilled": "Teljesítve",
+    "inProgress": "Folyamatban",
+    "makePledge": "Fogadalom tétele",
+    "myPledge": "Fogadalmad: {0} • befizetve: {1}",
+    "notStarted": "Nem kezdődött el",
+    "pledgeAmount": "Fogadalom összege",
+    "pledgeIntro": "Ajánlj fel egy összeget, amelyet erre a kampányra szánsz.",
+    "progress": "Befizetve: {0} • felajánlva: {1}",
+    "progressWithGoal": "Befizetve: {0}, cél: {1} • felajánlva: {2}",
+    "updatePledge": "Fogadalom módosítása"
   },
   "cascadingMenus": {
     "collapseMenu": "{} menü összecsukása",
@@ -43,6 +61,11 @@
         "Unspecified": "Nincs megadva"
       },
       "grade": "Évfolyam",
+      "grades": {
+        "Graduated": "Végzett",
+        "K": "Iskola-előkészítő",
+        "PreK": "Óvoda"
+      },
       "householdRole": "Szerep a háztartásban",
       "householdRoles": {
         "Child": "Gyermek",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Hozzáférés megtagadva a következő betöltésekor: {}",
     "cancel": "Mégse",
     "close": "Bezárás",
     "date": "Dátum",
     "pleaseWait": "Kérjük, várjon",
     "save": "Mentés",
+    "serverError": "Szerverhiba a következő betöltésekor: {}",
     "update": "Frissítés"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Kitöltés újra",
-    "formSubmitted": "Az űrlapod sikeresen elküldve."
+    "formSubmitted": "Az űrlapod sikeresen elküldve.",
+    "goToItem": "Ugrás a(z) {0}. elemre, összesen: {1}",
+    "noCalendar": "Nincs kiválasztva naptár. Kérjük, állítsd be ezt az elemet."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Főmenü",
     "memberPortal": "Tagi portál",
     "openNav": "Navigációs menü megnyitása",
+    "skipToContent": "Ugrás a tartalomra",
     "userMenu": "Felhasználói menü"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Feladatok"
     },
     "community": {
+      "householdCount": "{} háztartás",
+      "householdCountOne": "1 háztartás",
+      "householdNotFound": "A háztartás nem található",
+      "households": "Háztartások",
+      "listBy": "Listázás",
+      "people": "Emberek",
       "peopleCount": "{} személy",
       "peopleCountOne": "1 személy",
       "searchByName": "Keresés név szerint"
@@ -205,6 +239,7 @@
       "back": "Vissza",
       "backToDashboard": "Vissza az irányítópultra",
       "darkMode": "Sötét mód",
+      "dateAtTime": "{0}, {1}",
       "detailViewDescription": "A(z) '{}' részletes nézete még nem elérhető.",
       "detailViewTitle": "{} részletei",
       "editProfile": "Profil szerkesztése",
@@ -255,6 +290,7 @@
       "yourGroups": "Az Ön csoportjai",
       "youreServing": "Ön szolgál"
     },
+    "daysShort": "{} n",
     "details": {
       "about": "Névjegy",
       "accept": "Elfogadás",
@@ -402,6 +438,8 @@
       "text": "Szöveg",
       "thisWeeksLesson": "A heti lecke",
       "typeMessage": "Írj egy üzenetet…",
+      "unableToAccept": "Nem sikerült elfogadni a beosztást. Kérjük, próbáld újra.",
+      "unableToDecline": "Nem sikerült elutasítani a beosztást. Kérjük, próbáld újra.",
       "unableToLoadMessages": "Az üzenetek nem tölthetők be.",
       "unableToLoadPlaylist": "A lejátszási lista nem tölthető be",
       "unableToRespond": "Nem sikerült a feladatot {}. Kérjük, próbáld újra.",
@@ -432,18 +470,46 @@
       "allYears": "Összes",
       "backToGiving": "Vissza az adományozáshoz",
       "donorNumber": "Adományozói szám:",
+      "every": {
+        "day": "{} naponta",
+        "dayOne": "Minden nap",
+        "month": "{} havonta",
+        "monthOne": "Minden hónapban",
+        "week": "{} hetente",
+        "weekOne": "Minden héten",
+        "year": "{} évente",
+        "yearOne": "Minden évben"
+      },
       "giftCount": "{} adomány",
       "giftCountOne": "{} adomány",
       "give": "Adományozás",
       "manageTitle": "Rendszeres adományok és fizetési módok",
+      "methods": {
+        "Card": "Kártya",
+        "Cash": "Készpénz",
+        "Check": "Csekk",
+        "In-Kind": "Természetbeni"
+      },
       "noPaymentMethods": "Nincs mentett fizetési mód.",
       "noRecurring": "Nincs rendszeres adomány.",
       "paymentMethods": "Fizetési módok",
       "pendingCount": "{} függőben",
       "repeatLastGift": "Legutóbbi adomány megismétlése",
+      "statementAmount": "Összeg",
+      "statementDetails": "Adományok részletei:",
       "statementDisclaimer": "A(z) {churchName} bejegyzett nonprofit szervezet. Ezekért az adományokért cserébe a nem anyagi jellegű vallási javakon kívül semmilyen áru vagy szolgáltatás nem került nyújtásra.",
+      "statementFund": "Alap",
+      "statementFunds": "Alapok:",
+      "statementIssued": "Kiállítva: {}",
+      "statementMemo": "Közlemény",
+      "statementMethod": "Módszer",
       "statementNote": "Ez a kimutatás összesíti a(z) {churchName} által {year} során kapott összes adományt.",
       "statementNoteLabel": "Megjegyzés:",
+      "statementPeriod": "Időszak: {start} - {end}",
+      "statementPeriodYear": "Időszak: {year}. jan. 1. - dec. 31.",
+      "statementSummary": "Kimutatás összegzése:",
+      "statementTitle": "{year}. évi adományozási kimutatás",
+      "statementTotal": "Adományok összesen:",
       "statementUnavailable": "Ez az adománykimutatás nem érhető el. Másolatért fordulj a gyülekezetedhez.",
       "taxId": "Adószám:",
       "years": "Évek"
@@ -662,6 +728,7 @@
       "you": "Ön",
       "yourGroups": "Az Ön csoportjai"
     },
+    "hoursShort": "{} ó",
     "inbox": {
       "backToInbox": "Vissza a beérkezett üzenetekhez",
       "earlier": "Korábban",
@@ -748,6 +815,7 @@
       "errResendFailed": "Nem sikerült újraküldeni a kódot.",
       "errSetPassword": "Nem sikerült beállítani a jelszót.",
       "errSetPasswordRetry": "Nem sikerült beállítani a jelszót. Kérj új kódot.",
+      "errTooManyRequests": "Túl sok kérés",
       "errValidEmail": "Kérjük, érvényes e-mail-címet adj meg.",
       "forgotPassword": "Elfelejtetted a jelszavad?",
       "foundRecordAfter": ". Fejezd be a regisztrációt a fiókod összekapcsolásához.",
@@ -829,11 +897,21 @@
       "title": "Én",
       "upcoming": "Közelgő"
     },
+    "membershipStatuses": {
+      "Deceased": "Elhunyt",
+      "Guest": "Vendég",
+      "Inactive": "Inaktív",
+      "Member": "Tag",
+      "Regular Attendee": "Rendszeres látogató",
+      "Staff": "Munkatárs",
+      "Visitor": "Látogató"
+    },
     "messages": {
       "composeEmpty": "Keressen egy személyt a beszélgetés indításához.",
       "composeLede": "Válasszon valakit a névjegyzékből",
       "matches": "Találatok",
       "new": "Új",
+      "newPrivateBody": "Új privát üzeneted érkezett.",
       "noConversationMatches": "Nincs a keresésnek megfelelő beszélgetés.",
       "noMatches": "Nincs találat.",
       "recent": "Legutóbbiak",
@@ -925,11 +1003,16 @@
     },
     "now": "most",
     "plans": {
+      "action": "Művelet",
+      "actionContent": "Művelet tartalma",
       "album": "Album",
       "artist": "Előadó",
       "audioTracks": "Sávok",
       "audioUnsupported": "A böngészője nem támogatja a hanglejátszást.",
       "close": "Bezárás",
+      "contentLoadFailed": "Nem sikerült betölteni a tartalmat",
+      "contentNotFound": "A tartalom nem található a megadott útvonalon",
+      "contentPreview": "Tartalom előnézete",
       "deleteBlockout": "Letiltás törlése",
       "deleteBlockoutTitle": "Letiltási dátum törlése?",
       "endDate": "Befejező dátum",
@@ -938,17 +1021,26 @@
       "keys": "Hangnemek",
       "language": "Nyelv",
       "length": "Hossz",
+      "lessonContent": "Lecke tartalma",
+      "lessonSection": "Lecke szakasza",
       "links": "Linkek",
       "lyrics": "Dalszöveg",
       "meter": "Ütem",
       "noContent": "Nincs megjeleníthető tartalom.",
       "noPreviewItem": "Ehhez az elemhez nem érhető el előnézet.",
       "noTextContent": "Nincs megjeleníthető szöveges tartalom.",
+      "preview": "Előnézet",
+      "previewFailed": "Nem sikerült betölteni az előnézetet. Lehet, hogy a tartalomhoz bejelentkezés szükséges, vagy átmenetileg nem érhető el.",
       "previewNotAvailable": "Ehhez a tartalomhoz nem érhető el előnézet.",
       "previewNotAvailableSection": "Ehhez a szakaszhoz nem érhető el előnézet.",
+      "providerLoadFailed": "Nem sikerült betölteni a tartalmat a szolgáltatótól",
+      "providerNotFound": "A szolgáltató nem található: {}",
       "releaseDate": "Megjelenés dátuma",
       "sequence": "Sorrend",
-      "startDate": "Kezdő dátum"
+      "songDetails": "Dal részletei",
+      "startDate": "Kezdő dátum",
+      "untitledPlan": "Névtelen terv",
+      "videoUnsupported": "A böngésződ nem támogatja a videólejátszást."
     },
     "profileEdit": {
       "addFamilyMember": "Családtag hozzáadása",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Vezetéknév",
       "leadersOnly": "Csoportvezetőim és a munkatársak",
       "lessons": "Leckék",
+      "liveService": "Élő istentisztelet",
       "loading": "Betöltés...",
       "loadingForm": "Adományozási űrlap betöltése...",
       "membersOnly": "Csak tagok",
@@ -1222,6 +1315,15 @@
       "pushOff": "Kapcsold be, hogy értesítéseket kapj ezen az eszközön",
       "pushOn": "Ezen az eszközön értesítéseket fogsz kapni",
       "pushPendingRegistration": "Az engedély megvan, de az eszközt még regisztrálni kell",
+      "pushReason": {
+        "blocked": "Az értesítések le vannak tiltva a böngésző beállításaiban.",
+        "installRequired": "Telepítsd ezt az alkalmazást a kezdőképernyőre, hogy a Safari befejezhesse a push regisztrációt.",
+        "noKey": "A push nyilvános kulcs nem érhető el, ezért ez az eszköz még nem regisztrálható.",
+        "noPermission": "Az értesítések még nincsenek engedélyezve.",
+        "noServiceWorker": "Ezen az eszközön hiányzik a service worker regisztrációja.",
+        "noSubscription": "Az értesítések engedélyezve vannak, de a böngésző nem hozott létre feliratkozást az eszközhöz.",
+        "notEnrolled": "Az eszköz feliratkozása létezik, de a szerveroldali regisztráció nem fejeződött be."
+      },
       "recentActivity": "Legutóbbi tevékenység",
       "recurring": "Ismétlődő",
       "registrationHasClosed": "Az eseményre a regisztráció lezárult.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "tegnap"
   },
+  "notFoundPage": {
+    "body": "Nem találjuk a keresett oldalt.",
+    "bodyChurch": "Nem találjuk a keresett oldalt ezen a webhelyen: {}.",
+    "home": "Kezdőlap",
+    "returnHome": "Vissza a kezdőlapra",
+    "returnTo": "Vissza ide: {}",
+    "title": "Az oldal nem található"
+  },
   "pageSlug": {
     "achInstructions": "ACH fizetési útmutató",
     "bible": "Biblia",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Már regisztráltál erre az eseményre.",
       "emailRequired": "Vendégregisztrációhoz e-mail szükséges.",
+      "eventFull": "Nincs elég szabad hely mindenkinek, akit regisztrálsz.",
       "memberAlreadyRegistered": "Valaki, akit kiválasztottál, már regisztrált erre az eseményre.",
       "memberNamesRequired": "Minden további tag esetében kötelező a vezeték- és keresztnév.",
       "namesRequired": "A vezeték- és keresztnév megadása kötelező.",
+      "notEnoughSpots": "Szabad helyek: {0}. {1} személyt regisztrálsz. A folytatáshoz távolíts el valakit.",
       "registrationFailed": "A regisztráció sikertelen. Az esemény megtelhetett, vagy a regisztráció lezárult.",
       "selectionFull": "Az egyik kiválasztott lehetőség elfogyott. Kérjük, módosítsd a mennyiségeket.",
       "typeFull": "Ez a résztvevőtípus betelt. Kérjük, válassz másikat.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Betelt",
     "spotsFilled": "{0} / {1} hely betelt",
+    "spotsLeft": "Szabad helyek: {}",
     "spotsWord": "hely foglalt",
     "status": "Állapot",
+    "statuses": {
+      "cancelled": "lemondva",
+      "confirmed": "megerősítve",
+      "pending": "függőben",
+      "waitlisted": "várólistán"
+    },
     "waitlist": {
       "confirmedBody": "E-mailt küldünk, ha hely szabadul fel ezen:",
       "confirmedTitle": "Várólistára kerültél",
-      "eventFullJoin": "Ez az esemény betelt. Feliratkozhatsz a várólistára, és értesítünk, ha hely szabadul fel."
+      "eventFullJoin": "Ez az esemény betelt. Feliratkozhatsz a várólistára, és értesítünk, ha hely szabadul fel.",
+      "groupTooBig": "Szabad helyek: {0}. {1} személyt regisztrálsz, ezért az egész csoportod várólistára kerül."
     },
     "you": "Te",
     "youAreRegistered": "Regisztrálva vagy a következőre:",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "A csevegés nyitása: {}",
       "emoji": "emoji",
       "enterFullName": "Kérjük, adj meg teljes nevet",
+      "hostChat": "Házigazdák csevegése",
       "message": "Üzenet",
       "namePlaceholder": "Kovács János",
       "oneAttendee": "1 résztvevő",

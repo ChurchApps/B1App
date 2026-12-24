@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Ni {}",
     "category": "Kategorya",
+    "forMembers": "Para sa mga miyembro",
+    "members": "Mga Miyembro",
+    "membersOnly": "Ang post na ito ay para sa mga miyembro ng simbahan",
     "moreIn": "Higit pa sa {}",
     "newerPosts": "Mas bagong mga post",
+    "noAccess": "Wala kang access sa post na ito",
     "noPosts": "Wala pang mga post",
     "olderPosts": "Mas lumang mga post",
+    "staff": "Kawani",
     "tag": "Tag"
+  },
+  "campaign": {
+    "beyondPledged": "Higit sa ipinangako",
+    "fulfilled": "Natupad",
+    "inProgress": "Isinasagawa",
+    "makePledge": "Mangako",
+    "myPledge": "Nangako ka ng {0} • {1} ang naibigay",
+    "notStarted": "Hindi pa nasisimulan",
+    "pledgeAmount": "Halaga ng Pangako",
+    "pledgeIntro": "Mangako ng halagang balak mong ibigay para sa kampanyang ito.",
+    "progress": "{0} ang naibigay • {1} ang ipinangako",
+    "progressWithGoal": "{0} ang naibigay sa layuning {1} • {2} ang ipinangako",
+    "updatePledge": "I-update ang Pangako"
   },
   "cascadingMenus": {
     "collapseMenu": "Isara ang {} menu",
@@ -43,6 +61,11 @@
         "Unspecified": "Hindi tinukoy"
       },
       "grade": "Baitang",
+      "grades": {
+        "Graduated": "Nagtapos",
+        "K": "Kindergarten",
+        "PreK": "Pre-K"
+      },
       "householdRole": "Tungkulin sa Sambahayan",
       "householdRoles": {
         "Child": "Anak",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Tinanggihan ang access habang nilo-load ang {}",
     "cancel": "Kanselahin",
     "close": "Isara",
     "date": "Petsa",
     "pleaseWait": "Mangyaring Maghintay",
     "save": "I-save",
+    "serverError": "May error sa server habang nilo-load ang {}",
     "update": "I-update"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Punan Muli",
-    "formSubmitted": "Matagumpay na naisumite ang iyong form."
+    "formSubmitted": "Matagumpay na naisumite ang iyong form.",
+    "goToItem": "Pumunta sa item {0} ng {1}",
+    "noCalendar": "Walang napiling kalendaryo. Paki-configure ang elementong ito."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Member Portal",
     "openNav": "Buksan ang navigation menu",
+    "skipToContent": "Lumaktaw sa nilalaman",
     "userMenu": "User menu"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Mga Gawain"
     },
     "community": {
+      "householdCount": "{} sambahayan",
+      "householdCountOne": "1 sambahayan",
+      "householdNotFound": "Hindi nahanap ang sambahayan",
+      "households": "Mga Sambahayan",
+      "listBy": "Ilista ayon sa",
+      "people": "Mga Tao",
       "peopleCount": "{} tao",
       "peopleCountOne": "1 tao",
       "searchByName": "Maghanap ayon sa pangalan"
@@ -205,6 +239,7 @@
       "back": "Bumalik",
       "backToDashboard": "Bumalik sa dashboard",
       "darkMode": "Dark Mode",
+      "dateAtTime": "{0} nang {1}",
       "detailViewDescription": "Hindi pa available ang detail view para sa '{}'.",
       "detailViewTitle": "Detalye ng {}",
       "editProfile": "I-edit ang Profile",
@@ -255,6 +290,7 @@
       "yourGroups": "Iyong mga grupo",
       "youreServing": "Naglilingkod ka"
     },
+    "daysShort": "{} araw",
     "details": {
       "about": "Tungkol Sa",
       "accept": "Tanggapin",
@@ -402,6 +438,8 @@
       "text": "Text",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Mag-type ng mensahe…",
+      "unableToAccept": "Hindi matanggap ang assignment. Pakisubukang muli.",
+      "unableToDecline": "Hindi matanggihan ang assignment. Pakisubukang muli.",
       "unableToLoadMessages": "Hindi ma-load ang mga mensahe.",
       "unableToLoadPlaylist": "Hindi Ma-load ang Playlist",
       "unableToRespond": "Hindi ma-{} ang assignment. Pakisubukan muli.",
@@ -432,18 +470,46 @@
       "allYears": "Lahat",
       "backToGiving": "Bumalik sa Pagbibigay",
       "donorNumber": "Numero ng Donor:",
+      "every": {
+        "day": "Tuwing {} araw",
+        "dayOne": "Araw-araw",
+        "month": "Tuwing {} buwan",
+        "monthOne": "Buwan-buwan",
+        "week": "Tuwing {} linggo",
+        "weekOne": "Linggo-linggo",
+        "year": "Tuwing {} taon",
+        "yearOne": "Taon-taon"
+      },
       "giftCount": "{} kaloob",
       "giftCountOne": "{} kaloob",
       "give": "Magbigay",
       "manageTitle": "Mga paulit-ulit na kaloob at paraan ng pagbabayad",
+      "methods": {
+        "Card": "Card",
+        "Cash": "Pera",
+        "Check": "Tseke",
+        "In-Kind": "Sa Anyong Gamit"
+      },
       "noPaymentMethods": "Walang naka-save na paraan ng pagbabayad.",
       "noRecurring": "Walang paulit-ulit na kaloob.",
       "paymentMethods": "Mga paraan ng pagbabayad",
       "pendingCount": "{} nakabinbin",
       "repeatLastGift": "Ulitin ang huling kaloob",
+      "statementAmount": "Halaga",
+      "statementDetails": "Mga Detalye ng Kontribusyon:",
       "statementDisclaimer": "Ang {churchName} ay isang rehistradong non-profit na organisasyon. Walang ibinigay na kalakal o serbisyo kapalit ng mga kaloob na ito maliban sa mga di-nahahawakang espirituwal na pakinabang.",
+      "statementFund": "Pondo",
+      "statementFunds": "Mga Pondo:",
+      "statementIssued": "Inisyu: {}",
+      "statementMemo": "Tala",
+      "statementMethod": "Paraan",
       "statementNote": "Binubuod ng statement na ito ang lahat ng kaloob na natanggap ng {churchName} noong {year}.",
       "statementNoteLabel": "Paalala:",
+      "statementPeriod": "Panahon: {start} - {end}",
+      "statementPeriodYear": "Panahon: Ene 1 - Dis 31, {year}",
+      "statementSummary": "Buod ng Pahayag:",
+      "statementTitle": "Taunang Pahayag ng Pagbibigay para sa {year}",
+      "statementTotal": "Kabuuang Kontribusyon:",
       "statementUnavailable": "Hindi available ang giving statement na ito. Makipag-ugnayan sa iyong simbahan para sa kopya.",
       "taxId": "Numero ng Buwis:",
       "years": "Mga taon"
@@ -662,6 +728,7 @@
       "you": "Ikaw",
       "yourGroups": "Iyong mga grupo"
     },
+    "hoursShort": "{} oras",
     "inbox": {
       "backToInbox": "Bumalik sa Inbox",
       "earlier": "Mas maaga",
@@ -748,6 +815,7 @@
       "errResendFailed": "Hindi naipadalang muli ang code.",
       "errSetPassword": "Hindi ma-set ang password.",
       "errSetPasswordRetry": "Hindi ma-set ang password. Humiling ng bagong code.",
+      "errTooManyRequests": "Napakaraming kahilingan",
       "errValidEmail": "Pakilagay ang isang valid na email address.",
       "forgotPassword": "Nakalimutan ang password?",
       "foundRecordAfter": ". Kumpletuhin ang pagpaparehistro para ma-link ang iyong account.",
@@ -829,11 +897,21 @@
       "title": "Ako",
       "upcoming": "Paparating"
     },
+    "membershipStatuses": {
+      "Deceased": "Pumanaw",
+      "Guest": "Bisita",
+      "Inactive": "Hindi Aktibo",
+      "Member": "Miyembro",
+      "Regular Attendee": "Regular na Dumadalo",
+      "Staff": "Kawani",
+      "Visitor": "Bisita"
+    },
     "messages": {
       "composeEmpty": "Maghanap ng tao para magsimula ng usapan.",
       "composeLede": "Pumili ng isang tao mula sa directory",
       "matches": "Mga tugma",
       "new": "Bago",
+      "newPrivateBody": "Nakatanggap ka ng bagong pribadong mensahe.",
       "noConversationMatches": "Walang usapang tumutugma sa iyong paghahanap.",
       "noMatches": "Walang nahanap na tugma.",
       "recent": "Kamakailan",
@@ -925,11 +1003,16 @@
     },
     "now": "ngayon",
     "plans": {
+      "action": "Aksyon",
+      "actionContent": "Nilalaman ng Aksyon",
       "album": "Album",
       "artist": "Artist",
       "audioTracks": "Mga audio track",
       "audioUnsupported": "Hindi suportado ng iyong browser ang pag-play ng audio.",
       "close": "Isara",
+      "contentLoadFailed": "Hindi na-load ang nilalaman",
+      "contentNotFound": "Hindi nahanap ang nilalaman sa tinukoy na path",
+      "contentPreview": "Preview ng Nilalaman",
       "deleteBlockout": "Burahin ang blockout",
       "deleteBlockoutTitle": "Burahin ang blockout date?",
       "endDate": "Petsa ng pagtatapos",
@@ -938,17 +1021,26 @@
       "keys": "Keys",
       "language": "Wika",
       "length": "Haba",
+      "lessonContent": "Nilalaman ng Aralin",
+      "lessonSection": "Seksyon ng Aralin",
       "links": "Mga Link",
       "lyrics": "Liriko",
       "meter": "Meter",
       "noContent": "Walang content na ipakita.",
       "noPreviewItem": "Walang available na preview para sa item na ito.",
       "noTextContent": "Walang text content na ipakita.",
+      "preview": "Preview",
+      "previewFailed": "Hindi ma-load ang preview. Maaaring kailangang mag-sign in para sa nilalaman o pansamantala itong hindi available.",
       "previewNotAvailable": "Hindi available ang preview para sa content na ito.",
       "previewNotAvailableSection": "Hindi available ang preview para sa section na ito.",
+      "providerLoadFailed": "Hindi ma-load ang nilalaman mula sa provider",
+      "providerNotFound": "Hindi nahanap ang provider na {}",
       "releaseDate": "Petsa ng Release",
       "sequence": "Pagkakasunod-sunod",
-      "startDate": "Petsa ng simula"
+      "songDetails": "Mga Detalye ng Awit",
+      "startDate": "Petsa ng simula",
+      "untitledPlan": "Planong walang pamagat",
+      "videoUnsupported": "Hindi sinusuportahan ng iyong browser ang pag-play ng video."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Apelyido",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Live na Pagsamba",
       "loading": "Naglo-load...",
       "loadingForm": "Naglo-load ng donation form...",
       "membersOnly": "Mga Miyembro Lamang",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Naka-block ang mga notipikasyon sa mga setting ng browser.",
+        "installRequired": "I-install ang app na ito sa home screen para makumpleto ng Safari ang pagrehistro sa push.",
+        "noKey": "Hindi available ang pampublikong key para sa push, kaya hindi pa mairerehistro ang device na ito.",
+        "noPermission": "Hindi pa naibibigay ang pahintulot para sa mga notipikasyon.",
+        "noServiceWorker": "Walang nakarehistrong service worker sa device na ito.",
+        "noSubscription": "Naibigay na ang pahintulot para sa mga notipikasyon, pero hindi gumawa ang browser ng subscription para sa device.",
+        "notEnrolled": "May subscription na ang device, pero hindi nakumpleto ang pagrehistro sa server."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Sarado na ang pagpaparehistro para sa kaganapang ito.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "kahapon"
   },
+  "notFoundPage": {
+    "body": "Hindi namin mahanap ang pahinang hinahanap mo.",
+    "bodyChurch": "Hindi namin mahanap ang pahinang hinahanap mo sa site ng {}.",
+    "home": "Home",
+    "returnHome": "Bumalik sa home",
+    "returnTo": "Bumalik sa {}",
+    "title": "Hindi nahanap ang pahina"
+  },
   "pageSlug": {
     "achInstructions": "Mga Tagubilin para sa ACH Payment",
     "bible": "Bibliya",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Nakarehistro ka na para sa event na ito.",
       "emailRequired": "Kailangan ang email para sa guest registration.",
+      "eventFull": "Hindi sapat ang natitirang puwesto para sa lahat ng inirerehistro mo.",
       "memberAlreadyRegistered": "May isang taong pinili mo na nakarehistro na para sa event na ito.",
       "memberNamesRequired": "Kailangan ang pangalan at apelyido para sa bawat karagdagang miyembro.",
       "namesRequired": "Kailangan ang pangalan at apelyido.",
+      "notEnoughSpots": "Natitirang puwesto: {0}. Nagrerehistro ka ng {1} tao. Mag-alis ng isa para magpatuloy.",
       "registrationFailed": "Nabigo ang pagpaparehistro. Maaaring puno na ang event o sarado na ang pagpaparehistro.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} na puwesto ang napuno",
+    "spotsLeft": "Natitirang puwesto: {}",
     "spotsWord": "spots filled",
     "status": "Status",
+    "statuses": {
+      "cancelled": "kinansela",
+      "confirmed": "kumpirmado",
+      "pending": "nakabinbin",
+      "waitlisted": "nasa waitlist"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Natitirang puwesto: {0}. Nagrerehistro ka ng {1} tao, kaya mapupunta sa waitlist ang buong grupo mo."
     },
     "you": "You",
     "youAreRegistered": "Naka-rehistro ka para sa",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Pakilagay ang buong pangalan",
+      "hostChat": "Chat ng mga Host",
       "message": "Mensahe",
       "namePlaceholder": "Juan Dela Cruz",
       "oneAttendee": "1 attendee",

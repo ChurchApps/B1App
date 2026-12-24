@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Yazar: {}",
     "category": "Kategori",
+    "forMembers": "Üyeler için",
+    "members": "Üyeler",
+    "membersOnly": "Bu gönderi kilise üyeleri içindir",
     "moreIn": "{} kategorisinde daha fazlası",
     "newerPosts": "Daha yeni yazılar",
+    "noAccess": "Bu gönderiye erişiminiz yok",
     "noPosts": "Henüz yazı yok",
     "olderPosts": "Daha eski yazılar",
+    "staff": "Personel",
     "tag": "Etiket"
+  },
+  "campaign": {
+    "beyondPledged": "Taahhüdün üzerinde",
+    "fulfilled": "Tamamlandı",
+    "inProgress": "Devam ediyor",
+    "makePledge": "Taahhütte Bulun",
+    "myPledge": "Taahhüdünüz: {0} • verilen: {1}",
+    "notStarted": "Başlamadı",
+    "pledgeAmount": "Taahhüt Tutarı",
+    "pledgeIntro": "Bu kampanyaya vermeyi düşündüğünüz tutarı taahhüt edin.",
+    "progress": "Verilen: {0} • taahhüt edilen: {1}",
+    "progressWithGoal": "Verilen: {0}, hedef: {1} • taahhüt edilen: {2}",
+    "updatePledge": "Taahhüdü Güncelle"
   },
   "cascadingMenus": {
     "collapseMenu": "{} menüsünü daralt",
@@ -43,6 +61,11 @@
         "Unspecified": "Belirtilmemiş"
       },
       "grade": "Sınıf",
+      "grades": {
+        "Graduated": "Mezun",
+        "K": "Anaokulu",
+        "PreK": "Kreş"
+      },
       "householdRole": "Hanedeki Rolü",
       "householdRoles": {
         "Child": "Çocuk",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "{} yüklenirken erişim reddedildi",
     "cancel": "İptal",
     "close": "Kapat",
     "date": "Tarih",
     "pleaseWait": "Lütfen Bekleyin",
     "save": "Kaydet",
+    "serverError": "{} yüklenirken sunucu hatası oluştu",
     "update": "Güncelle"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Tekrar Doldur",
-    "formSubmitted": "Formunuz başarıyla gönderildi."
+    "formSubmitted": "Formunuz başarıyla gönderildi.",
+    "goToItem": "Öğeye git: {0} / {1}",
+    "noCalendar": "Takvim seçilmedi. Lütfen bu öğeyi yapılandırın."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Üye Portalı",
     "openNav": "Gezinme menüsünü aç",
+    "skipToContent": "İçeriğe geç",
     "userMenu": "Kullanıcı menüsü"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Görevler"
     },
     "community": {
+      "householdCount": "{} hane",
+      "householdCountOne": "1 hane",
+      "householdNotFound": "Hane bulunamadı",
+      "households": "Haneler",
+      "listBy": "Listeleme ölçütü",
+      "people": "Kişiler",
       "peopleCount": "{} kişi",
       "peopleCountOne": "1 kişi",
       "searchByName": "Ada göre ara"
@@ -205,6 +239,7 @@
       "back": "Geri",
       "backToDashboard": "Panele dön",
       "darkMode": "Koyu Mod",
+      "dateAtTime": "{0}, {1}",
       "detailViewDescription": "'{}' için detay görünümü henüz mevcut değil.",
       "detailViewTitle": "{} detayı",
       "editProfile": "Profili Düzenle",
@@ -255,6 +290,7 @@
       "yourGroups": "Gruplarınız",
       "youreServing": "Hizmet ediyorsunuz"
     },
+    "daysShort": "{} g",
     "details": {
       "about": "Hakkında",
       "accept": "Kabul Et",
@@ -402,6 +438,8 @@
       "text": "Mesaj",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Bir mesaj yazın…",
+      "unableToAccept": "Görev kabul edilemedi. Lütfen tekrar deneyin.",
+      "unableToDecline": "Görev reddedilemedi. Lütfen tekrar deneyin.",
       "unableToLoadMessages": "Mesajlar yüklenemedi.",
       "unableToLoadPlaylist": "Oynatma Listesi Yüklenemedi",
       "unableToRespond": "Görev {} işlemi yapılamadı. Lütfen tekrar deneyin.",
@@ -432,18 +470,46 @@
       "allYears": "Tümü",
       "backToGiving": "Bağışa dön",
       "donorNumber": "Bağışçı Numarası:",
+      "every": {
+        "day": "{} günde bir",
+        "dayOne": "Her gün",
+        "month": "{} ayda bir",
+        "monthOne": "Her ay",
+        "week": "{} haftada bir",
+        "weekOne": "Her hafta",
+        "year": "{} yılda bir",
+        "yearOne": "Her yıl"
+      },
       "giftCount": "{} bağış",
       "giftCountOne": "{} bağış",
       "give": "Bağış yap",
       "manageTitle": "Düzenli bağışlar ve ödeme yöntemleri",
+      "methods": {
+        "Card": "Kart",
+        "Cash": "Nakit",
+        "Check": "Çek",
+        "In-Kind": "Ayni"
+      },
       "noPaymentMethods": "Kayıtlı ödeme yöntemi yok.",
       "noRecurring": "Düzenli bağış yok.",
       "paymentMethods": "Ödeme yöntemleri",
       "pendingCount": "{} beklemede",
       "repeatLastGift": "Son bağışı tekrarla",
+      "statementAmount": "Tutar",
+      "statementDetails": "Katkı Ayrıntıları:",
       "statementDisclaimer": "{churchName} kayıtlı bir kâr amacı gütmeyen kuruluştur. Bu bağışlar karşılığında, maddi olmayan dini faydalar dışında hiçbir mal veya hizmet sağlanmamıştır.",
+      "statementFund": "Fon",
+      "statementFunds": "Fonlar:",
+      "statementIssued": "Düzenlenme tarihi: {}",
+      "statementMemo": "Açıklama",
+      "statementMethod": "Yöntem",
       "statementNote": "Bu döküm, {churchName} tarafından {year} yılında alınan tüm bağışları özetler.",
       "statementNoteLabel": "Not:",
+      "statementPeriod": "Dönem: {start} - {end}",
+      "statementPeriodYear": "Dönem: 1 Oca - 31 Ara {year}",
+      "statementSummary": "Döküm Özeti:",
+      "statementTitle": "{year} Yıllık Bağış Dökümü",
+      "statementTotal": "Toplam Katkı:",
       "statementUnavailable": "Bu bağış dökümü mevcut değil. Bir kopya için kilisenizle iletişime geçin.",
       "taxId": "Vergi Kimlik No:",
       "years": "Yıllar"
@@ -662,6 +728,7 @@
       "you": "Siz",
       "yourGroups": "Gruplarınız"
     },
+    "hoursShort": "{} sa",
     "inbox": {
       "backToInbox": "Gelen Kutusuna dön",
       "earlier": "Daha önce",
@@ -748,6 +815,7 @@
       "errResendFailed": "Kod yeniden gönderilemedi.",
       "errSetPassword": "Şifre ayarlanamadı.",
       "errSetPasswordRetry": "Şifre ayarlanamadı. Lütfen yeni bir kod isteyin.",
+      "errTooManyRequests": "Çok fazla istek",
       "errValidEmail": "Lütfen geçerli bir e-posta adresi girin.",
       "forgotPassword": "Şifrenizi mi unuttunuz?",
       "foundRecordAfter": ". Hesabınızı bağlamak için kaydı tamamlayın.",
@@ -829,11 +897,21 @@
       "title": "Ben",
       "upcoming": "Yaklaşan"
     },
+    "membershipStatuses": {
+      "Deceased": "Vefat etmiş",
+      "Guest": "Misafir",
+      "Inactive": "Pasif",
+      "Member": "Üye",
+      "Regular Attendee": "Düzenli Katılımcı",
+      "Staff": "Personel",
+      "Visitor": "Ziyaretçi"
+    },
     "messages": {
       "composeEmpty": "Sohbet başlatmak için bir kişi arayın.",
       "composeLede": "Rehberden birini seçin",
       "matches": "Eşleşmeler",
       "new": "Yeni",
+      "newPrivateBody": "Yeni bir özel mesaj aldınız.",
       "noConversationMatches": "Aramanızla eşleşen sohbet yok.",
       "noMatches": "Eşleşme bulunamadı.",
       "recent": "Son",
@@ -925,11 +1003,16 @@
     },
     "now": "şimdi",
     "plans": {
+      "action": "Eylem",
+      "actionContent": "Eylem İçeriği",
       "album": "Albüm",
       "artist": "Sanatçı",
       "audioTracks": "Ses parçaları",
       "audioUnsupported": "Tarayıcınız ses oynatmayı desteklemiyor.",
       "close": "Kapat",
+      "contentLoadFailed": "İçerik yüklenemedi",
+      "contentNotFound": "Belirtilen yolda içerik bulunamadı",
+      "contentPreview": "İçerik Önizlemesi",
       "deleteBlockout": "Engelleme tarihini sil",
       "deleteBlockoutTitle": "Engelleme tarihi silinsin mi?",
       "endDate": "Bitiş tarihi",
@@ -938,17 +1021,26 @@
       "keys": "Tonlar",
       "language": "Dil",
       "length": "Uzunluk",
+      "lessonContent": "Ders İçeriği",
+      "lessonSection": "Ders Bölümü",
       "links": "Bağlantılar",
       "lyrics": "Sözler",
       "meter": "Ölçü",
       "noContent": "Görüntülenecek içerik yok.",
       "noPreviewItem": "Bu öğe için önizleme mevcut değil.",
       "noTextContent": "Görüntülenecek metin içeriği yok.",
+      "preview": "Önizleme",
+      "previewFailed": "Önizleme yüklenemedi. İçerik oturum açmayı gerektiriyor veya geçici olarak kullanılamıyor olabilir.",
       "previewNotAvailable": "Bu içerik için önizleme mevcut değil.",
       "previewNotAvailableSection": "Bu bölüm için önizleme mevcut değil.",
+      "providerLoadFailed": "İçerik sağlayıcıdan yüklenemedi",
+      "providerNotFound": "{} sağlayıcısı bulunamadı",
       "releaseDate": "Yayın Tarihi",
       "sequence": "Sıra",
-      "startDate": "Başlangıç tarihi"
+      "songDetails": "Şarkı Detayları",
+      "startDate": "Başlangıç tarihi",
+      "untitledPlan": "Adsız plan",
+      "videoUnsupported": "Tarayıcınız video oynatmayı desteklemiyor."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Soyad",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Canlı İbadet",
       "loading": "Yükleniyor...",
       "loadingForm": "Bağış formu yükleniyor...",
       "membersOnly": "Sadece Üyeler",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Bildirimler tarayıcı ayarlarında engellenmiş.",
+        "installRequired": "Safari'nin anlık bildirim kaydını tamamlayabilmesi için bu uygulamayı ana ekrana yükleyin.",
+        "noKey": "Anlık bildirim genel anahtarı kullanılamıyor, bu nedenle bu cihaz henüz kaydedilemiyor.",
+        "noPermission": "Bildirim izni henüz verilmedi.",
+        "noServiceWorker": "Bu cihazda service worker kaydı eksik.",
+        "noSubscription": "Bildirim izni verildi, ancak tarayıcı cihaz aboneliği oluşturmadı.",
+        "notEnrolled": "Cihaz aboneliği var, ancak sunucu kaydı tamamlanmadı."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Bu etkinlik için kayıt kapandı.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "dün"
   },
+  "notFoundPage": {
+    "body": "Aradığınız sayfayı bulamadık.",
+    "bodyChurch": "Aradığınız sayfayı şu sitede bulamadık: {}.",
+    "home": "Ana Sayfa",
+    "returnHome": "Ana sayfaya dön",
+    "returnTo": "Şuraya dön: {}",
+    "title": "Sayfa bulunamadı"
+  },
   "pageSlug": {
     "achInstructions": "ACH Ödeme Talimatları",
     "bible": "İncil",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Bu etkinliğe zaten kayıtlısınız.",
       "emailRequired": "Misafir kaydı için e-posta gereklidir.",
+      "eventFull": "Kaydettiğiniz herkes için yeterli yer kalmadı.",
       "memberAlreadyRegistered": "Seçtiğiniz bir kişi bu etkinliğe zaten kayıtlı.",
       "memberNamesRequired": "Her ek üye için ad ve soyad gereklidir.",
       "namesRequired": "Ad ve soyad gereklidir.",
+      "notEnoughSpots": "Kalan yer: {0}. {1} kişi kaydediyorsunuz. Devam etmek için birini çıkarın.",
       "registrationFailed": "Kayıt başarısız oldu. Etkinlik dolu olabilir veya kayıtlar kapanmış olabilir.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} yer doldu",
+    "spotsLeft": "Kalan yer: {}",
     "spotsWord": "spots filled",
     "status": "Durum",
+    "statuses": {
+      "cancelled": "iptal edildi",
+      "confirmed": "onaylandı",
+      "pending": "beklemede",
+      "waitlisted": "bekleme listesinde"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Kalan yer: {0}. {1} kişi kaydediyorsunuz, bu nedenle grubunuzun tamamı bekleme listesine alınacak."
     },
     "you": "You",
     "youAreRegistered": "Şuna kaydoldunuz:",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Lütfen tam adınızı girin",
+      "hostChat": "Sunucu Sohbeti",
       "message": "Mesaj",
       "namePlaceholder": "Ahmet Yılmaz",
       "oneAttendee": "1 katılımcı",

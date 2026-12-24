@@ -4,11 +4,29 @@
     "blog": "Tinklaraštis",
     "byAuthor": "Autorius: {}",
     "category": "Kategorija",
+    "forMembers": "Nariams",
+    "members": "Nariai",
+    "membersOnly": "Šis įrašas skirtas bažnyčios nariams",
     "moreIn": "Daugiau: {}",
     "newerPosts": "Naujesni įrašai",
+    "noAccess": "Neturite prieigos prie šio įrašo",
     "noPosts": "Įrašų dar nėra",
     "olderPosts": "Senesni įrašai",
+    "staff": "Darbuotojai",
     "tag": "Žyma"
+  },
+  "campaign": {
+    "beyondPledged": "Viršyta pažadėta suma",
+    "fulfilled": "Įvykdyta",
+    "inProgress": "Vykdoma",
+    "makePledge": "Pasižadėti",
+    "myPledge": "Pasižadėjote {0} • paaukota {1}",
+    "notStarted": "Nepradėta",
+    "pledgeAmount": "Pasižadėjimo suma",
+    "pledgeIntro": "Pasižadėkite sumą, kurią ketinate paaukoti šiai kampanijai.",
+    "progress": "Paaukota {0} • pasižadėta {1}",
+    "progressWithGoal": "Paaukota {0} iš {1} tikslo • pasižadėta {2}",
+    "updatePledge": "Atnaujinti pasižadėjimą"
   },
   "cascadingMenus": {
     "collapseMenu": "Sutraukti {} meniu",
@@ -43,6 +61,11 @@
         "Unspecified": "Nenurodyta"
       },
       "grade": "Klasė",
+      "grades": {
+        "Graduated": "Baigęs mokyklą",
+        "K": "Priešmokyklinė grupė",
+        "PreK": "Darželis"
+      },
       "householdRole": "Vaidmuo šeimoje",
       "householdRoles": {
         "Child": "Vaikas",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Prieiga uždrausta įkeliant {}",
     "cancel": "Atšaukti",
     "close": "Uždaryti",
     "date": "Data",
     "pleaseWait": "Palaukite",
     "save": "Išsaugoti",
+    "serverError": "Serverio klaida įkeliant {}",
     "update": "Atnaujinti"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Pildyti iš naujo",
-    "formSubmitted": "Jūsų forma sėkmingai pateikta."
+    "formSubmitted": "Jūsų forma sėkmingai pateikta.",
+    "goToItem": "Eiti į elementą {0} iš {1}",
+    "noCalendar": "Nepasirinktas joks kalendorius. Sukonfigūruokite šį elementą."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Narių portalas",
     "openNav": "Atidaryti navigacijos meniu",
+    "skipToContent": "Pereiti prie turinio",
     "userMenu": "Vartotojo meniu"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Užduotys"
     },
     "community": {
+      "householdCount": "Namų ūkių: {}",
+      "householdCountOne": "1 namų ūkis",
+      "householdNotFound": "Namų ūkis nerastas",
+      "households": "Namų ūkiai",
+      "listBy": "Rodyti pagal",
+      "people": "Žmonės",
       "peopleCount": "Žmonių: {}",
       "peopleCountOne": "1 žmogus",
       "searchByName": "Ieškoti pagal vardą"
@@ -205,6 +239,7 @@
       "back": "Atgal",
       "backToDashboard": "Atgal į skydelį",
       "darkMode": "Tamsus režimas",
+      "dateAtTime": "{0}, {1}",
       "detailViewDescription": "Detalus '{}' rodinys dar nepasiekiamas.",
       "detailViewTitle": "{} informacija",
       "editProfile": "Redaguoti profilį",
@@ -255,6 +290,7 @@
       "yourGroups": "Jūsų grupės",
       "youreServing": "Jūs tarnaujate"
     },
+    "daysShort": "{} d.",
     "details": {
       "about": "Apie",
       "accept": "Priimti",
@@ -402,6 +438,8 @@
       "text": "Tekstas",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Rašykite žinutę…",
+      "unableToAccept": "Nepavyko priimti paskyrimo. Bandykite dar kartą.",
+      "unableToDecline": "Nepavyko atmesti paskyrimo. Bandykite dar kartą.",
       "unableToLoadMessages": "Nepavyko įkelti žinučių.",
       "unableToLoadPlaylist": "Nepavyko įkelti grojaraščio",
       "unableToRespond": "Nepavyko {} paskyrimo. Bandykite dar kartą.",
@@ -432,18 +470,46 @@
       "allYears": "Visi",
       "backToGiving": "Atgal į aukojimą",
       "donorNumber": "Aukotojo numeris:",
+      "every": {
+        "day": "Kas {} d.",
+        "dayOne": "Kasdien",
+        "month": "Kas {} mėn.",
+        "monthOne": "Kas mėnesį",
+        "week": "Kas {} sav.",
+        "weekOne": "Kas savaitę",
+        "year": "Kas {} m.",
+        "yearOne": "Kasmet"
+      },
       "giftCount": "Aukų: {}",
       "giftCountOne": "{} auka",
       "give": "Aukoti",
       "manageTitle": "Periodinės aukos ir mokėjimo būdai",
+      "methods": {
+        "Card": "Kortelė",
+        "Cash": "Grynieji",
+        "Check": "Čekis",
+        "In-Kind": "Auka natūra"
+      },
       "noPaymentMethods": "Nėra išsaugotų mokėjimo būdų.",
       "noRecurring": "Nėra periodinių aukų.",
       "paymentMethods": "Mokėjimo būdai",
       "pendingCount": "Laukiama: {}",
       "repeatLastGift": "Pakartoti paskutinę auką",
+      "statementAmount": "Suma",
+      "statementDetails": "Aukų informacija:",
       "statementDisclaimer": "{churchName} yra registruota ne pelno organizacija. Mainais už šias aukas nebuvo suteikta jokių prekių ar paslaugų, išskyrus nematerialią religinę naudą.",
+      "statementFund": "Fondas",
+      "statementFunds": "Fondai:",
+      "statementIssued": "Išduota: {}",
+      "statementMemo": "Paskirtis",
+      "statementMethod": "Būdas",
       "statementNote": "Šioje ataskaitoje apibendrintos visos {churchName} {year} m. gautos aukos.",
       "statementNoteLabel": "Pastaba:",
+      "statementPeriod": "Laikotarpis: {start} - {end}",
+      "statementPeriodYear": "Laikotarpis: {year} m. sausio 1 d. - gruodžio 31 d.",
+      "statementSummary": "Ataskaitos santrauka:",
+      "statementTitle": "{year} m. metinė aukų ataskaita",
+      "statementTotal": "Iš viso aukų:",
       "statementUnavailable": "Ši aukų ataskaita nepasiekiama. Dėl kopijos kreipkitės į savo bažnyčią.",
       "taxId": "Mokesčių mokėtojo kodas:",
       "years": "Metai"
@@ -662,6 +728,7 @@
       "you": "Jūs",
       "yourGroups": "Jūsų grupės"
     },
+    "hoursShort": "{} val.",
     "inbox": {
       "backToInbox": "Atgal į gautuosius",
       "earlier": "Anksčiau",
@@ -748,6 +815,7 @@
       "errResendFailed": "Nepavyko išsiųsti kodo iš naujo.",
       "errSetPassword": "Nepavyko nustatyti slaptažodžio.",
       "errSetPasswordRetry": "Nepavyko nustatyti slaptažodžio. Paprašykite naujo kodo.",
+      "errTooManyRequests": "Per daug užklausų",
       "errValidEmail": "Įveskite galiojantį el. pašto adresą.",
       "forgotPassword": "Pamiršote slaptažodį?",
       "foundRecordAfter": " sistemoje. Užbaikite registraciją, kad susietumėte savo paskyrą.",
@@ -829,11 +897,21 @@
       "title": "Aš",
       "upcoming": "Būsimi"
     },
+    "membershipStatuses": {
+      "Deceased": "Miręs",
+      "Guest": "Svečias",
+      "Inactive": "Neaktyvus",
+      "Member": "Narys",
+      "Regular Attendee": "Nuolatinis lankytojas",
+      "Staff": "Darbuotojas",
+      "Visitor": "Lankytojas"
+    },
     "messages": {
       "composeEmpty": "Suraskite asmenį, kad pradėtumėte pokalbį.",
       "composeLede": "Pasirinkite ką nors iš katalogo",
       "matches": "Atitikmenys",
       "new": "Nauja",
+      "newPrivateBody": "Gavote naują asmeninę žinutę.",
       "noConversationMatches": "Paieškos atitinkančių pokalbių nėra.",
       "noMatches": "Atitikmenų nerasta.",
       "recent": "Naujausi",
@@ -925,11 +1003,16 @@
     },
     "now": "dabar",
     "plans": {
+      "action": "Veiksmas",
+      "actionContent": "Veiksmo turinys",
       "album": "Albumas",
       "artist": "Atlikėjas",
       "audioTracks": "Garso takeliai",
       "audioUnsupported": "Jūsų naršyklė nepalaiko garso atkūrimo.",
       "close": "Uždaryti",
+      "contentLoadFailed": "Nepavyko įkelti turinio",
+      "contentNotFound": "Nurodytu keliu turinys nerastas",
+      "contentPreview": "Turinio peržiūra",
       "deleteBlockout": "Ištrinti nepasiekiamumo datą",
       "deleteBlockoutTitle": "Ištrinti nepasiekiamumo datą?",
       "endDate": "Pabaigos data",
@@ -938,17 +1021,26 @@
       "keys": "Tonacijos",
       "language": "Kalba",
       "length": "Trukmė",
+      "lessonContent": "Pamokos turinys",
+      "lessonSection": "Pamokos dalis",
       "links": "Nuorodos",
       "lyrics": "Žodžiai",
       "meter": "Metras",
       "noContent": "Nėra ką rodyti.",
       "noPreviewItem": "Šiam elementui peržiūra nepasiekiama.",
       "noTextContent": "Tekstinio turinio nėra.",
+      "preview": "Peržiūra",
+      "previewFailed": "Nepavyko įkelti peržiūros. Gali reikėti prisijungti arba turinys laikinai nepasiekiamas.",
       "previewNotAvailable": "Šio turinio peržiūra nepasiekiama.",
       "previewNotAvailableSection": "Šios skilties peržiūra nepasiekiama.",
+      "providerLoadFailed": "Nepavyko įkelti turinio iš teikėjo",
+      "providerNotFound": "Teikėjas {} nerastas",
       "releaseDate": "Išleidimo data",
       "sequence": "Eiliškumas",
-      "startDate": "Pradžios data"
+      "songDetails": "Dainos informacija",
+      "startDate": "Pradžios data",
+      "untitledPlan": "Planas be pavadinimo",
+      "videoUnsupported": "Jūsų naršyklė nepalaiko vaizdo įrašų atkūrimo."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Pavardė",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Tiesioginės pamaldos",
       "loading": "Įkeliama...",
       "loadingForm": "Įkeliama aukos forma...",
       "membersOnly": "Tik nariams",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Pranešimai užblokuoti naršyklės nustatymuose.",
+        "installRequired": "Įdiekite šią programėlę pradžios ekrane, kad „Safari“ galėtų užbaigti pranešimų registraciją.",
+        "noKey": "Viešasis pranešimų raktas nepasiekiamas, todėl šio įrenginio dar negalima užregistruoti.",
+        "noPermission": "Leidimas siųsti pranešimus dar nesuteiktas.",
+        "noServiceWorker": "Šiame įrenginyje trūksta „service worker“ registracijos.",
+        "noSubscription": "Leidimas siųsti pranešimus suteiktas, bet naršyklė nesukūrė įrenginio prenumeratos.",
+        "notEnrolled": "Įrenginio prenumerata yra, bet registracija serveryje nebaigta."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registracija į šį renginį baigėsi.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "vakar"
   },
+  "notFoundPage": {
+    "body": "Nepavyko rasti puslapio, kurio ieškojote.",
+    "bodyChurch": "Nepavyko rasti puslapio, kurio ieškojote, šioje svetainėje: {}.",
+    "home": "Pradžia",
+    "returnHome": "Grįžti į pradžią",
+    "returnTo": "Grįžti į {}",
+    "title": "Puslapis nerastas"
+  },
   "pageSlug": {
     "achInstructions": "ACH mokėjimo instrukcijos",
     "bible": "Biblija",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Jūs jau užsiregistravote į šį renginį.",
       "emailRequired": "Svečio registracijai privalomas el. paštas.",
+      "eventFull": "Neužtenka laisvų vietų visiems, kuriuos registruojate.",
       "memberAlreadyRegistered": "Kažkas, ką pasirinkote, jau užsiregistravęs į šį renginį.",
       "memberNamesRequired": "Kiekvienam papildomam nariui privalomi vardas ir pavardė.",
       "namesRequired": "Vardas ir pavardė privalomi.",
+      "notEnoughSpots": "Liko vietų: {0}. Registruojamų žmonių: {1}. Norėdami tęsti, ką nors pašalinkite.",
       "registrationFailed": "Registracija nepavyko. Galbūt įvykis pilnas arba registracija uždaryta.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} vietų užimta",
+    "spotsLeft": "Liko vietų: {}",
     "spotsWord": "spots filled",
     "status": "Būsena",
+    "statuses": {
+      "cancelled": "atšaukta",
+      "confirmed": "patvirtinta",
+      "pending": "laukiama",
+      "waitlisted": "laukiančiųjų sąraše"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Liko vietų: {0}. Registruojamų žmonių: {1}, todėl visa jūsų grupė bus įtraukta į laukiančiųjų sąrašą."
     },
     "you": "You",
     "youAreRegistered": "Jūs užregistruoti į",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "jaustukas",
       "enterFullName": "Įveskite pilną vardą",
+      "hostChat": "Vedėjų pokalbis",
       "message": "Žinutė",
       "namePlaceholder": "Jonas Jonaitis",
       "oneAttendee": "1 dalyvis",

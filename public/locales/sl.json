@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Avtor: {}",
     "category": "Kategorija",
+    "forMembers": "Za člane",
+    "members": "Člani",
+    "membersOnly": "Ta objava je za člane cerkve",
     "moreIn": "Več v kategoriji {}",
     "newerPosts": "Novejše objave",
+    "noAccess": "Nimate dostopa do te objave",
     "noPosts": "Še ni objav",
     "olderPosts": "Starejše objave",
+    "staff": "Osebje",
     "tag": "Oznaka"
+  },
+  "campaign": {
+    "beyondPledged": "Več od obljubljenega",
+    "fulfilled": "Izpolnjeno",
+    "inProgress": "V teku",
+    "makePledge": "Dajte obljubo",
+    "myPledge": "Obljubili ste {0} • darovano {1}",
+    "notStarted": "Ni začeto",
+    "pledgeAmount": "Znesek obljube",
+    "pledgeIntro": "Obljubite znesek, ki ga nameravate darovati za to kampanjo.",
+    "progress": "Darovano {0} • obljubljeno {1}",
+    "progressWithGoal": "Darovano {0} od cilja {1} • obljubljeno {2}",
+    "updatePledge": "Posodobi obljubo"
   },
   "cascadingMenus": {
     "collapseMenu": "Strni meni {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Neopredeljeno"
       },
       "grade": "Razred",
+      "grades": {
+        "Graduated": "Zaključeno šolanje",
+        "K": "Predšolski razred",
+        "PreK": "Vrtec"
+      },
       "householdRole": "Vloga v gospodinjstvu",
       "householdRoles": {
         "Child": "Otrok",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Dostop zavrnjen pri nalaganju {}",
     "cancel": "Prekliči",
     "close": "Zapri",
     "date": "Datum",
     "pleaseWait": "Počakajte",
     "save": "Shrani",
+    "serverError": "Napaka strežnika pri nalaganju {}",
     "update": "Posodobi"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Izpolni znova",
-    "formSubmitted": "Vaš obrazec je bil uspešno oddan."
+    "formSubmitted": "Vaš obrazec je bil uspešno oddan.",
+    "goToItem": "Pojdi na element {0} od {1}",
+    "noCalendar": "Izbran ni noben koledar. Nastavite ta element."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Portal za člane",
     "openNav": "Odpri navigacijski meni",
+    "skipToContent": "Preskoči na vsebino",
     "userMenu": "Uporabniški meni"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Naloge"
     },
     "community": {
+      "householdCount": "Gospodinjstva: {}",
+      "householdCountOne": "1 gospodinjstvo",
+      "householdNotFound": "Gospodinjstva ni mogoče najti",
+      "households": "Gospodinjstva",
+      "listBy": "Prikaži po",
+      "people": "Ljudje",
       "peopleCount": "{} oseb",
       "peopleCountOne": "1 oseba",
       "searchByName": "Iskanje po imenu"
@@ -205,6 +239,7 @@
       "back": "Nazaj",
       "backToDashboard": "Nazaj na nadzorno ploščo",
       "darkMode": "Temni način",
+      "dateAtTime": "{0} ob {1}",
       "detailViewDescription": "Pogled podrobnosti za '{}' še ni na voljo.",
       "detailViewTitle": "Podrobnosti {}",
       "editProfile": "Uredi profil",
@@ -255,6 +290,7 @@
       "yourGroups": "Vaše skupine",
       "youreServing": "Služite"
     },
+    "daysShort": "{} d",
     "details": {
       "about": "O skupini",
       "accept": "Sprejmi",
@@ -402,6 +438,8 @@
       "text": "SMS",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Vnesite sporočilo…",
+      "unableToAccept": "Dodelitve ni bilo mogoče sprejeti. Poskusite znova.",
+      "unableToDecline": "Dodelitve ni bilo mogoče zavrniti. Poskusite znova.",
       "unableToLoadMessages": "Sporočil ni mogoče naložiti.",
       "unableToLoadPlaylist": "Seznama predvajanja ni mogoče naložiti",
       "unableToRespond": "Naloge ni mogoče {}. Poskusite znova.",
@@ -432,18 +470,46 @@
       "allYears": "Vse",
       "backToGiving": "Nazaj na darovanje",
       "donorNumber": "Številka darovalca:",
+      "every": {
+        "day": "Na {} dni",
+        "dayOne": "Vsak dan",
+        "month": "Na {} mes.",
+        "monthOne": "Vsak mesec",
+        "week": "Na {} ted.",
+        "weekOne": "Vsak teden",
+        "year": "Na {} let",
+        "yearOne": "Vsako leto"
+      },
       "giftCount": "Število darov: {}",
       "giftCountOne": "{} dar",
       "give": "Daruj",
       "manageTitle": "Ponavljajoči se darovi in načini plačila",
+      "methods": {
+        "Card": "Kartica",
+        "Cash": "Gotovina",
+        "Check": "Ček",
+        "In-Kind": "V naravi"
+      },
       "noPaymentMethods": "Ni shranjenih načinov plačila.",
       "noRecurring": "Ni ponavljajočih se darov.",
       "paymentMethods": "Načini plačila",
       "pendingCount": "V obdelavi: {}",
       "repeatLastGift": "Ponovi zadnji dar",
+      "statementAmount": "Znesek",
+      "statementDetails": "Podrobnosti prispevkov:",
       "statementDisclaimer": "{churchName} je registrirana neprofitna organizacija. V zameno za te prispevke niso bili zagotovljeni nobeni izdelki ali storitve, razen nematerialnih verskih koristi.",
+      "statementFund": "Sklad",
+      "statementFunds": "Skladi:",
+      "statementIssued": "Izdano: {}",
+      "statementMemo": "Opomba",
+      "statementMethod": "Način",
       "statementNote": "To poročilo povzema vse prispevke za {churchName}, prejete v letu {year}.",
       "statementNoteLabel": "Opomba:",
+      "statementPeriod": "Obdobje: {start} - {end}",
+      "statementPeriodYear": "Obdobje: 1. jan. - 31. dec. {year}",
+      "statementSummary": "Povzetek izpiska:",
+      "statementTitle": "Letni izpisek darovanja za leto {year}",
+      "statementTotal": "Skupaj prispevki:",
       "statementUnavailable": "To poročilo o darovih ni na voljo. Za kopijo se obrnite na svojo cerkev.",
       "taxId": "Davčna številka:",
       "years": "Leta"
@@ -662,6 +728,7 @@
       "you": "Vi",
       "yourGroups": "Vaše skupine"
     },
+    "hoursShort": "{} h",
     "inbox": {
       "backToInbox": "Nazaj na prejeto",
       "earlier": "Prej",
@@ -748,6 +815,7 @@
       "errResendFailed": "Kode ni bilo mogoče znova poslati.",
       "errSetPassword": "Gesla ni bilo mogoče nastaviti.",
       "errSetPasswordRetry": "Gesla ni bilo mogoče nastaviti. Zahtevajte novo kodo.",
+      "errTooManyRequests": "Preveč zahtev",
       "errValidEmail": "Vnesite veljaven e-poštni naslov.",
       "forgotPassword": "Ste pozabili geslo?",
       "foundRecordAfter": ". Dokončajte registracijo, da povežete svoj račun.",
@@ -829,11 +897,21 @@
       "title": "Jaz",
       "upcoming": "Prihajajoči"
     },
+    "membershipStatuses": {
+      "Deceased": "Pokojni",
+      "Guest": "Gost",
+      "Inactive": "Neaktiven",
+      "Member": "Član",
+      "Regular Attendee": "Redni obiskovalec",
+      "Staff": "Osebje",
+      "Visitor": "Obiskovalec"
+    },
     "messages": {
       "composeEmpty": "Poiščite osebo, da začnete pogovor.",
       "composeLede": "Izberite nekoga iz imenika",
       "matches": "Zadetki",
       "new": "Novo",
+      "newPrivateBody": "Prejeli ste novo zasebno sporočilo.",
       "noConversationMatches": "Noben pogovor se ne ujema z vašim iskanjem.",
       "noMatches": "Ni zadetkov.",
       "recent": "Nedavno",
@@ -925,11 +1003,16 @@
     },
     "now": "zdaj",
     "plans": {
+      "action": "Dejanje",
+      "actionContent": "Vsebina dejanja",
       "album": "Album",
       "artist": "Izvajalec",
       "audioTracks": "Zvočne sledi",
       "audioUnsupported": "Vaš brskalnik ne podpira predvajanja zvoka.",
       "close": "Zapri",
+      "contentLoadFailed": "Vsebine ni bilo mogoče naložiti",
+      "contentNotFound": "Vsebine na navedeni poti ni mogoče najti",
+      "contentPreview": "Predogled vsebine",
       "deleteBlockout": "Izbriši blokiran datum",
       "deleteBlockoutTitle": "Izbriši blokiran datum?",
       "endDate": "Končni datum",
@@ -938,17 +1021,26 @@
       "keys": "Toni",
       "language": "Jezik",
       "length": "Dolžina",
+      "lessonContent": "Vsebina lekcije",
+      "lessonSection": "Del lekcije",
       "links": "Povezave",
       "lyrics": "Besedilo",
       "meter": "Takt",
       "noContent": "Ni vsebine za prikaz.",
       "noPreviewItem": "Predogled za ta element ni na voljo.",
       "noTextContent": "Ni besedilne vsebine za prikaz.",
+      "preview": "Predogled",
+      "previewFailed": "Predogleda ni bilo mogoče naložiti. Vsebina morda zahteva prijavo ali začasno ni na voljo.",
       "previewNotAvailable": "Predogled ni na voljo za to vsebino.",
       "previewNotAvailableSection": "Predogled za ta razdelek ni na voljo.",
+      "providerLoadFailed": "Vsebine ponudnika ni bilo mogoče naložiti",
+      "providerNotFound": "Ponudnika {} ni mogoče najti",
       "releaseDate": "Datum izdaje",
       "sequence": "Zaporedje",
-      "startDate": "Začetni datum"
+      "songDetails": "Podrobnosti pesmi",
+      "startDate": "Začetni datum",
+      "untitledPlan": "Načrt brez naslova",
+      "videoUnsupported": "Vaš brskalnik ne podpira predvajanja videa."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Priimek",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Bogoslužje v živo",
       "loading": "Nalaganje...",
       "loadingForm": "Nalaganje obrazca za darovanje...",
       "membersOnly": "Samo člani",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Obvestila so blokirana v nastavitvah brskalnika.",
+        "installRequired": "Namestite to aplikacijo na začetni zaslon, da bo Safari lahko dokončal registracijo potisnih obvestil.",
+        "noKey": "Javni ključ za potisna obvestila ni na voljo, zato te naprave še ni mogoče registrirati.",
+        "noPermission": "Dovoljenje za obvestila še ni bilo dano.",
+        "noServiceWorker": "V tej napravi manjka registracija storitve service worker.",
+        "noSubscription": "Dovoljenje za obvestila je dano, vendar brskalnik ni ustvaril naročnine za napravo.",
+        "notEnrolled": "Naročnina naprave obstaja, vendar registracija na strežniku ni bila dokončana."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registracija za ta dogodek je zaprta.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "včeraj"
   },
+  "notFoundPage": {
+    "body": "Strani, ki ste jo iskali, ni bilo mogoče najti.",
+    "bodyChurch": "Strani, ki ste jo iskali, na spletnem mestu {} ni bilo mogoče najti.",
+    "home": "Domov",
+    "returnHome": "Nazaj na domačo stran",
+    "returnTo": "Nazaj na {}",
+    "title": "Strani ni mogoče najti"
+  },
   "pageSlug": {
     "achInstructions": "Navodila za plačilo ACH",
     "bible": "Sveto pismo",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Za ta dogodek ste že registrirani.",
       "emailRequired": "E-pošta je obvezna za registracijo gostov.",
+      "eventFull": "Ni dovolj prostih mest za vse, ki jih prijavljate.",
       "memberAlreadyRegistered": "Nekdo, ki ste ga izbrali, je za ta dogodek že registriran.",
       "memberNamesRequired": "Za vsakega dodatnega člana sta obvezna ime in priimek.",
       "namesRequired": "Ime in priimek sta obvezna.",
+      "notEnoughSpots": "Preostala mesta: {0}. Število oseb, ki jih prijavljate: {1}. Za nadaljevanje nekoga odstranite.",
       "registrationFailed": "Registracija ni uspela. Dogodek je morda poln ali pa je registracija zaprta.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} mest zasedenih",
+    "spotsLeft": "Preostala mesta: {}",
     "spotsWord": "spots filled",
     "status": "Stanje",
+    "statuses": {
+      "cancelled": "preklicano",
+      "confirmed": "potrjeno",
+      "pending": "v čakanju",
+      "waitlisted": "na čakalnem seznamu"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Preostala mesta: {0}. Število oseb, ki jih prijavljate: {1}, zato bo na čakalni seznam uvrščena celotna skupina."
     },
     "you": "You",
     "youAreRegistered": "Registrirani ste za",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Vnesite polno ime",
+      "hostChat": "Klepet gostiteljev",
       "message": "Sporočilo",
       "namePlaceholder": "Janez Novak",
       "oneAttendee": "1 udeleženec",
