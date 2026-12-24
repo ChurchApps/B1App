@@ -4,11 +4,29 @@
     "blog": "Blogi",
     "byAuthor": "Kirjoittaja: {}",
     "category": "Kategoria",
+    "forMembers": "Jäsenille",
+    "members": "Jäsenet",
+    "membersOnly": "Tämä julkaisu on seurakunnan jäsenille",
     "moreIn": "Lisää kategoriassa {}",
     "newerPosts": "Uudemmat julkaisut",
+    "noAccess": "Sinulla ei ole pääsyä tähän julkaisuun",
     "noPosts": "Ei vielä julkaisuja",
     "olderPosts": "Vanhemmat julkaisut",
+    "staff": "Henkilökunta",
     "tag": "Tunniste"
+  },
+  "campaign": {
+    "beyondPledged": "Yli luvatun",
+    "fulfilled": "Täytetty",
+    "inProgress": "Käynnissä",
+    "makePledge": "Tee lupaus",
+    "myPledge": "Lupasit {0} • annettu {1}",
+    "notStarted": "Ei aloitettu",
+    "pledgeAmount": "Lupaussumma",
+    "pledgeIntro": "Lupaa summa, jonka aiot antaa tähän kampanjaan.",
+    "progress": "Annettu {0} • luvattu {1}",
+    "progressWithGoal": "Annettu {0}, tavoite {1} • luvattu {2}",
+    "updatePledge": "Päivitä lupaus"
   },
   "cascadingMenus": {
     "collapseMenu": "Tiivistä valikko {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Ei määritetty"
       },
       "grade": "Luokka",
+      "grades": {
+        "Graduated": "Valmistunut",
+        "K": "Esikoulu",
+        "PreK": "Päiväkoti"
+      },
       "householdRole": "Rooli kotitaloudessa",
       "householdRoles": {
         "Child": "Lapsi",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Pääsy estetty ladattaessa kohdetta {}",
     "cancel": "Peruuta",
     "close": "Sulje",
     "date": "Päivämäärä",
     "pleaseWait": "Odota hetki",
     "save": "Tallenna",
+    "serverError": "Palvelinvirhe ladattaessa kohdetta {}",
     "update": "Päivitä"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Täytä uudelleen",
-    "formSubmitted": "Lomakkeesi on lähetetty onnistuneesti."
+    "formSubmitted": "Lomakkeesi on lähetetty onnistuneesti.",
+    "goToItem": "Siirry kohteeseen {0}/{1}",
+    "noCalendar": "Kalenteria ei ole valittu. Määritä tämä elementti."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Jäsenportaali",
     "openNav": "Avaa navigointivalikko",
+    "skipToContent": "Siirry sisältöön",
     "userMenu": "Käyttäjävalikko"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Tehtävät"
     },
     "community": {
+      "householdCount": "{} kotitaloutta",
+      "householdCountOne": "1 kotitalous",
+      "householdNotFound": "Kotitaloutta ei löytynyt",
+      "households": "Kotitaloudet",
+      "listBy": "Luetteloi",
+      "people": "Ihmiset",
       "peopleCount": "{} henkilöä",
       "peopleCountOne": "1 henkilö",
       "searchByName": "Hae nimellä"
@@ -205,6 +239,7 @@
       "back": "Takaisin",
       "backToDashboard": "Takaisin kojelautaan",
       "darkMode": "Tumma tila",
+      "dateAtTime": "{0} klo {1}",
       "detailViewDescription": "Tietonäkymä kohteelle '{}' ei ole vielä saatavilla.",
       "detailViewTitle": "{} tiedot",
       "editProfile": "Muokkaa profiilia",
@@ -255,6 +290,7 @@
       "yourGroups": "Omat ryhmäsi",
       "youreServing": "Palvelet"
     },
+    "daysShort": "{} pv",
     "details": {
       "about": "Tietoja",
       "accept": "Hyväksy",
@@ -402,6 +438,8 @@
       "text": "Teksti",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Kirjoita viesti…",
+      "unableToAccept": "Tehtävää ei voitu hyväksyä. Yritä uudelleen.",
+      "unableToDecline": "Tehtävää ei voitu hylätä. Yritä uudelleen.",
       "unableToLoadMessages": "Viestejä ei voitu ladata.",
       "unableToLoadPlaylist": "Soittolistaa ei voitu ladata",
       "unableToRespond": "Tehtävää ei voitu {}. Yritä uudelleen.",
@@ -432,18 +470,46 @@
       "allYears": "Kaikki",
       "backToGiving": "Takaisin lahjoittamiseen",
       "donorNumber": "Lahjoittajanumero:",
+      "every": {
+        "day": "{} päivän välein",
+        "dayOne": "Joka päivä",
+        "month": "{} kuukauden välein",
+        "monthOne": "Joka kuukausi",
+        "week": "{} viikon välein",
+        "weekOne": "Joka viikko",
+        "year": "{} vuoden välein",
+        "yearOne": "Joka vuosi"
+      },
       "giftCount": "{} lahjoitusta",
       "giftCountOne": "{} lahjoitus",
       "give": "Lahjoita",
       "manageTitle": "Toistuvat lahjoitukset ja maksutavat",
+      "methods": {
+        "Card": "Kortti",
+        "Cash": "Käteinen",
+        "Check": "Shekki",
+        "In-Kind": "Luontoissuoritus"
+      },
       "noPaymentMethods": "Ei tallennettuja maksutapoja.",
       "noRecurring": "Ei toistuvia lahjoituksia.",
       "paymentMethods": "Maksutavat",
       "pendingCount": "{} odottaa",
       "repeatLastGift": "Toista edellinen lahjoitus",
+      "statementAmount": "Summa",
+      "statementDetails": "Lahjoitusten tiedot:",
       "statementDisclaimer": "{churchName} on rekisteröity voittoa tavoittelematon yhteisö. Näitä lahjoituksia vastaan ei ole annettu tavaroita tai palveluja aineettomia uskonnollisia etuja lukuun ottamatta.",
+      "statementFund": "Rahasto",
+      "statementFunds": "Rahastot:",
+      "statementIssued": "Annettu: {}",
+      "statementMemo": "Viesti",
+      "statementMethod": "Menetelmä",
       "statementNote": "Tämä yhteenveto sisältää kaikki lahjoitukset, jotka {churchName} on vastaanottanut vuonna {year}.",
       "statementNoteLabel": "Huom:",
+      "statementPeriod": "Ajanjakso: {start} - {end}",
+      "statementPeriodYear": "Ajanjakso: 1.1. - 31.12.{year}",
+      "statementSummary": "Yhteenveto:",
+      "statementTitle": "Vuosittainen lahjoitusraportti {year}",
+      "statementTotal": "Lahjoitukset yhteensä:",
       "statementUnavailable": "Tämä lahjoitusyhteenveto ei ole saatavilla. Pyydä kopio seurakunnaltasi.",
       "taxId": "Verotunnus:",
       "years": "Vuodet"
@@ -662,6 +728,7 @@
       "you": "Sinä",
       "yourGroups": "Omat ryhmäsi"
     },
+    "hoursShort": "{} t",
     "inbox": {
       "backToInbox": "Takaisin saapuneisiin",
       "earlier": "Aiemmin",
@@ -748,6 +815,7 @@
       "errResendFailed": "Koodin uudelleenlähetys epäonnistui.",
       "errSetPassword": "Salasanan asettaminen epäonnistui.",
       "errSetPasswordRetry": "Salasanan asettaminen epäonnistui. Pyydä uusi koodi.",
+      "errTooManyRequests": "Liian monta pyyntöä",
       "errValidEmail": "Anna kelvollinen sähköpostiosoite.",
       "forgotPassword": "Unohditko salasanan?",
       "foundRecordAfter": ". Viimeistele rekisteröinti yhdistääksesi tilisi.",
@@ -829,11 +897,21 @@
       "title": "Minä",
       "upcoming": "Tulevat"
     },
+    "membershipStatuses": {
+      "Deceased": "Edesmennyt",
+      "Guest": "Vieras",
+      "Inactive": "Ei aktiivinen",
+      "Member": "Jäsen",
+      "Regular Attendee": "Säännöllinen kävijä",
+      "Staff": "Henkilökunta",
+      "Visitor": "Vierailija"
+    },
     "messages": {
       "composeEmpty": "Hae henkilöä aloittaaksesi keskustelun.",
       "composeLede": "Valitse joku luettelosta",
       "matches": "Osumat",
       "new": "Uusi",
+      "newPrivateBody": "Sait uuden yksityisviestin.",
       "noConversationMatches": "Hakuasi vastaavia keskusteluja ei löytynyt.",
       "noMatches": "Osumia ei löytynyt.",
       "recent": "Viimeisimmät",
@@ -925,11 +1003,16 @@
     },
     "now": "nyt",
     "plans": {
+      "action": "Toiminto",
+      "actionContent": "Toiminnon sisältö",
       "album": "Albumi",
       "artist": "Esittäjä",
       "audioTracks": "Ääniraidat",
       "audioUnsupported": "Selaimesi ei tue äänen toistoa.",
       "close": "Sulje",
+      "contentLoadFailed": "Sisällön lataaminen epäonnistui",
+      "contentNotFound": "Sisältöä ei löytynyt annetusta polusta",
+      "contentPreview": "Sisällön esikatselu",
       "deleteBlockout": "Poista estopäivä",
       "deleteBlockoutTitle": "Poistetaanko estopäivä?",
       "endDate": "Päättymispäivä",
@@ -938,17 +1021,26 @@
       "keys": "Sävellajit",
       "language": "Kieli",
       "length": "Kesto",
+      "lessonContent": "Oppitunnin sisältö",
+      "lessonSection": "Oppitunnin osio",
       "links": "Linkit",
       "lyrics": "Sanoitukset",
       "meter": "Tahtilaji",
       "noContent": "Ei näytettävää sisältöä.",
       "noPreviewItem": "Esikatselu ei ole saatavilla tälle kohteelle.",
       "noTextContent": "Ei näytettävää tekstisisältöä.",
+      "preview": "Esikatselu",
+      "previewFailed": "Esikatselua ei voitu ladata. Sisältö saattaa vaatia kirjautumisen tai olla tilapäisesti poissa käytöstä.",
       "previewNotAvailable": "Esikatselu ei ole saatavilla tälle sisällölle.",
       "previewNotAvailableSection": "Esikatselu ei ole saatavilla tälle osiolle.",
+      "providerLoadFailed": "Sisältöä ei voitu ladata palveluntarjoajalta",
+      "providerNotFound": "Palveluntarjoajaa {} ei löytynyt",
       "releaseDate": "Julkaisupäivä",
       "sequence": "Järjestys",
-      "startDate": "Alkamispäivä"
+      "songDetails": "Laulun tiedot",
+      "startDate": "Alkamispäivä",
+      "untitledPlan": "Nimetön suunnitelma",
+      "videoUnsupported": "Selaimesi ei tue videotoistoa."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Sukunimi",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Suora jumalanpalvelus",
       "loading": "Ladataan...",
       "loadingForm": "Ladataan lahjoituslomaketta...",
       "membersOnly": "Vain jäsenet",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Ilmoitukset on estetty selaimen asetuksissa.",
+        "installRequired": "Asenna tämä sovellus aloitusnäyttöön, jotta Safari voi viimeistellä push-ilmoitusten rekisteröinnin.",
+        "noKey": "Push-ilmoitusten julkinen avain ei ole saatavilla, joten tätä laitetta ei voi vielä rekisteröidä.",
+        "noPermission": "Ilmoituslupaa ei ole vielä annettu.",
+        "noServiceWorker": "Service worker -rekisteröinti puuttuu tältä laitteelta.",
+        "noSubscription": "Ilmoituslupa on annettu, mutta selain ei luonut laitteelle tilausta.",
+        "notEnrolled": "Laitteen tilaus on olemassa, mutta rekisteröinti palvelimelle ei valmistunut."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Tämän tapahtuman ilmoittautuminen on päättynyt.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "eilen"
   },
+  "notFoundPage": {
+    "body": "Etsimääsi sivua ei löytynyt.",
+    "bodyChurch": "Etsimääsi sivua ei löytynyt sivustolta {}.",
+    "home": "Etusivu",
+    "returnHome": "Palaa etusivulle",
+    "returnTo": "Palaa: {}",
+    "title": "Sivua ei löytynyt"
+  },
   "pageSlug": {
     "achInstructions": "Ohjeet ACH-maksua varten",
     "bible": "Raamattu",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Olet jo ilmoittautunut tähän tapahtumaan.",
       "emailRequired": "Sähköposti vaaditaan vieraan rekisteröintiin.",
+      "eventFull": "Paikkoja ei ole jäljellä tarpeeksi kaikille ilmoittamillesi henkilöille.",
       "memberAlreadyRegistered": "Joku valitsemistasi on jo ilmoittautunut tähän tapahtumaan.",
       "memberNamesRequired": "Etu- ja sukunimi vaaditaan jokaiselta lisäjäseneltä.",
       "namesRequired": "Etunimi ja sukunimi vaaditaan.",
+      "notEnoughSpots": "Paikkoja jäljellä: {0}. Olet ilmoittamassa {1} henkilöä. Poista joku jatkaaksesi.",
       "registrationFailed": "Rekisteröinti epäonnistui. Tapahtuma voi olla täynnä tai ilmoittautuminen suljettu.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} paikkaa täytetty",
+    "spotsLeft": "Paikkoja jäljellä: {}",
     "spotsWord": "spots filled",
     "status": "Tila",
+    "statuses": {
+      "cancelled": "peruttu",
+      "confirmed": "vahvistettu",
+      "pending": "odottaa",
+      "waitlisted": "jonotuslistalla"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Paikkoja jäljellä: {0}. Olet ilmoittamassa {1} henkilöä, joten koko ryhmäsi siirtyy jonotuslistalle."
     },
     "you": "You",
     "youAreRegistered": "Olet ilmoittautunut tapahtumaan",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Anna koko nimi",
+      "hostChat": "Isäntien keskustelu",
       "message": "Viesti",
       "namePlaceholder": "Matti Meikäläinen",
       "oneAttendee": "1 osallistuja",

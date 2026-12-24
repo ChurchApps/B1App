@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Oleh {}",
     "category": "Kategori",
+    "forMembers": "Untuk anggota",
+    "members": "Anggota",
+    "membersOnly": "Postingan ini untuk anggota gereja",
     "moreIn": "Lainnya di {}",
     "newerPosts": "Postingan lebih baru",
+    "noAccess": "Anda tidak memiliki akses ke postingan ini",
     "noPosts": "Belum ada postingan",
     "olderPosts": "Postingan lebih lama",
+    "staff": "Staf",
     "tag": "Tag"
+  },
+  "campaign": {
+    "beyondPledged": "Melebihi janji",
+    "fulfilled": "Terpenuhi",
+    "inProgress": "Sedang berjalan",
+    "makePledge": "Buat Janji",
+    "myPledge": "Anda berjanji {0} • {1} diberikan",
+    "notStarted": "Belum dimulai",
+    "pledgeAmount": "Jumlah Janji",
+    "pledgeIntro": "Janjikan jumlah yang ingin Anda berikan untuk kampanye ini.",
+    "progress": "{0} diberikan • {1} dijanjikan",
+    "progressWithGoal": "{0} diberikan dari target {1} • {2} dijanjikan",
+    "updatePledge": "Perbarui Janji"
   },
   "cascadingMenus": {
     "collapseMenu": "Ciutkan menu {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Tidak Ditentukan"
       },
       "grade": "Kelas",
+      "grades": {
+        "Graduated": "Lulus",
+        "K": "TK",
+        "PreK": "Pra-TK"
+      },
       "householdRole": "Peran dalam Rumah Tangga",
       "householdRoles": {
         "Child": "Anak",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Akses ditolak saat memuat {}",
     "cancel": "Batal",
     "close": "Tutup",
     "date": "Tanggal",
     "pleaseWait": "Harap Tunggu",
     "save": "Simpan",
+    "serverError": "Kesalahan server saat memuat {}",
     "update": "Perbarui"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Isi Lagi",
-    "formSubmitted": "Formulir Anda telah berhasil dikirim."
+    "formSubmitted": "Formulir Anda telah berhasil dikirim.",
+    "goToItem": "Buka item {0} dari {1}",
+    "noCalendar": "Tidak ada kalender yang dipilih. Silakan konfigurasikan elemen ini."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Portal Anggota",
     "openNav": "Buka menu navigasi",
+    "skipToContent": "Lewati ke konten",
     "userMenu": "Menu pengguna"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Tugas"
     },
     "community": {
+      "householdCount": "{} rumah tangga",
+      "householdCountOne": "1 rumah tangga",
+      "householdNotFound": "Rumah tangga tidak ditemukan",
+      "households": "Rumah Tangga",
+      "listBy": "Tampilkan menurut",
+      "people": "Orang",
       "peopleCount": "{} orang",
       "peopleCountOne": "1 orang",
       "searchByName": "Cari berdasarkan nama"
@@ -205,6 +239,7 @@
       "back": "Kembali",
       "backToDashboard": "Kembali ke dasbor",
       "darkMode": "Mode Gelap",
+      "dateAtTime": "{0} pukul {1}",
       "detailViewDescription": "Tampilan detail untuk '{}' belum tersedia.",
       "detailViewTitle": "Detail {}",
       "editProfile": "Edit Profil",
@@ -255,6 +290,7 @@
       "yourGroups": "Grup Anda",
       "youreServing": "Anda melayani"
     },
+    "daysShort": "{} hr",
     "details": {
       "about": "Tentang",
       "accept": "Terima",
@@ -402,6 +438,8 @@
       "text": "Teks",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Ketik pesan…",
+      "unableToAccept": "Tidak dapat menerima penugasan. Silakan coba lagi.",
+      "unableToDecline": "Tidak dapat menolak penugasan. Silakan coba lagi.",
       "unableToLoadMessages": "Tidak dapat memuat pesan.",
       "unableToLoadPlaylist": "Tidak Dapat Memuat Playlist",
       "unableToRespond": "Tidak dapat {} tugas. Silakan coba lagi.",
@@ -432,18 +470,46 @@
       "allYears": "Semua",
       "backToGiving": "Kembali ke Persembahan",
       "donorNumber": "Nomor Donatur:",
+      "every": {
+        "day": "Setiap {} hari",
+        "dayOne": "Setiap hari",
+        "month": "Setiap {} bulan",
+        "monthOne": "Setiap bulan",
+        "week": "Setiap {} minggu",
+        "weekOne": "Setiap minggu",
+        "year": "Setiap {} tahun",
+        "yearOne": "Setiap tahun"
+      },
       "giftCount": "{} persembahan",
       "giftCountOne": "{} persembahan",
       "give": "Beri",
       "manageTitle": "Persembahan berulang dan metode pembayaran",
+      "methods": {
+        "Card": "Kartu",
+        "Cash": "Tunai",
+        "Check": "Cek",
+        "In-Kind": "Dalam Bentuk Barang"
+      },
       "noPaymentMethods": "Tidak ada metode pembayaran tersimpan.",
       "noRecurring": "Tidak ada persembahan berulang.",
       "paymentMethods": "Metode pembayaran",
       "pendingCount": "{} tertunda",
       "repeatLastGift": "Ulangi persembahan terakhir",
+      "statementAmount": "Jumlah",
+      "statementDetails": "Rincian Kontribusi:",
       "statementDisclaimer": "{churchName} adalah organisasi nirlaba yang terdaftar. Tidak ada barang atau jasa yang diberikan sebagai imbalan atas persembahan ini selain manfaat keagamaan yang tidak berwujud.",
+      "statementFund": "Dana",
+      "statementFunds": "Dana:",
+      "statementIssued": "Diterbitkan: {}",
+      "statementMemo": "Catatan",
+      "statementMethod": "Metode",
       "statementNote": "Laporan ini merangkum semua persembahan yang diterima oleh {churchName} selama tahun {year}.",
       "statementNoteLabel": "Catatan:",
+      "statementPeriod": "Periode: {start} - {end}",
+      "statementPeriodYear": "Periode: 1 Jan - 31 Des {year}",
+      "statementSummary": "Ringkasan Laporan:",
+      "statementTitle": "Laporan Persembahan Tahunan {year}",
+      "statementTotal": "Total Kontribusi:",
       "statementUnavailable": "Laporan persembahan ini tidak tersedia. Hubungi gereja Anda untuk mendapatkan salinannya.",
       "taxId": "NPWP:",
       "years": "Tahun"
@@ -662,6 +728,7 @@
       "you": "Anda",
       "yourGroups": "Grup Anda"
     },
+    "hoursShort": "{} j",
     "inbox": {
       "backToInbox": "Kembali ke Kotak Masuk",
       "earlier": "Sebelumnya",
@@ -748,6 +815,7 @@
       "errResendFailed": "Gagal mengirim ulang kode.",
       "errSetPassword": "Tidak dapat mengatur kata sandi.",
       "errSetPasswordRetry": "Tidak dapat mengatur kata sandi. Silakan minta kode baru.",
+      "errTooManyRequests": "Terlalu banyak permintaan",
       "errValidEmail": "Silakan masukkan alamat email yang valid.",
       "forgotPassword": "Lupa kata sandi?",
       "foundRecordAfter": ". Selesaikan pendaftaran untuk menautkan akun Anda.",
@@ -829,11 +897,21 @@
       "title": "Saya",
       "upcoming": "Mendatang"
     },
+    "membershipStatuses": {
+      "Deceased": "Meninggal",
+      "Guest": "Tamu",
+      "Inactive": "Tidak Aktif",
+      "Member": "Anggota",
+      "Regular Attendee": "Jemaat Tetap",
+      "Staff": "Staf",
+      "Visitor": "Pengunjung"
+    },
     "messages": {
       "composeEmpty": "Cari seseorang untuk memulai percakapan.",
       "composeLede": "Pilih seseorang dari direktori",
       "matches": "Hasil",
       "new": "Baru",
+      "newPrivateBody": "Anda menerima pesan pribadi baru.",
       "noConversationMatches": "Tidak ada percakapan yang cocok dengan pencarian Anda.",
       "noMatches": "Tidak ada hasil yang ditemukan.",
       "recent": "Terbaru",
@@ -925,11 +1003,16 @@
     },
     "now": "sekarang",
     "plans": {
+      "action": "Tindakan",
+      "actionContent": "Konten Tindakan",
       "album": "Album",
       "artist": "Artis",
       "audioTracks": "Trek audio",
       "audioUnsupported": "Browser Anda tidak mendukung pemutaran audio.",
       "close": "Tutup",
+      "contentLoadFailed": "Gagal memuat konten",
+      "contentNotFound": "Konten tidak ditemukan di jalur yang ditentukan",
+      "contentPreview": "Pratinjau Konten",
       "deleteBlockout": "Hapus blockout",
       "deleteBlockoutTitle": "Hapus tanggal blockout?",
       "endDate": "Tanggal selesai",
@@ -938,17 +1021,26 @@
       "keys": "Kunci",
       "language": "Bahasa",
       "length": "Durasi",
+      "lessonContent": "Konten Pelajaran",
+      "lessonSection": "Bagian Pelajaran",
       "links": "Tautan",
       "lyrics": "Lirik",
       "meter": "Birama",
       "noContent": "Tidak ada konten untuk ditampilkan.",
       "noPreviewItem": "Tidak ada pratinjau tersedia untuk item ini.",
       "noTextContent": "Tidak ada konten teks untuk ditampilkan.",
+      "preview": "Pratinjau",
+      "previewFailed": "Tidak dapat memuat pratinjau. Konten mungkin memerlukan login atau sedang tidak tersedia.",
       "previewNotAvailable": "Pratinjau tidak tersedia untuk konten ini.",
       "previewNotAvailableSection": "Pratinjau tidak tersedia untuk bagian ini.",
+      "providerLoadFailed": "Tidak dapat memuat konten dari penyedia",
+      "providerNotFound": "Penyedia {} tidak ditemukan",
       "releaseDate": "Tanggal Rilis",
       "sequence": "Urutan",
-      "startDate": "Tanggal mulai"
+      "songDetails": "Detail Lagu",
+      "startDate": "Tanggal mulai",
+      "untitledPlan": "Rencana tanpa judul",
+      "videoUnsupported": "Browser Anda tidak mendukung pemutaran video."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Nama belakang",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Ibadah Langsung",
       "loading": "Memuat...",
       "loadingForm": "Memuat formulir persembahan...",
       "membersOnly": "Hanya Anggota",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Notifikasi diblokir di pengaturan browser.",
+        "installRequired": "Instal aplikasi ini ke layar utama agar Safari dapat menyelesaikan pendaftaran notifikasi push.",
+        "noKey": "Kunci publik push tidak tersedia, sehingga perangkat ini belum dapat didaftarkan.",
+        "noPermission": "Izin notifikasi belum diberikan.",
+        "noServiceWorker": "Pendaftaran service worker tidak ada di perangkat ini.",
+        "noSubscription": "Izin notifikasi sudah diberikan, tetapi browser tidak membuat langganan perangkat.",
+        "notEnrolled": "Langganan perangkat sudah ada, tetapi pendaftaran di server belum selesai."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Pendaftaran untuk acara ini telah ditutup.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "kemarin"
   },
+  "notFoundPage": {
+    "body": "Kami tidak dapat menemukan halaman yang Anda cari.",
+    "bodyChurch": "Kami tidak dapat menemukan halaman yang Anda cari di situs {}.",
+    "home": "Beranda",
+    "returnHome": "Kembali ke beranda",
+    "returnTo": "Kembali ke {}",
+    "title": "Halaman tidak ditemukan"
+  },
   "pageSlug": {
     "achInstructions": "Petunjuk untuk Pembayaran ACH",
     "bible": "Alkitab",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Anda sudah terdaftar untuk acara ini.",
       "emailRequired": "Email wajib diisi untuk pendaftaran tamu.",
+      "eventFull": "Tempat yang tersisa tidak cukup untuk semua orang yang Anda daftarkan.",
       "memberAlreadyRegistered": "Seseorang yang Anda pilih sudah terdaftar untuk acara ini.",
       "memberNamesRequired": "Nama depan dan nama belakang wajib diisi untuk setiap anggota tambahan.",
       "namesRequired": "Nama depan dan nama belakang wajib diisi.",
+      "notEnoughSpots": "Sisa tempat: {0}. Anda mendaftarkan {1} orang. Hapus seseorang untuk melanjutkan.",
       "registrationFailed": "Pendaftaran gagal. Acara mungkin sudah penuh atau pendaftaran telah ditutup.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} tempat terisi",
+    "spotsLeft": "Sisa tempat: {}",
     "spotsWord": "spots filled",
     "status": "Status",
+    "statuses": {
+      "cancelled": "dibatalkan",
+      "confirmed": "dikonfirmasi",
+      "pending": "tertunda",
+      "waitlisted": "dalam daftar tunggu"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Sisa tempat: {0}. Anda mendaftarkan {1} orang, jadi seluruh grup Anda akan masuk daftar tunggu."
     },
     "you": "You",
     "youAreRegistered": "Anda terdaftar untuk",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Silakan masukkan nama lengkap",
+      "hostChat": "Obrolan Tuan Rumah",
       "message": "Pesan",
       "namePlaceholder": "John Smith",
       "oneAttendee": "1 peserta",

@@ -4,11 +4,29 @@
     "blog": "Блог",
     "byAuthor": "Аутор: {}",
     "category": "Категорија",
+    "forMembers": "За чланове",
+    "members": "Чланови",
+    "membersOnly": "Ова објава је за чланове цркве",
     "moreIn": "Још у категорији {}",
     "newerPosts": "Новије објаве",
+    "noAccess": "Немате приступ овој објави",
     "noPosts": "Још нема објава",
     "olderPosts": "Старије објаве",
+    "staff": "Особље",
     "tag": "Ознака"
+  },
+  "campaign": {
+    "beyondPledged": "Више од завета",
+    "fulfilled": "Испуњено",
+    "inProgress": "У току",
+    "makePledge": "Дајте завет",
+    "myPledge": "Заветовали сте {0} • дато {1}",
+    "notStarted": "Није започето",
+    "pledgeAmount": "Износ завета",
+    "pledgeIntro": "Заветујте износ који намеравате да дате за ову кампању.",
+    "progress": "Дато {0} • заветовано {1}",
+    "progressWithGoal": "Дато {0} од циља {1} • заветовано {2}",
+    "updatePledge": "Ажурирај завет"
   },
   "cascadingMenus": {
     "collapseMenu": "Скупи мени {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Није наведено"
       },
       "grade": "Разред",
+      "grades": {
+        "Graduated": "Завршена школа",
+        "K": "Предшколско",
+        "PreK": "Вртић"
+      },
       "householdRole": "Улога у домаћинству",
       "householdRoles": {
         "Child": "Дете",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Приступ одбијен при учитавању {}",
     "cancel": "Откажи",
     "close": "Затвори",
     "date": "Датум",
     "pleaseWait": "Молимо сачекајте",
     "save": "Сачувај",
+    "serverError": "Грешка сервера при учитавању {}",
     "update": "Ажурирај"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Попуни поново",
-    "formSubmitted": "Ваш формулар је успешно послат."
+    "formSubmitted": "Ваш формулар је успешно послат.",
+    "goToItem": "Иди на ставку {0} од {1}",
+    "noCalendar": "Није изабран календар. Подесите овај елемент."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Портал за чланове",
     "openNav": "Отвори мени за навигацију",
+    "skipToContent": "Пређи на садржај",
     "userMenu": "Кориснички мени"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Задаци"
     },
     "community": {
+      "householdCount": "Домаћинства: {}",
+      "householdCountOne": "1 домаћинство",
+      "householdNotFound": "Домаћинство није пронађено",
+      "households": "Домаћинства",
+      "listBy": "Прикажи по",
+      "people": "Људи",
       "peopleCount": "Особа: {}",
       "peopleCountOne": "1 особа",
       "searchByName": "Претрага по имену"
@@ -205,6 +239,7 @@
       "back": "Назад",
       "backToDashboard": "Назад на контролну таблу",
       "darkMode": "Тамни режим",
+      "dateAtTime": "{0} у {1}",
       "detailViewDescription": "Приказ детаља за '{}' још није доступан.",
       "detailViewTitle": "Детаљи о {}",
       "editProfile": "Измени профил",
@@ -255,6 +290,7 @@
       "yourGroups": "Ваше групе",
       "youreServing": "Служите"
     },
+    "daysShort": "{} д",
     "details": {
       "about": "О групи",
       "accept": "Прихвати",
@@ -402,6 +438,8 @@
       "text": "Текст",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Откуцајте поруку…",
+      "unableToAccept": "Није могуће прихватити задужење. Покушајте поново.",
+      "unableToDecline": "Није могуће одбити задужење. Покушајте поново.",
       "unableToLoadMessages": "Учитавање порука није успело.",
       "unableToLoadPlaylist": "Учитавање плејлисте није успело",
       "unableToRespond": "Није могуће {} задатак. Покушајте поново.",
@@ -432,18 +470,46 @@
       "allYears": "Све",
       "backToGiving": "Назад на прилоге",
       "donorNumber": "Број дародавца:",
+      "every": {
+        "day": "На {} дана",
+        "dayOne": "Сваког дана",
+        "month": "На {} мес.",
+        "monthOne": "Сваког месеца",
+        "week": "На {} нед.",
+        "weekOne": "Сваке недеље",
+        "year": "На {} год.",
+        "yearOne": "Сваке године"
+      },
       "giftCount": "Прилога: {}",
       "giftCountOne": "{} прилог",
       "give": "Дај прилог",
       "manageTitle": "Понављајући прилози и начини плаћања",
+      "methods": {
+        "Card": "Картица",
+        "Cash": "Готовина",
+        "Check": "Чек",
+        "In-Kind": "Материјална помоћ"
+      },
       "noPaymentMethods": "Нема сачуваних начина плаћања.",
       "noRecurring": "Нема понављајућих прилога.",
       "paymentMethods": "Начини плаћања",
       "pendingCount": "На чекању: {}",
       "repeatLastGift": "Понови последњи прилог",
+      "statementAmount": "Износ",
+      "statementDetails": "Детаљи прилога:",
       "statementDisclaimer": "{churchName} је регистрована непрофитна организација. У замену за ове прилоге нису пружена никаква добра ни услуге осим нематеријалних верских добробити.",
+      "statementFund": "Фонд",
+      "statementFunds": "Фондови:",
+      "statementIssued": "Издато: {}",
+      "statementMemo": "Белешка",
+      "statementMethod": "Начин",
       "statementNote": "Овај извештај садржи збир свих прилога које је {churchName} примила током {year}. године.",
       "statementNoteLabel": "Напомена:",
+      "statementPeriod": "Период: {start} - {end}",
+      "statementPeriodYear": "Период: 1. јан. - 31. дец. {year}.",
+      "statementSummary": "Резиме извештаја:",
+      "statementTitle": "Годишњи извештај о давању за {year}.",
+      "statementTotal": "Укупно прилога:",
       "statementUnavailable": "Овај извештај о прилозима није доступан. Обратите се својој цркви за копију.",
       "taxId": "Порески број:",
       "years": "Године"
@@ -662,6 +728,7 @@
       "you": "Ви",
       "yourGroups": "Ваше групе"
     },
+    "hoursShort": "{} ч",
     "inbox": {
       "backToInbox": "Назад на пријемно сандуче",
       "earlier": "Раније",
@@ -748,6 +815,7 @@
       "errResendFailed": "Поновно слање кода није успело.",
       "errSetPassword": "Није могуће поставити лозинку.",
       "errSetPasswordRetry": "Није могуће поставити лозинку. Затражите нови код.",
+      "errTooManyRequests": "Превише захтева",
       "errValidEmail": "Унесите важећу имејл адресу.",
       "forgotPassword": "Заборавили сте лозинку?",
       "foundRecordAfter": ". Довршите регистрацију да бисте повезали свој налог.",
@@ -829,11 +897,21 @@
       "title": "Ја",
       "upcoming": "Предстојеће"
     },
+    "membershipStatuses": {
+      "Deceased": "Преминула особа",
+      "Guest": "Гост",
+      "Inactive": "Неактивно",
+      "Member": "Члан",
+      "Regular Attendee": "Редовни посетилац",
+      "Staff": "Особље",
+      "Visitor": "Посетилац"
+    },
     "messages": {
       "composeEmpty": "Потражите особу да бисте започели разговор.",
       "composeLede": "Изаберите некога из именика",
       "matches": "Резултати",
       "new": "Ново",
+      "newPrivateBody": "Добили сте нову приватну поруку.",
       "noConversationMatches": "Ниједан разговор не одговара претрази.",
       "noMatches": "Нема резултата.",
       "recent": "Недавно",
@@ -925,11 +1003,16 @@
     },
     "now": "сада",
     "plans": {
+      "action": "Радња",
+      "actionContent": "Садржај радње",
       "album": "Албум",
       "artist": "Извођач",
       "audioTracks": "Аудио нумере",
       "audioUnsupported": "Ваш прегледач не подржава репродукцију звука.",
       "close": "Затвори",
+      "contentLoadFailed": "Учитавање садржаја није успело",
+      "contentNotFound": "Садржај није пронађен на наведеној путањи",
+      "contentPreview": "Преглед садржаја",
       "deleteBlockout": "Обриши блокирани период",
       "deleteBlockoutTitle": "Обрисати блокирани датум?",
       "endDate": "Датум завршетка",
@@ -938,17 +1021,26 @@
       "keys": "Тонови",
       "language": "Језик",
       "length": "Трајање",
+      "lessonContent": "Садржај лекције",
+      "lessonSection": "Одељак лекције",
       "links": "Везе",
       "lyrics": "Текст песме",
       "meter": "Такт",
       "noContent": "Нема садржаја за приказ.",
       "noPreviewItem": "Преглед није доступан за ову ставку.",
       "noTextContent": "Нема текстуалног садржаја за приказ.",
+      "preview": "Преглед",
+      "previewFailed": "Није могуће учитати преглед. Садржај можда захтева пријаву или је привремено недоступан.",
       "previewNotAvailable": "Преглед није доступан за овај садржај.",
       "previewNotAvailableSection": "Преглед није доступан за ову секцију.",
+      "providerLoadFailed": "Није могуће учитати садржај од добављача",
+      "providerNotFound": "Добављач {} није пронађен",
       "releaseDate": "Датум издавања",
       "sequence": "Редослед",
-      "startDate": "Датум почетка"
+      "songDetails": "Детаљи песме",
+      "startDate": "Датум почетка",
+      "untitledPlan": "План без наслова",
+      "videoUnsupported": "Ваш прегледач не подржава репродукцију видеа."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Презиме",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Служба уживо",
       "loading": "Учитавање...",
       "loadingForm": "Учитавање формулара за прилог...",
       "membersOnly": "Само за чланове",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Обавештења су блокирана у подешавањима прегледача.",
+        "installRequired": "Инсталирајте ову апликацију на почетни екран да би Safari могао да доврши регистрацију обавештења.",
+        "noKey": "Јавни кључ за обавештења није доступан, па овај уређај још не може да се региструје.",
+        "noPermission": "Дозвола за обавештења још није дата.",
+        "noServiceWorker": "На овом уређају недостаје регистрација service worker-а.",
+        "noSubscription": "Дозвола за обавештења је дата, али прегледач није направио претплату за уређај.",
+        "notEnrolled": "Претплата уређаја постоји, али регистрација на серверу није довршена."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registracija za ovaj događaj je zatvorena.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "јуче"
   },
+  "notFoundPage": {
+    "body": "Нисмо могли да пронађемо страницу коју сте тражили.",
+    "bodyChurch": "Нисмо могли да пронађемо страницу коју сте тражили на сајту {}.",
+    "home": "Почетна",
+    "returnHome": "Назад на почетну",
+    "returnTo": "Назад на {}",
+    "title": "Страница није пронађена"
+  },
   "pageSlug": {
     "achInstructions": "Упутства за ACH плаћање",
     "bible": "Библија",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Већ сте регистровани за овај догађај.",
       "emailRequired": "Имејл је обавезан за регистрацију гостију.",
+      "eventFull": "Нема довољно слободних места за све које региструјете.",
       "memberAlreadyRegistered": "Неко кога сте изабрали већ је регистрован за овај догађај.",
       "memberNamesRequired": "Име и презиме су обавезни за сваког додатног члана.",
       "namesRequired": "Име и презиме су обавезни.",
+      "notEnoughSpots": "Преостала места: {0}. Број особа које региструјете: {1}. Уклоните некога да бисте наставили.",
       "registrationFailed": "Регистрација није успела. Догађај је можда пун или је регистрација затворена.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} места попуњено",
+    "spotsLeft": "Преостала места: {}",
     "spotsWord": "spots filled",
     "status": "Статус",
+    "statuses": {
+      "cancelled": "отказано",
+      "confirmed": "потврђено",
+      "pending": "на чекању",
+      "waitlisted": "на листи чекања"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Преостала места: {0}. Број особа које региструјете: {1}, па ће цела ваша група бити стављена на листу чекања."
     },
     "you": "You",
     "youAreRegistered": "Регистровани сте за",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "емоџи",
       "enterFullName": "Молимо унесите пуно име",
+      "hostChat": "Ћаскање домаћина",
       "message": "Порука",
       "namePlaceholder": "Петар Петровић",
       "oneAttendee": "1 присутан",

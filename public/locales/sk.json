@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Autor: {}",
     "category": "Kategória",
+    "forMembers": "Pre členov",
+    "members": "Členovia",
+    "membersOnly": "Tento príspevok je pre členov cirkvi",
     "moreIn": "Viac v kategórii {}",
     "newerPosts": "Novšie príspevky",
+    "noAccess": "K tomuto príspevku nemáte prístup",
     "noPosts": "Zatiaľ žiadne príspevky",
     "olderPosts": "Staršie príspevky",
+    "staff": "Personál",
     "tag": "Štítok"
+  },
+  "campaign": {
+    "beyondPledged": "Nad rámec záväzku",
+    "fulfilled": "Splnené",
+    "inProgress": "Prebieha",
+    "makePledge": "Dať záväzok",
+    "myPledge": "Zaviazali ste sa dať {0} • darované {1}",
+    "notStarted": "Nezačaté",
+    "pledgeAmount": "Suma záväzku",
+    "pledgeIntro": "Zaviažte sa k sume, ktorú chcete na túto kampaň darovať.",
+    "progress": "Darované {0} • prisľúbené {1}",
+    "progressWithGoal": "Darované {0} z cieľa {1} • prisľúbené {2}",
+    "updatePledge": "Upraviť záväzok"
   },
   "cascadingMenus": {
     "collapseMenu": "Zbaliť ponuku {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Neuvedené"
       },
       "grade": "Ročník",
+      "grades": {
+        "Graduated": "Absolvent",
+        "K": "Predškolská trieda",
+        "PreK": "Materská škola"
+      },
       "householdRole": "Rola v domácnosti",
       "householdRoles": {
         "Child": "Dieťa",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Prístup zamietnutý pri načítavaní {}",
     "cancel": "Zrušiť",
     "close": "Zavrieť",
     "date": "Dátum",
     "pleaseWait": "Čakajte prosím",
     "save": "Uložiť",
+    "serverError": "Chyba servera pri načítavaní {}",
     "update": "Aktualizovať"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Vyplniť znova",
-    "formSubmitted": "Váš formulár bol úspešne odoslaný."
+    "formSubmitted": "Váš formulár bol úspešne odoslaný.",
+    "goToItem": "Prejsť na položku {0} z {1}",
+    "noCalendar": "Nie je vybraný žiadny kalendár. Nastavte prosím tento prvok."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Portál pre členov",
     "openNav": "Otvoriť navigačné menu",
+    "skipToContent": "Prejsť na obsah",
     "userMenu": "Menu používateľa"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Úlohy"
     },
     "community": {
+      "householdCount": "Domácnosti: {}",
+      "householdCountOne": "1 domácnosť",
+      "householdNotFound": "Domácnosť sa nenašla",
+      "households": "Domácnosti",
+      "listBy": "Zobraziť podľa",
+      "people": "Ľudia",
       "peopleCount": "Počet ľudí: {}",
       "peopleCountOne": "1 osoba",
       "searchByName": "Hľadať podľa mena"
@@ -205,6 +239,7 @@
       "back": "Späť",
       "backToDashboard": "Späť na nástenku",
       "darkMode": "Tmavý režim",
+      "dateAtTime": "{0} o {1}",
       "detailViewDescription": "Detailné zobrazenie pre '{}' ešte nie je dostupné.",
       "detailViewTitle": "Detail {}",
       "editProfile": "Upraviť profil",
@@ -255,6 +290,7 @@
       "yourGroups": "Vaše skupiny",
       "youreServing": "Slúžite"
     },
+    "daysShort": "{} d",
     "details": {
       "about": "O nás",
       "accept": "Prijať",
@@ -402,6 +438,8 @@
       "text": "Text",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Napíšte správu…",
+      "unableToAccept": "Priradenie sa nepodarilo prijať. Skúste to prosím znova.",
+      "unableToDecline": "Priradenie sa nepodarilo odmietnuť. Skúste to prosím znova.",
       "unableToLoadMessages": "Nepodarilo sa načítať správy.",
       "unableToLoadPlaylist": "Nepodarilo sa načítať zoznam skladieb",
       "unableToRespond": "Nepodarilo sa {} úlohu. Skúste to prosím znova.",
@@ -432,18 +470,46 @@
       "allYears": "Všetky",
       "backToGiving": "Späť na dary",
       "donorNumber": "Číslo darcu:",
+      "every": {
+        "day": "Raz za {} dní",
+        "dayOne": "Každý deň",
+        "month": "Raz za {} mes.",
+        "monthOne": "Každý mesiac",
+        "week": "Raz za {} týž.",
+        "weekOne": "Každý týždeň",
+        "year": "Raz za {} r.",
+        "yearOne": "Každý rok"
+      },
       "giftCount": "Počet darov: {}",
       "giftCountOne": "{} dar",
       "give": "Darovať",
       "manageTitle": "Pravidelné dary a spôsoby platby",
+      "methods": {
+        "Card": "Karta",
+        "Cash": "Hotovosť",
+        "Check": "Šek",
+        "In-Kind": "Vecný dar"
+      },
       "noPaymentMethods": "Žiadne uložené spôsoby platby.",
       "noRecurring": "Žiadne pravidelné dary.",
       "paymentMethods": "Spôsoby platby",
       "pendingCount": "Čakajúce: {}",
       "repeatLastGift": "Zopakovať posledný dar",
+      "statementAmount": "Suma",
+      "statementDetails": "Podrobnosti o príspevkoch:",
       "statementDisclaimer": "{churchName} je registrovaná nezisková organizácia. Výmenou za tieto príspevky neboli poskytnuté žiadne tovary ani služby okrem nehmotných duchovných výhod.",
+      "statementFund": "Fond",
+      "statementFunds": "Fondy:",
+      "statementIssued": "Vystavené: {}",
+      "statementMemo": "Poznámka",
+      "statementMethod": "Metóda",
       "statementNote": "Tento výpis sumarizuje všetky príspevky pre {churchName} prijaté v roku {year}.",
       "statementNoteLabel": "Poznámka:",
+      "statementPeriod": "Obdobie: {start} - {end}",
+      "statementPeriodYear": "Obdobie: 1. 1. - 31. 12. {year}",
+      "statementSummary": "Súhrn výpisu:",
+      "statementTitle": "Ročný výpis darov za rok {year}",
+      "statementTotal": "Príspevky spolu:",
       "statementUnavailable": "Tento výpis darov nie je k dispozícii. O kópiu požiadajte svoj zbor.",
       "taxId": "DIČ:",
       "years": "Roky"
@@ -662,6 +728,7 @@
       "you": "Vy",
       "yourGroups": "Vaše skupiny"
     },
+    "hoursShort": "{} h",
     "inbox": {
       "backToInbox": "Späť do doručenej pošty",
       "earlier": "Staršie",
@@ -748,6 +815,7 @@
       "errResendFailed": "Kód sa nepodarilo znova odoslať.",
       "errSetPassword": "Heslo sa nepodarilo nastaviť.",
       "errSetPasswordRetry": "Heslo sa nepodarilo nastaviť. Vyžiadajte si nový kód.",
+      "errTooManyRequests": "Príliš veľa požiadaviek",
       "errValidEmail": "Zadajte platnú e-mailovú adresu.",
       "forgotPassword": "Zabudli ste heslo?",
       "foundRecordAfter": ". Dokončite registráciu a prepojte svoj účet.",
@@ -829,11 +897,21 @@
       "title": "Ja",
       "upcoming": "Nadchádzajúce"
     },
+    "membershipStatuses": {
+      "Deceased": "Zosnulý",
+      "Guest": "Hosť",
+      "Inactive": "Neaktívny",
+      "Member": "Člen",
+      "Regular Attendee": "Pravidelný návštevník",
+      "Staff": "Personál",
+      "Visitor": "Návštevník"
+    },
     "messages": {
       "composeEmpty": "Vyhľadajte osobu a začnite konverzáciu.",
       "composeLede": "Vyberte niekoho z adresára",
       "matches": "Výsledky",
       "new": "Nová",
+      "newPrivateBody": "Dostali ste novú súkromnú správu.",
       "noConversationMatches": "Vášmu vyhľadávaniu nezodpovedajú žiadne konverzácie.",
       "noMatches": "Nenašli sa žiadne výsledky.",
       "recent": "Nedávne",
@@ -925,11 +1003,16 @@
     },
     "now": "teraz",
     "plans": {
+      "action": "Akcia",
+      "actionContent": "Obsah akcie",
       "album": "Album",
       "artist": "Interpret",
       "audioTracks": "Zvukové stopy",
       "audioUnsupported": "Váš prehliadač nepodporuje prehrávanie zvuku.",
       "close": "Zatvoriť",
+      "contentLoadFailed": "Obsah sa nepodarilo načítať",
+      "contentNotFound": "Obsah sa na zadanej ceste nenašiel",
+      "contentPreview": "Náhľad obsahu",
       "deleteBlockout": "Odstrániť blokovanie",
       "deleteBlockoutTitle": "Odstrániť dátum blokovania?",
       "endDate": "Dátum konca",
@@ -938,17 +1021,26 @@
       "keys": "Tóniny",
       "language": "Jazyk",
       "length": "Dĺžka",
+      "lessonContent": "Obsah lekcie",
+      "lessonSection": "Časť lekcie",
       "links": "Odkazy",
       "lyrics": "Text piesne",
       "meter": "Takt",
       "noContent": "Žiadny obsah na zobrazenie.",
       "noPreviewItem": "Pre túto položku nie je dostupný náhľad.",
       "noTextContent": "Žiadny textový obsah na zobrazenie.",
+      "preview": "Náhľad",
+      "previewFailed": "Náhľad sa nepodarilo načítať. Obsah môže vyžadovať prihlásenie alebo je dočasne nedostupný.",
       "previewNotAvailable": "Náhľad nie je dostupný pre tento obsah.",
       "previewNotAvailableSection": "Náhľad nie je dostupný pre túto sekciu.",
+      "providerLoadFailed": "Obsah od poskytovateľa sa nepodarilo načítať",
+      "providerNotFound": "Poskytovateľ {} sa nenašiel",
       "releaseDate": "Dátum vydania",
       "sequence": "Poradie",
-      "startDate": "Dátum začiatku"
+      "songDetails": "Detaily piesne",
+      "startDate": "Dátum začiatku",
+      "untitledPlan": "Plán bez názvu",
+      "videoUnsupported": "Váš prehliadač nepodporuje prehrávanie videa."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Priezvisko",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Živá bohoslužba",
       "loading": "Načítava sa...",
       "loadingForm": "Načítava sa formulár pre dary...",
       "membersOnly": "Iba členovia",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Upozornenia sú zablokované v nastaveniach prehliadača.",
+        "installRequired": "Aby mohol Safari dokončiť registráciu upozornení, nainštalujte túto aplikáciu na plochu.",
+        "noKey": "Verejný kľúč pre upozornenia nie je dostupný, preto toto zariadenie zatiaľ nemožno zaregistrovať.",
+        "noPermission": "Povolenie na upozornenia zatiaľ nebolo udelené.",
+        "noServiceWorker": "Na tomto zariadení chýba registrácia service workera.",
+        "noSubscription": "Povolenie na upozornenia je udelené, ale prehliadač nevytvoril odber pre toto zariadenie.",
+        "notEnrolled": "Odber pre toto zariadenie existuje, ale registrácia na serveri sa nedokončila."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registrácia na túto udalosť bola uzatvorená.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "včera"
   },
+  "notFoundPage": {
+    "body": "Stránku, ktorú hľadáte, sa nám nepodarilo nájsť.",
+    "bodyChurch": "Stránku, ktorú hľadáte, sa nám na webe {} nepodarilo nájsť.",
+    "home": "Domov",
+    "returnHome": "Späť na úvodnú stránku",
+    "returnTo": "Späť na {}",
+    "title": "Stránka sa nenašla"
+  },
   "pageSlug": {
     "achInstructions": "Pokyny pre platbu ACH",
     "bible": "Biblia",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Na túto udalosť ste už registrovaní.",
       "emailRequired": "E-mail je povinný pre registráciu hosťa.",
+      "eventFull": "Pre všetkých, ktorých registrujete, už nie je dosť voľných miest.",
       "memberAlreadyRegistered": "Niekto z vami vybraných osôb je na túto udalosť už registrovaný.",
       "memberNamesRequired": "Meno a priezvisko sú povinné pre každého ďalšieho člena.",
       "namesRequired": "Meno a priezvisko sú povinné.",
+      "notEnoughSpots": "Zostáva miest: {0}. Počet osôb, ktoré registrujete: {1}. Ak chcete pokračovať, niekoho odstráňte.",
       "registrationFailed": "Registrácia zlyhala. Udalosť môže byť plná alebo registrácia mohla byť uzavretá.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} miest obsadených",
+    "spotsLeft": "Zostáva miest: {}",
     "spotsWord": "spots filled",
     "status": "Stav",
+    "statuses": {
+      "cancelled": "zrušené",
+      "confirmed": "potvrdené",
+      "pending": "čaká na vybavenie",
+      "waitlisted": "na čakacej listine"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Zostáva miest: {0}. Počet osôb, ktoré registrujete: {1}, preto sa na čakaciu listinu zaradí celá vaša skupina."
     },
     "you": "You",
     "youAreRegistered": "Ste zaregistrovaní na",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Prosím zadajte celé meno",
+      "hostChat": "Chat hostiteľov",
       "message": "Správa",
       "namePlaceholder": "Ján Novák",
       "oneAttendee": "1 účastník",

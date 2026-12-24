@@ -4,11 +4,16 @@
     "blog": "Libhulogu",
     "byAuthor": "Ngu-{}",
     "category": "Luhlobo",
+    "members": "Emalunga",
     "moreIn": "Lokunye ku-{}",
     "newerPosts": "Lokuposiwe lokusha",
     "noPosts": "Akukabi khona lokuposiwe",
     "olderPosts": "Lokuposiwe lokudzala",
+    "staff": "Tisebenti",
     "tag": "Lithegi"
+  },
+  "campaign": {
+    "pledgeAmount": "Linani Lesetsembiso"
   },
   "cascadingMenus": {
     "collapseMenu": "Goca imenyu ye-{}",
@@ -197,6 +202,9 @@
       "tasks": "Imisebenti"
     },
     "community": {
+      "householdCount": "Imindeni: {}",
+      "householdCountOne": "Umndeni lo-1",
+      "households": "Imindeni",
       "peopleCount": "Bantfu labange-{}",
       "peopleCountOne": "Umuntfu munye",
       "searchByName": "Sesha ngeligama"
@@ -432,12 +440,20 @@
       "giftCountOne": "Umnikelo {}",
       "give": "Nikela",
       "manageTitle": "Iminikelo lephindzaphindzako netindlela tekukhokha",
+      "methods": {
+        "Cash": "Imali Yesandla",
+        "Check": "Sheke",
+        "In-Kind": "Ngendlela Yetintfo"
+      },
       "noPaymentMethods": "Akukho tindlela tekukhokha letigciniwe.",
       "noRecurring": "Akukho iminikelo lephindzaphindzako.",
       "paymentMethods": "Tindlela tekukhokha",
       "pendingCount": "Lokusalindile: {}",
       "repeatLastGift": "Phindza umnikelo wekugcina",
       "statementDisclaimer": "{churchName} yinhlangano lebhalisiwe lengenzi inzuzo. Kute timphahla noma tinsita letanikwa kushintjanisa naleminikelo ngaphandle kwetinzuzo tenkholo letingabonakali.",
+      "statementFund": "Sikhwama",
+      "statementMemo": "Inothi",
+      "statementMethod": "Indlela",
       "statementNote": "Lesitatimende sifingcita yonkhe iminikelo leyemukelwa ngu-{churchName} ngemnyaka wa-{year}.",
       "statementNoteLabel": "Inotsi:",
       "statementUnavailable": "Lesitatimende sekunikela asitfolakali. Tsintsa libandla lakho kute utfole ikhophi.",
@@ -821,6 +837,15 @@
       "title": "Mine",
       "upcoming": "Lokutako"
     },
+    "membershipStatuses": {
+      "Deceased": "Ushonile",
+      "Guest": "Simenywa",
+      "Inactive": "Akusebenti",
+      "Member": "Lilunga",
+      "Regular Attendee": "Loya Njalo",
+      "Staff": "Tisebenti",
+      "Visitor": "Sivakashi"
+    },
     "messages": {
       "composeEmpty": "Sesha umuntfu kute uculise ingcoco.",
       "composeLede": "Khetsa umuntfu eLuhlwini Lwemalunga",
@@ -936,10 +961,12 @@
       "noContent": "Akukho lokucuketfwe lokungaboniswa.",
       "noPreviewItem": "Akukho kubukwa lokutfolakalako kuloluhlu.",
       "noTextContent": "Akukho lokucuketfwe kwembhalo lokungaboniswa.",
+      "preview": "Kubukwa Ngaphambili",
       "previewNotAvailable": "Kubukwa kuseceleni akutfolakali kulokucuketfwe.",
       "previewNotAvailableSection": "Kubukwa kuseceleni akutfolakali kulesigaba.",
       "releaseDate": "Lusuku Lwekukhishwa",
       "sequence": "Kulandzelana",
+      "songDetails": "Imininingwane Yengoma",
       "startDate": "Lusuku Lekucala"
     },
     "profileEdit": {
@@ -1491,6 +1518,10 @@
     "spotsFilled": "{0} / {1} tikhala tigcwele",
     "spotsWord": "tikhala letigcwele",
     "status": "Simo",
+    "statuses": {
+      "confirmed": "kucinisekisiwe",
+      "pending": "kusalindzile"
+    },
     "waitlist": {
       "confirmedBody": "Sitakwatisa nge-imeyili nangabe kuvuleke sikhala se",
       "confirmedTitle": "Usohlwini lwekulinda",

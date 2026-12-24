@@ -4,11 +4,29 @@
     "blog": "ब्लॉग",
     "byAuthor": "{} द्वारा",
     "category": "श्रेणी",
+    "forMembers": "सदस्यों के लिए",
+    "members": "सदस्य",
+    "membersOnly": "यह पोस्ट चर्च के सदस्यों के लिए है",
     "moreIn": "{} में और",
     "newerPosts": "नई पोस्ट",
+    "noAccess": "आपको इस पोस्ट को देखने की अनुमति नहीं है",
     "noPosts": "अभी तक कोई पोस्ट नहीं",
     "olderPosts": "पुरानी पोस्ट",
+    "staff": "कर्मचारी",
     "tag": "टैग"
+  },
+  "campaign": {
+    "beyondPledged": "प्रतिज्ञा से अधिक",
+    "fulfilled": "पूर्ण",
+    "inProgress": "जारी है",
+    "makePledge": "प्रतिज्ञा करें",
+    "myPledge": "आपकी प्रतिज्ञा {0} • {1} दिया गया",
+    "notStarted": "शुरू नहीं हुआ",
+    "pledgeAmount": "प्रतिज्ञा राशि",
+    "pledgeIntro": "इस अभियान के लिए आप जो राशि देना चाहते हैं, उसकी प्रतिज्ञा करें।",
+    "progress": "{0} दिया गया • {1} की प्रतिज्ञा",
+    "progressWithGoal": "{1} के लक्ष्य में से {0} दिया गया • {2} की प्रतिज्ञा",
+    "updatePledge": "प्रतिज्ञा अपडेट करें"
   },
   "cascadingMenus": {
     "collapseMenu": "{} मेनू संकुचित करें",
@@ -43,6 +61,11 @@
         "Unspecified": "अनिर्दिष्ट"
       },
       "grade": "कक्षा",
+      "grades": {
+        "Graduated": "स्नातक",
+        "K": "किंडरगार्टन",
+        "PreK": "प्री-किंडरगार्टन"
+      },
       "householdRole": "परिवार में भूमिका",
       "householdRoles": {
         "Child": "बच्चा",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "{} लोड करते समय पहुंच अस्वीकृत",
     "cancel": "रद्द करें",
     "close": "बंद करें",
     "date": "तारीख",
     "pleaseWait": "कृपया प्रतीक्षा करें",
     "save": "सहेजें",
+    "serverError": "{} लोड करते समय सर्वर त्रुटि",
     "update": "अपडेट करें"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "फिर से भरें",
-    "formSubmitted": "आपका फ़ॉर्म सफलतापूर्वक जमा कर दिया गया है।"
+    "formSubmitted": "आपका फ़ॉर्म सफलतापूर्वक जमा कर दिया गया है।",
+    "goToItem": "{1} में से आइटम {0} पर जाएं",
+    "noCalendar": "कोई कैलेंडर नहीं चुना गया। कृपया इस तत्व को कॉन्फ़िगर करें।"
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "सदस्य पोर्टल",
     "openNav": "नेविगेशन मेनू खोलें",
+    "skipToContent": "सामग्री पर जाएं",
     "userMenu": "उपयोगकर्ता मेनू"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "कार्य"
     },
     "community": {
+      "householdCount": "{} परिवार",
+      "householdCountOne": "1 परिवार",
+      "householdNotFound": "परिवार नहीं मिला",
+      "households": "परिवार",
+      "listBy": "इसके अनुसार सूची",
+      "people": "लोग",
       "peopleCount": "{} लोग",
       "peopleCountOne": "1 व्यक्ति",
       "searchByName": "नाम से खोजें"
@@ -205,6 +239,7 @@
       "back": "वापस",
       "backToDashboard": "डैशबोर्ड पर वापस",
       "darkMode": "डार्क मोड",
+      "dateAtTime": "{0} को {1} बजे",
       "detailViewDescription": "'{}' के लिए विवरण दृश्य अभी तक उपलब्ध नहीं है।",
       "detailViewTitle": "{} विवरण",
       "editProfile": "प्रोफ़ाइल संपादित करें",
@@ -255,6 +290,7 @@
       "yourGroups": "आपके समूह",
       "youreServing": "आप सेवा कर रहे हैं"
     },
+    "daysShort": "{} दिन",
     "details": {
       "about": "के बारे में",
       "accept": "स्वीकार करें",
@@ -402,6 +438,8 @@
       "text": "टेक्स्ट",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "संदेश लिखें…",
+      "unableToAccept": "असाइनमेंट स्वीकार नहीं किया जा सका। कृपया फिर से प्रयास करें।",
+      "unableToDecline": "असाइनमेंट अस्वीकार नहीं किया जा सका। कृपया फिर से प्रयास करें।",
       "unableToLoadMessages": "संदेश लोड करने में असमर्थ।",
       "unableToLoadPlaylist": "प्लेलिस्ट लोड करने में असमर्थ",
       "unableToRespond": "असाइनमेंट {} करने में असमर्थ। कृपया पुनः प्रयास करें।",
@@ -432,18 +470,46 @@
       "allYears": "सभी",
       "backToGiving": "दान पर वापस जाएं",
       "donorNumber": "दाता संख्या:",
+      "every": {
+        "day": "हर {} दिन",
+        "dayOne": "हर दिन",
+        "month": "हर {} महीने",
+        "monthOne": "हर महीने",
+        "week": "हर {} सप्ताह",
+        "weekOne": "हर सप्ताह",
+        "year": "हर {} साल",
+        "yearOne": "हर साल"
+      },
       "giftCount": "{} दान",
       "giftCountOne": "{} दान",
       "give": "दान करें",
       "manageTitle": "आवर्ती दान और भुगतान विधियाँ",
+      "methods": {
+        "Card": "कार्ड",
+        "Cash": "नकद",
+        "Check": "चेक",
+        "In-Kind": "वस्तु रूप में"
+      },
       "noPaymentMethods": "कोई सहेजी गई भुगतान विधि नहीं।",
       "noRecurring": "कोई आवर्ती दान नहीं।",
       "paymentMethods": "भुगतान विधियाँ",
       "pendingCount": "{} लंबित",
       "repeatLastGift": "पिछला दान दोहराएं",
+      "statementAmount": "राशि",
+      "statementDetails": "योगदान विवरण:",
       "statementDisclaimer": "{churchName} एक पंजीकृत गैर-लाभकारी संगठन है। इन योगदानों के बदले में अमूर्त धार्मिक लाभों के अलावा कोई वस्तु या सेवा प्रदान नहीं की गई।",
+      "statementFund": "फंड",
+      "statementFunds": "फंड:",
+      "statementIssued": "जारी करने की तिथि: {}",
+      "statementMemo": "मेमो",
+      "statementMethod": "तरीका",
       "statementNote": "यह विवरण {year} के दौरान {churchName} द्वारा प्राप्त सभी योगदानों का सारांश है।",
       "statementNoteLabel": "नोट:",
+      "statementPeriod": "अवधि: {start} - {end}",
+      "statementPeriodYear": "अवधि: 1 जनवरी - 31 दिसंबर, {year}",
+      "statementSummary": "विवरण सारांश:",
+      "statementTitle": "{year} वार्षिक दान विवरण",
+      "statementTotal": "कुल योगदान:",
       "statementUnavailable": "यह दान विवरण उपलब्ध नहीं है। प्रति के लिए अपने चर्च से संपर्क करें।",
       "taxId": "टैक्स आईडी:",
       "years": "वर्ष"
@@ -662,6 +728,7 @@
       "you": "आप",
       "yourGroups": "आपके समूह"
     },
+    "hoursShort": "{} घं",
     "inbox": {
       "backToInbox": "इनबॉक्स पर वापस जाएं",
       "earlier": "पहले",
@@ -748,6 +815,7 @@
       "errResendFailed": "कोड दोबारा भेजा नहीं जा सका।",
       "errSetPassword": "पासवर्ड सेट नहीं किया जा सका।",
       "errSetPasswordRetry": "पासवर्ड सेट नहीं किया जा सका। कृपया नए कोड का अनुरोध करें।",
+      "errTooManyRequests": "बहुत अधिक अनुरोध",
       "errValidEmail": "कृपया एक मान्य ईमेल पता दर्ज करें।",
       "forgotPassword": "पासवर्ड भूल गए?",
       "foundRecordAfter": " में मिला। अपने खाते को जोड़ने के लिए पंजीकरण पूरा करें।",
@@ -829,11 +897,21 @@
       "title": "मैं",
       "upcoming": "आगामी"
     },
+    "membershipStatuses": {
+      "Deceased": "दिवंगत",
+      "Guest": "अतिथि",
+      "Inactive": "निष्क्रिय",
+      "Member": "सदस्य",
+      "Regular Attendee": "नियमित उपस्थित",
+      "Staff": "कर्मचारी",
+      "Visitor": "आगंतुक"
+    },
     "messages": {
       "composeEmpty": "बातचीत शुरू करने के लिए किसी व्यक्ति को खोजें।",
       "composeLede": "निर्देशिका से किसी को चुनें",
       "matches": "मिलान",
       "new": "नया",
+      "newPrivateBody": "आपको एक नया निजी संदेश मिला है।",
       "noConversationMatches": "आपकी खोज से कोई बातचीत मेल नहीं खाती।",
       "noMatches": "कोई मिलान नहीं मिला।",
       "recent": "हाल के",
@@ -925,11 +1003,16 @@
     },
     "now": "अभी",
     "plans": {
+      "action": "कार्रवाई",
+      "actionContent": "कार्रवाई सामग्री",
       "album": "एल्बम",
       "artist": "कलाकार",
       "audioTracks": "ऑडियो ट्रैक",
       "audioUnsupported": "आपका ब्राउज़र ऑडियो प्लेबैक का समर्थन नहीं करता है।",
       "close": "बंद करें",
+      "contentLoadFailed": "सामग्री लोड नहीं हो सकी",
+      "contentNotFound": "निर्दिष्ट पथ पर सामग्री नहीं मिली",
+      "contentPreview": "सामग्री पूर्वावलोकन",
       "deleteBlockout": "ब्लॉकआउट हटाएं",
       "deleteBlockoutTitle": "ब्लॉकआउट तिथि हटाएं?",
       "endDate": "समाप्ति तिथि",
@@ -938,17 +1021,26 @@
       "keys": "कुंजी",
       "language": "भाषा",
       "length": "अवधि",
+      "lessonContent": "पाठ सामग्री",
+      "lessonSection": "पाठ अनुभाग",
       "links": "लिंक",
       "lyrics": "गीत",
       "meter": "मीटर",
       "noContent": "प्रदर्शित करने के लिए कोई सामग्री नहीं।",
       "noPreviewItem": "इस आइटम के लिए कोई पूर्वावलोकन उपलब्ध नहीं है।",
       "noTextContent": "प्रदर्शित करने के लिए कोई पाठ सामग्री नहीं।",
+      "preview": "पूर्वावलोकन",
+      "previewFailed": "पूर्वावलोकन लोड नहीं हो सका। सामग्री के लिए साइन इन की आवश्यकता हो सकती है या वह अस्थायी रूप से अनुपलब्ध है।",
       "previewNotAvailable": "इस सामग्री के लिए पूर्वावलोकन उपलब्ध नहीं है।",
       "previewNotAvailableSection": "इस अनुभाग के लिए पूर्वावलोकन उपलब्ध नहीं है।",
+      "providerLoadFailed": "प्रदाता से सामग्री लोड नहीं हो सकी",
+      "providerNotFound": "प्रदाता {} नहीं मिला",
       "releaseDate": "रिलीज़ तिथि",
       "sequence": "क्रम",
-      "startDate": "प्रारंभ तिथि"
+      "songDetails": "गीत विवरण",
+      "startDate": "प्रारंभ तिथि",
+      "untitledPlan": "बिना शीर्षक की योजना",
+      "videoUnsupported": "आपका ब्राउज़र वीडियो चलाने का समर्थन नहीं करता।"
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "अंतिम नाम",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "लाइव आराधना",
       "loading": "लोड हो रहा है...",
       "loadingForm": "दान फ़ॉर्म लोड हो रहा है...",
       "membersOnly": "केवल सदस्य",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "ब्राउज़र सेटिंग्स में सूचनाएं अवरुद्ध हैं।",
+        "installRequired": "Safari पुश पंजीकरण पूरा कर सके, इसके लिए पहले इस ऐप को होम स्क्रीन पर इंस्टॉल करें।",
+        "noKey": "पुश सार्वजनिक कुंजी उपलब्ध नहीं है, इसलिए यह डिवाइस अभी पंजीकृत नहीं हो सकता।",
+        "noPermission": "सूचनाओं की अनुमति अभी तक नहीं दी गई है।",
+        "noServiceWorker": "इस डिवाइस पर सर्विस वर्कर पंजीकरण मौजूद नहीं है।",
+        "noSubscription": "सूचनाओं की अनुमति दी गई है, लेकिन ब्राउज़र ने डिवाइस सदस्यता नहीं बनाई।",
+        "notEnrolled": "डिवाइस सदस्यता मौजूद है, लेकिन सर्वर पर पंजीकरण पूरा नहीं हुआ।"
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "इस कार्यक्रम के लिए पंजीकरण समाप्त हो गया है।",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "कल"
   },
+  "notFoundPage": {
+    "body": "आप जो पेज ढूंढ रहे थे, वह हमें नहीं मिला।",
+    "bodyChurch": "आप जो पेज ढूंढ रहे थे, वह हमें {} की साइट पर नहीं मिला।",
+    "home": "होम",
+    "returnHome": "होम पर लौटें",
+    "returnTo": "{} पर लौटें",
+    "title": "पेज नहीं मिला"
+  },
   "pageSlug": {
     "achInstructions": "ACH भुगतान के लिए निर्देश",
     "bible": "बाइबिल",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "आप इस कार्यक्रम के लिए पहले से पंजीकृत हैं।",
       "emailRequired": "अतिथि पंजीकरण के लिए ईमेल आवश्यक है।",
+      "eventFull": "आप जिन लोगों का पंजीकरण कर रहे हैं, उन सभी के लिए पर्याप्त स्थान नहीं बचे हैं।",
       "memberAlreadyRegistered": "आपके चुने हुए किसी व्यक्ति ने इस कार्यक्रम के लिए पहले ही पंजीकरण कर लिया है।",
       "memberNamesRequired": "प्रत्येक अतिरिक्त सदस्य के लिए पहला और अंतिम नाम आवश्यक है।",
       "namesRequired": "पहला नाम और अंतिम नाम आवश्यक हैं।",
+      "notEnoughSpots": "शेष स्थान: {0}। आप {1} लोगों का पंजीकरण कर रहे हैं। जारी रखने के लिए किसी को हटाएं।",
       "registrationFailed": "पंजीकरण विफल हुआ। कार्यक्रम पूरा हो सकता है या पंजीकरण बंद हो सकता है।",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} स्थान भरे गए",
+    "spotsLeft": "शेष स्थान: {}",
     "spotsWord": "spots filled",
     "status": "स्थिति",
+    "statuses": {
+      "cancelled": "रद्द",
+      "confirmed": "पुष्ट",
+      "pending": "लंबित",
+      "waitlisted": "प्रतीक्षा सूची में"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "शेष स्थान: {0}। आप {1} लोगों का पंजीकरण कर रहे हैं, इसलिए आपका पूरा समूह प्रतीक्षा सूची में शामिल होगा।"
     },
     "you": "You",
     "youAreRegistered": "आप इसके लिए पंजीकृत हैं",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "इमोजी",
       "enterFullName": "कृपया पूरा नाम दर्ज करें",
+      "hostChat": "होस्ट चैट",
       "message": "संदेश",
       "namePlaceholder": "John Smith",
       "oneAttendee": "1 उपस्थित",

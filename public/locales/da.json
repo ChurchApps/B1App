@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Af {}",
     "category": "Kategori",
+    "forMembers": "For medlemmer",
+    "members": "Medlemmer",
+    "membersOnly": "Dette opslag er for kirkens medlemmer",
     "moreIn": "Mere i {}",
     "newerPosts": "Nyere indlæg",
+    "noAccess": "Du har ikke adgang til dette opslag",
     "noPosts": "Ingen indlæg endnu",
     "olderPosts": "Ældre indlæg",
+    "staff": "Personale",
     "tag": "Tag"
+  },
+  "campaign": {
+    "beyondPledged": "Mere end lovet",
+    "fulfilled": "Opfyldt",
+    "inProgress": "I gang",
+    "makePledge": "Giv et løfte",
+    "myPledge": "Du har lovet {0} • {1} givet",
+    "notStarted": "Ikke begyndt",
+    "pledgeAmount": "Løftebeløb",
+    "pledgeIntro": "Giv løfte om et beløb, du vil give til denne kampagne.",
+    "progress": "{0} givet • {1} lovet",
+    "progressWithGoal": "{0} givet af målet på {1} • {2} lovet",
+    "updatePledge": "Opdater løfte"
   },
   "cascadingMenus": {
     "collapseMenu": "Skjul {} menu",
@@ -43,6 +61,11 @@
         "Unspecified": "Ikke angivet"
       },
       "grade": "Klassetrin",
+      "grades": {
+        "Graduated": "Afsluttet skole",
+        "K": "Børnehaveklasse",
+        "PreK": "Børnehave"
+      },
       "householdRole": "Rolle i husstanden",
       "householdRoles": {
         "Child": "Barn",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Adgang nægtet ved indlæsning af {}",
     "cancel": "Annuller",
     "close": "Luk",
     "date": "Dato",
     "pleaseWait": "Vent venligst",
     "save": "Gem",
+    "serverError": "Serverfejl ved indlæsning af {}",
     "update": "Opdater"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Udfyld igen",
-    "formSubmitted": "Din formular er blevet indsendt."
+    "formSubmitted": "Din formular er blevet indsendt.",
+    "goToItem": "Gå til element {0} af {1}",
+    "noCalendar": "Ingen kalender valgt. Konfigurer dette element."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Medlemsportal",
     "openNav": "Åbn navigationsmenu",
+    "skipToContent": "Gå til indhold",
     "userMenu": "Brugermenu"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Opgaver"
     },
     "community": {
+      "householdCount": "{} husstande",
+      "householdCountOne": "1 husstand",
+      "householdNotFound": "Husstanden blev ikke fundet",
+      "households": "Husstande",
+      "listBy": "Vis efter",
+      "people": "Personer",
       "peopleCount": "{} personer",
       "peopleCountOne": "1 person",
       "searchByName": "Søg efter navn"
@@ -205,6 +239,7 @@
       "back": "Tilbage",
       "backToDashboard": "Tilbage til dashboard",
       "darkMode": "Mørk tilstand",
+      "dateAtTime": "{0} kl. {1}",
       "detailViewDescription": "Detaljevisning for '{}' er ikke tilgængelig endnu.",
       "detailViewTitle": "{} detalje",
       "editProfile": "Rediger profil",
@@ -255,6 +290,7 @@
       "yourGroups": "Dine grupper",
       "youreServing": "Du gør tjeneste"
     },
+    "daysShort": "{} d",
     "details": {
       "about": "Om",
       "accept": "Accepter",
@@ -402,6 +438,8 @@
       "text": "Tekst",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Skriv en besked…",
+      "unableToAccept": "Opgaven kunne ikke accepteres. Prøv igen.",
+      "unableToDecline": "Opgaven kunne ikke afvises. Prøv igen.",
       "unableToLoadMessages": "Kunne ikke indlæse beskeder.",
       "unableToLoadPlaylist": "Kunne ikke indlæse afspilningsliste",
       "unableToRespond": "Kan ikke {} opgave. Prøv venligst igen.",
@@ -432,18 +470,46 @@
       "allYears": "Alle",
       "backToGiving": "Tilbage til Bidrag",
       "donorNumber": "Givernummer:",
+      "every": {
+        "day": "Hver {}. dag",
+        "dayOne": "Hver dag",
+        "month": "Hver {}. måned",
+        "monthOne": "Hver måned",
+        "week": "Hver {}. uge",
+        "weekOne": "Hver uge",
+        "year": "Hvert {}. år",
+        "yearOne": "Hvert år"
+      },
       "giftCount": "{} bidrag",
       "giftCountOne": "{} bidrag",
       "give": "Giv",
       "manageTitle": "Faste bidrag og betalingsmetoder",
+      "methods": {
+        "Card": "Kort",
+        "Cash": "Kontant",
+        "Check": "Check",
+        "In-Kind": "Naturalier"
+      },
       "noPaymentMethods": "Ingen gemte betalingsmetoder.",
       "noRecurring": "Ingen faste bidrag.",
       "paymentMethods": "Betalingsmetoder",
       "pendingCount": "{} afventer",
       "repeatLastGift": "Gentag seneste bidrag",
+      "statementAmount": "Beløb",
+      "statementDetails": "Bidragsdetaljer:",
       "statementDisclaimer": "{churchName} er en registreret almennyttig organisation. Der blev ikke leveret varer eller tjenesteydelser til gengæld for disse bidrag ud over immaterielle religiøse fordele.",
+      "statementFund": "Fond",
+      "statementFunds": "Fonde:",
+      "statementIssued": "Udstedt: {}",
+      "statementMemo": "Notat",
+      "statementMethod": "Metode",
       "statementNote": "Denne opgørelse viser alle bidrag modtaget af {churchName} i {year}.",
       "statementNoteLabel": "Bemærk:",
+      "statementPeriod": "Periode: {start} - {end}",
+      "statementPeriodYear": "Periode: 1. jan. - 31. dec. {year}",
+      "statementSummary": "Oversigt:",
+      "statementTitle": "Årlig gaveopgørelse for {year}",
+      "statementTotal": "Bidrag i alt:",
       "statementUnavailable": "Denne bidragsopgørelse er ikke tilgængelig. Kontakt din kirke for at få en kopi.",
       "taxId": "Skattenummer:",
       "years": "År"
@@ -662,6 +728,7 @@
       "you": "Dig",
       "yourGroups": "Dine grupper"
     },
+    "hoursShort": "{} t",
     "inbox": {
       "backToInbox": "Tilbage til indbakke",
       "earlier": "Tidligere",
@@ -748,6 +815,7 @@
       "errResendFailed": "Koden kunne ikke sendes igen.",
       "errSetPassword": "Adgangskoden kunne ikke angives.",
       "errSetPasswordRetry": "Adgangskoden kunne ikke angives. Anmod venligst om en ny kode.",
+      "errTooManyRequests": "For mange anmodninger",
       "errValidEmail": "Indtast venligst en gyldig e-mailadresse.",
       "forgotPassword": "Glemt adgangskode?",
       "foundRecordAfter": ". Fuldfør oprettelsen for at knytte din konto.",
@@ -829,11 +897,21 @@
       "title": "Mig",
       "upcoming": "Kommende"
     },
+    "membershipStatuses": {
+      "Deceased": "Afdød",
+      "Guest": "Gæst",
+      "Inactive": "Inaktiv",
+      "Member": "Medlem",
+      "Regular Attendee": "Regelmæssig deltager",
+      "Staff": "Personale",
+      "Visitor": "Besøgende"
+    },
     "messages": {
       "composeEmpty": "Søg efter en person for at starte en samtale.",
       "composeLede": "Vælg en person fra oversigten",
       "matches": "Resultater",
       "new": "Ny",
+      "newPrivateBody": "Du har modtaget en ny privat besked.",
       "noConversationMatches": "Ingen samtaler matcher din søgning.",
       "noMatches": "Ingen resultater fundet.",
       "recent": "Seneste",
@@ -925,11 +1003,16 @@
     },
     "now": "nu",
     "plans": {
+      "action": "Handling",
+      "actionContent": "Handlingsindhold",
       "album": "Album",
       "artist": "Kunstner",
       "audioTracks": "Lydspor",
       "audioUnsupported": "Din browser understøtter ikke lydafspilning.",
       "close": "Luk",
+      "contentLoadFailed": "Indholdet kunne ikke indlæses",
+      "contentNotFound": "Indholdet blev ikke fundet på den angivne sti",
+      "contentPreview": "Forhåndsvisning af indhold",
       "deleteBlockout": "Slet blokering",
       "deleteBlockoutTitle": "Slet blokeringsdato?",
       "endDate": "Slutdato",
@@ -938,17 +1021,26 @@
       "keys": "Tonearter",
       "language": "Sprog",
       "length": "Længde",
+      "lessonContent": "Lektionsindhold",
+      "lessonSection": "Lektionsafsnit",
       "links": "Links",
       "lyrics": "Sangtekst",
       "meter": "Taktart",
       "noContent": "Intet indhold at vise.",
       "noPreviewItem": "Ingen forhåndsvisning tilgængelig for dette punkt.",
       "noTextContent": "Intet tekstindhold at vise.",
+      "preview": "Forhåndsvisning",
+      "previewFailed": "Forhåndsvisningen kunne ikke indlæses. Indholdet kræver muligvis login eller er midlertidigt utilgængeligt.",
       "previewNotAvailable": "Forhåndsvisning ikke tilgængelig for dette indhold.",
       "previewNotAvailableSection": "Forhåndsvisning ikke tilgængelig for denne sektion.",
+      "providerLoadFailed": "Indholdet kunne ikke indlæses fra udbyderen",
+      "providerNotFound": "Udbyderen {} blev ikke fundet",
       "releaseDate": "Udgivelsesdato",
       "sequence": "Rækkefølge",
-      "startDate": "Startdato"
+      "songDetails": "Sangdetaljer",
+      "startDate": "Startdato",
+      "untitledPlan": "Plan uden titel",
+      "videoUnsupported": "Din browser understøtter ikke videoafspilning."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Efternavn",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Livegudstjeneste",
       "loading": "Indlæser...",
       "loadingForm": "Indlæser donationsformular...",
       "membersOnly": "Kun medlemmer",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Notifikationer er blokeret i browserens indstillinger.",
+        "installRequired": "Installer denne app på hjemmeskærmen, før Safari kan fuldføre registreringen af push-notifikationer.",
+        "noKey": "Den offentlige push-nøgle er ikke tilgængelig, så denne enhed kan ikke registreres endnu.",
+        "noPermission": "Der er endnu ikke givet tilladelse til notifikationer.",
+        "noServiceWorker": "Service worker-registreringen mangler på denne enhed.",
+        "noSubscription": "Der er givet tilladelse til notifikationer, men browseren oprettede ikke et abonnement for enheden.",
+        "notEnrolled": "Enhedens abonnement findes, men registreringen på serveren blev ikke fuldført."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Tilmeldingen til denne begivenhed er lukket.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "i går"
   },
+  "notFoundPage": {
+    "body": "Vi kunne ikke finde den side, du ledte efter.",
+    "bodyChurch": "Vi kunne ikke finde den side, du ledte efter, på webstedet for {}.",
+    "home": "Hjem",
+    "returnHome": "Tilbage til forsiden",
+    "returnTo": "Tilbage til {}",
+    "title": "Siden blev ikke fundet"
+  },
   "pageSlug": {
     "achInstructions": "Instruktioner til ACH-betaling",
     "bible": "Bibel",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Du er allerede tilmeldt denne begivenhed.",
       "emailRequired": "E-mail er påkrævet for gæsteregistrering.",
+      "eventFull": "Der er ikke nok ledige pladser til alle dem, du tilmelder.",
       "memberAlreadyRegistered": "En, du har valgt, er allerede tilmeldt denne begivenhed.",
       "memberNamesRequired": "For- og efternavn er påkrævet for hvert yderligere medlem.",
       "namesRequired": "Fornavn og efternavn er påkrævet.",
+      "notEnoughSpots": "Ledige pladser: {0}. Du tilmelder {1} personer. Fjern en person for at fortsætte.",
       "registrationFailed": "Tilmelding mislykkedes. Begivenheden er muligvis fuld, eller tilmeldingen er muligvis lukket.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} pladser besat",
+    "spotsLeft": "Ledige pladser: {}",
     "spotsWord": "spots filled",
     "status": "Status",
+    "statuses": {
+      "cancelled": "annulleret",
+      "confirmed": "bekræftet",
+      "pending": "afventer",
+      "waitlisted": "på venteliste"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Ledige pladser: {0}. Du tilmelder {1} personer, så hele din gruppe kommer på ventelisten."
     },
     "you": "You",
     "youAreRegistered": "Du er tilmeldt",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Indtast venligst fulde navn",
+      "hostChat": "Værtschat",
       "message": "Besked",
       "namePlaceholder": "John Smith",
       "oneAttendee": "1 deltager",

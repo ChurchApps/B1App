@@ -4,11 +4,29 @@
     "blog": "Блог",
     "byAuthor": "Автор: {}",
     "category": "Категория",
+    "forMembers": "Для членов церкви",
+    "members": "Члены церкви",
+    "membersOnly": "Эта публикация предназначена для членов церкви",
     "moreIn": "Ещё в разделе {}",
     "newerPosts": "Более новые публикации",
+    "noAccess": "У вас нет доступа к этой публикации",
     "noPosts": "Публикаций пока нет",
     "olderPosts": "Более старые публикации",
+    "staff": "Персонал",
     "tag": "Тег"
+  },
+  "campaign": {
+    "beyondPledged": "Сверх обещанного",
+    "fulfilled": "Выполнено",
+    "inProgress": "В процессе",
+    "makePledge": "Дать обещание",
+    "myPledge": "Вы обещали {0} • пожертвовано {1}",
+    "notStarted": "Не начато",
+    "pledgeAmount": "Сумма обещания",
+    "pledgeIntro": "Укажите сумму, которую вы намерены пожертвовать на эту кампанию.",
+    "progress": "Пожертвовано {0} • обещано {1}",
+    "progressWithGoal": "Пожертвовано {0} из {1} • обещано {2}",
+    "updatePledge": "Изменить обещание"
   },
   "cascadingMenus": {
     "collapseMenu": "Свернуть меню {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Не указан"
       },
       "grade": "Класс",
+      "grades": {
+        "Graduated": "Выпускник",
+        "K": "Подготовительная группа",
+        "PreK": "Детский сад"
+      },
       "householdRole": "Роль в семье",
       "householdRoles": {
         "Child": "Ребёнок",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Доступ запрещён при загрузке {}",
     "cancel": "Отмена",
     "close": "Закрыть",
     "date": "Дата",
     "pleaseWait": "Пожалуйста, подождите",
     "save": "Сохранить",
+    "serverError": "Ошибка сервера при загрузке {}",
     "update": "Обновить"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Заполнить снова",
-    "formSubmitted": "Ваша форма успешно отправлена."
+    "formSubmitted": "Ваша форма успешно отправлена.",
+    "goToItem": "Перейти к элементу {0} из {1}",
+    "noCalendar": "Календарь не выбран. Настройте этот элемент."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Портал участников",
     "openNav": "Открыть меню навигации",
+    "skipToContent": "Перейти к содержимому",
     "userMenu": "Меню пользователя"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Задачи"
     },
     "community": {
+      "householdCount": "Семей: {}",
+      "householdCountOne": "1 семья",
+      "householdNotFound": "Семья не найдена",
+      "households": "Семьи",
+      "listBy": "Показывать по",
+      "people": "Люди",
       "peopleCount": "Людей: {}",
       "peopleCountOne": "1 человек",
       "searchByName": "Поиск по имени"
@@ -205,6 +239,7 @@
       "back": "Назад",
       "backToDashboard": "Назад на главную",
       "darkMode": "Тёмная тема",
+      "dateAtTime": "{0} в {1}",
       "detailViewDescription": "Просмотр деталей для '{}' пока недоступен.",
       "detailViewTitle": "Детали {}",
       "editProfile": "Редактировать профиль",
@@ -255,6 +290,7 @@
       "yourGroups": "Ваши группы",
       "youreServing": "Вы служите"
     },
+    "daysShort": "{} д",
     "details": {
       "about": "О группе",
       "accept": "Принять",
@@ -402,6 +438,8 @@
       "text": "Текст",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Введите сообщение…",
+      "unableToAccept": "Не удалось принять назначение. Пожалуйста, попробуйте ещё раз.",
+      "unableToDecline": "Не удалось отклонить назначение. Пожалуйста, попробуйте ещё раз.",
       "unableToLoadMessages": "Не удалось загрузить сообщения.",
       "unableToLoadPlaylist": "Не удалось загрузить плейлист",
       "unableToRespond": "Не удалось {} назначение. Пожалуйста, попробуйте ещё раз.",
@@ -432,18 +470,46 @@
       "allYears": "Все",
       "backToGiving": "Назад к пожертвованиям",
       "donorNumber": "Номер жертвователя:",
+      "every": {
+        "day": "Раз в {} дн.",
+        "dayOne": "Каждый день",
+        "month": "Раз в {} мес.",
+        "monthOne": "Каждый месяц",
+        "week": "Раз в {} нед.",
+        "weekOne": "Каждую неделю",
+        "year": "Раз в {} г.",
+        "yearOne": "Каждый год"
+      },
       "giftCount": "Пожертвований: {}",
       "giftCountOne": "{} пожертвование",
       "give": "Пожертвовать",
       "manageTitle": "Регулярные пожертвования и способы оплаты",
+      "methods": {
+        "Card": "Карта",
+        "Cash": "Наличные",
+        "Check": "Чек",
+        "In-Kind": "В натуральной форме"
+      },
       "noPaymentMethods": "Нет сохранённых способов оплаты.",
       "noRecurring": "Нет регулярных пожертвований.",
       "paymentMethods": "Способы оплаты",
       "pendingCount": "В ожидании: {}",
       "repeatLastGift": "Повторить последнее пожертвование",
+      "statementAmount": "Сумма",
+      "statementDetails": "Сведения о пожертвованиях:",
       "statementDisclaimer": "{churchName} — зарегистрированная некоммерческая организация. В обмен на эти пожертвования не предоставлялось никаких товаров или услуг, кроме нематериальных религиозных благ.",
+      "statementFund": "Фонд",
+      "statementFunds": "Фонды:",
+      "statementIssued": "Дата выдачи: {}",
+      "statementMemo": "Комментарий",
+      "statementMethod": "Способ",
       "statementNote": "В этой выписке отражены все пожертвования, полученные {churchName} в {year} году.",
       "statementNoteLabel": "Примечание:",
+      "statementPeriod": "Период: {start} - {end}",
+      "statementPeriodYear": "Период: 1 янв. - 31 дек. {year}",
+      "statementSummary": "Сводка по выписке:",
+      "statementTitle": "Годовая выписка о пожертвованиях за {year} год",
+      "statementTotal": "Всего пожертвований:",
       "statementUnavailable": "Эта выписка о пожертвованиях недоступна. Обратитесь в свою церковь, чтобы получить копию.",
       "taxId": "ИНН:",
       "years": "Годы"
@@ -662,6 +728,7 @@
       "you": "Вы",
       "yourGroups": "Ваши группы"
     },
+    "hoursShort": "{} ч",
     "inbox": {
       "backToInbox": "Назад во Входящие",
       "earlier": "Ранее",
@@ -748,6 +815,7 @@
       "errResendFailed": "Не удалось повторно отправить код.",
       "errSetPassword": "Не удалось установить пароль.",
       "errSetPasswordRetry": "Не удалось установить пароль. Пожалуйста, запросите новый код.",
+      "errTooManyRequests": "Слишком много запросов",
       "errValidEmail": "Пожалуйста, введите действительный адрес электронной почты.",
       "forgotPassword": "Забыли пароль?",
       "foundRecordAfter": ". Завершите регистрацию, чтобы привязать свой аккаунт.",
@@ -829,11 +897,21 @@
       "title": "Я",
       "upcoming": "Предстоящие"
     },
+    "membershipStatuses": {
+      "Deceased": "Умерший",
+      "Guest": "Гость",
+      "Inactive": "Неактивен",
+      "Member": "Член церкви",
+      "Regular Attendee": "Постоянный посетитель",
+      "Staff": "Сотрудник",
+      "Visitor": "Посетитель"
+    },
     "messages": {
       "composeEmpty": "Найдите человека, чтобы начать беседу.",
       "composeLede": "Выберите кого-нибудь из справочника",
       "matches": "Совпадения",
       "new": "Новое",
+      "newPrivateBody": "Вы получили новое личное сообщение.",
       "noConversationMatches": "Нет бесед, соответствующих вашему запросу.",
       "noMatches": "Совпадений не найдено.",
       "recent": "Недавние",
@@ -925,11 +1003,16 @@
     },
     "now": "сейчас",
     "plans": {
+      "action": "Действие",
+      "actionContent": "Содержание действия",
       "album": "Альбом",
       "artist": "Исполнитель",
       "audioTracks": "Аудиодорожки",
       "audioUnsupported": "Ваш браузер не поддерживает воспроизведение аудио.",
       "close": "Закрыть",
+      "contentLoadFailed": "Не удалось загрузить контент",
+      "contentNotFound": "Контент по указанному пути не найден",
+      "contentPreview": "Предпросмотр контента",
       "deleteBlockout": "Удалить недоступную дату",
       "deleteBlockoutTitle": "Удалить недоступную дату?",
       "endDate": "Дата окончания",
@@ -938,17 +1021,26 @@
       "keys": "Тональности",
       "language": "Язык",
       "length": "Длительность",
+      "lessonContent": "Содержание урока",
+      "lessonSection": "Раздел урока",
       "links": "Ссылки",
       "lyrics": "Текст песни",
       "meter": "Размер",
       "noContent": "Нет содержимого для отображения.",
       "noPreviewItem": "Предварительный просмотр недоступен для этого элемента.",
       "noTextContent": "Нет текстового содержимого для отображения.",
+      "preview": "Предпросмотр",
+      "previewFailed": "Не удалось загрузить предпросмотр. Возможно, для просмотра нужно войти в систему или контент временно недоступен.",
       "previewNotAvailable": "Предварительный просмотр недоступен для этого содержимого.",
       "previewNotAvailableSection": "Предварительный просмотр недоступен для этого раздела.",
+      "providerLoadFailed": "Не удалось загрузить контент от поставщика",
+      "providerNotFound": "Поставщик {} не найден",
       "releaseDate": "Дата выпуска",
       "sequence": "Очерёдность",
-      "startDate": "Дата начала"
+      "songDetails": "Подробности песни",
+      "startDate": "Дата начала",
+      "untitledPlan": "План без названия",
+      "videoUnsupported": "Ваш браузер не поддерживает воспроизведение видео."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Фамилия",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Прямая трансляция служения",
       "loading": "Загрузка...",
       "loadingForm": "Загрузка формы пожертвования...",
       "membersOnly": "Только участники",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Уведомления заблокированы в настройках браузера.",
+        "installRequired": "Установите это приложение на главный экран, чтобы Safari мог завершить регистрацию push-уведомлений.",
+        "noKey": "Открытый ключ push-уведомлений недоступен, поэтому это устройство пока нельзя зарегистрировать.",
+        "noPermission": "Разрешение на уведомления ещё не предоставлено.",
+        "noServiceWorker": "На этом устройстве отсутствует регистрация service worker.",
+        "noSubscription": "Разрешение на уведомления предоставлено, но браузер не создал подписку для устройства.",
+        "notEnrolled": "Подписка устройства существует, но регистрация на сервере не завершена."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Регистрация на это мероприятие закрыта.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "вчера"
   },
+  "notFoundPage": {
+    "body": "Мы не смогли найти страницу, которую вы искали.",
+    "bodyChurch": "Мы не смогли найти страницу, которую вы искали, на сайте {}.",
+    "home": "Главная",
+    "returnHome": "Вернуться на главную",
+    "returnTo": "Вернуться: {}",
+    "title": "Страница не найдена"
+  },
   "pageSlug": {
     "achInstructions": "Инструкции для платежа ACH",
     "bible": "Библия",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Вы уже зарегистрированы на это мероприятие.",
       "emailRequired": "Электронная почта обязательна для гостевой регистрации.",
+      "eventFull": "Недостаточно свободных мест для всех, кого вы регистрируете.",
       "memberAlreadyRegistered": "Кто-то из выбранных вами людей уже зарегистрирован на это мероприятие.",
       "memberNamesRequired": "Имя и фамилия обязательны для каждого дополнительного участника.",
       "namesRequired": "Имя и фамилия обязательны.",
+      "notEnoughSpots": "Осталось мест: {0}. Вы регистрируете людей: {1}. Удалите кого-нибудь, чтобы продолжить.",
       "registrationFailed": "Регистрация не удалась. Возможно, событие заполнено или регистрация закрыта.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} мест заполнено",
+    "spotsLeft": "Осталось мест: {}",
     "spotsWord": "spots filled",
     "status": "Статус",
+    "statuses": {
+      "cancelled": "отменена",
+      "confirmed": "подтверждена",
+      "pending": "в ожидании",
+      "waitlisted": "в листе ожидания"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Осталось мест: {0}. Вы регистрируете людей: {1}, поэтому вся ваша группа попадёт в лист ожидания."
     },
     "you": "You",
     "youAreRegistered": "Вы зарегистрированы на",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "эмодзи",
       "enterFullName": "Пожалуйста, введите полное имя",
+      "hostChat": "Чат ведущих",
       "message": "Сообщение",
       "namePlaceholder": "Иван Иванов",
       "oneAttendee": "1 участник",
