@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import path from "path";
+import areas from "./tests/areas.json" with { type: "json" };
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,7 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  grepInvert: process.env.PW_LIVE_PAYMENTS === "1" ? undefined : /@live-payment/,
   // Four workers on a 4-core box; the production server handles them in parallel.
   workers: 4,
   reporter: "list",
@@ -40,8 +42,10 @@ export default defineConfig({
 
   use: {
     baseURL,
+    // Block direct Collect.js requests as well as server-side NMI calls.
+    launchOptions: process.env.PW_LIVE_PAYMENTS === "1" ? undefined : { args: ["--host-resolver-rules=MAP *.transactiongateway.com ~NOTFOUND"] },
     storageState: STORAGE_STATE_PATH,
-    trace: "on-first-retry",
+    trace: "retain-on-failure",
     screenshot: "only-on-failure",
     // Video is off: recording every test cost about a core of ffmpeg; screenshots are what failure triage reads.
     video: "off",
@@ -54,6 +58,8 @@ export default defineConfig({
   webServer: [
     {
       command: "npm --prefix ../Api run dev",
+      // Never send demo transactions or vault lookups to Kingdom Funding.
+      env: { NMI_API_URL: "http://127.0.0.1:1/transact", NMI_QUERY_URL: "http://127.0.0.1:1/query" },
       url: `${apiBase}/health`,
       reuseExistingServer: true,
       timeout: 60 * 1000,
@@ -74,6 +80,7 @@ export default defineConfig({
       env: {
         ...(useDevServer ? {} : { PW_NO_ISR: "1" }),
         NEXT_PUBLIC_STAGE: "dev",
+        NODE_OPTIONS: `${process.env.NODE_OPTIONS || ""} --require="${path.join(__dirname, "tests/setup/demo-giving.cjs")}"`,
         // Google reCAPTCHA v2 public test site key for the local guest donation forms.
         NEXT_PUBLIC_GOOGLE_RECAPTCHA_SITE_KEY: "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
         NEXT_PUBLIC_BYPASS_RECAPTCHA: "true",
@@ -92,7 +99,7 @@ export default defineConfig({
     {
       // Use test.describe.serial(...) for dependent test chains.
       name: "chromium",
-      testIgnore: sharedFixtureSpecs,
+      testIgnore: [sharedFixtureSpecs, ...(process.env.PW_LIVE_PAYMENTS === "1" ? [] : areas.live.map(file => "**/" + file))],
       use: {
         ...devices["Desktop Chrome"],
         headless: true

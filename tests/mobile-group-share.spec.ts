@@ -27,7 +27,7 @@ test.describe("Mobile group share", () => {
     await expect(page.getByText("Link copied to clipboard")).toBeVisible();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toMatch(new RegExp(`/mobile/groups/${GROUP_SLUG}$`));
-    await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
+    if (process.env.PR_SCREENSHOT) await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
   });
 
   test.describe("signed out", () => {

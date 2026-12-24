@@ -38,7 +38,7 @@ test.describe.serial("Mobile my cards and tasks", () => {
   test.afterAll(async () => {
     if (cardId) await ctx.post(`${API}/doing/tasks/${cardId}/remove`, { headers, data: {} });
     if (taskId) {
-      const task = await (await ctx.get(`${API}/doing/tasks/${taskId}`, { headers })).json();
+      const task = await (await ctx.get(`${API}/doing/tasks/${taskId}`, { headers, maxRetries: 1 })).json();
       await ctx.post(`${API}/doing/tasks`, { headers, data: [{ ...task, status: "Closed", dateClosed: new Date().toISOString() }] });
     }
     await ctx.dispose();
@@ -85,7 +85,7 @@ test.describe.serial("Mobile my cards and tasks", () => {
     await sheet.locator("button").filter({ has: page.getByText("send", { exact: true }) }).click();
     await expect(composer).toHaveValue("", { timeout: 15000 });
     await expect(sheet.getByText("Left Donald Clark a voicemail")).toBeVisible();
-    await expect.poll(async () => (await (await ctx.get(`${API}/doing/tasks/${taskId}`, { headers })).json()).conversationId, { timeout: 15000 }).toBeTruthy();
+    await expect.poll(async () => (await (await ctx.get(`${API}/doing/tasks/${taskId}`, { headers, maxRetries: 1 })).json()).conversationId, { timeout: 15000 }).toBeTruthy();
   });
 
   test("a card opens a sheet that snoozes and completes it", async ({ page }) => {
@@ -212,7 +212,7 @@ test.describe.serial("Mobile my cards and tasks", () => {
       await expect(page).toHaveURL(/\/mobile\/groups\/GRP00000001\?view=members/, { timeout: 30000 });
       await expect(page.getByRole("link", { name: /John Smith/ }).last()).toBeVisible({ timeout: 20000 });
     } finally {
-      const task = await (await ctx.get(`${API}/doing/tasks/${groupTaskId}`, { headers })).json();
+      const task = await (await ctx.get(`${API}/doing/tasks/${groupTaskId}`, { headers, maxRetries: 1 })).json();
       await ctx.post(`${API}/doing/tasks`, { headers, data: [{ ...task, status: "Closed", dateClosed: new Date().toISOString() }] });
     }
   });
@@ -241,7 +241,7 @@ test.describe.serial("Mobile my cards and tasks", () => {
       await expect(page).toHaveURL(/\/mobile\/groups\/GRP00000001\?view=members/, { timeout: 30000 });
       await expect(page.getByRole("link", { name: /John Smith/ }).last()).toBeVisible({ timeout: 20000 });
     } finally {
-      const task = await (await ctx.get(`${API}/doing/tasks/${aboutTaskId}`, { headers })).json();
+      const task = await (await ctx.get(`${API}/doing/tasks/${aboutTaskId}`, { headers, maxRetries: 1 })).json();
       await ctx.post(`${API}/doing/tasks`, { headers, data: [{ ...task, status: "Closed", dateClosed: new Date().toISOString() }] });
     }
   });
@@ -263,7 +263,7 @@ test.describe.serial("Mobile my cards and tasks", () => {
       }, { timeout: 30000 }).toBe(`CHU00000001 /serving/tasks/${othersTaskId}`);
       await expect(page.getByRole("heading", { name: "B1 Admin" })).toBeVisible();
     } finally {
-      const task = await (await ctx.get(`${API}/doing/tasks/${othersTaskId}`, { headers })).json();
+      const task = await (await ctx.get(`${API}/doing/tasks/${othersTaskId}`, { headers, maxRetries: 1 })).json();
       await ctx.post(`${API}/doing/tasks`, { headers, data: [{ ...task, status: "Closed", dateClosed: new Date().toISOString() }] });
     }
   });
