@@ -123,7 +123,7 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     expect(Number(mine.totalAmount) || 0).toBe(0);
   });
 
-  test("member paid checkout: Chaperone + 1 T-shirt = $27, Stripe card -> confirmed", async ({ page }) => {
+  test("member paid checkout: Chaperone + 1 T-shirt = $27, Stripe card -> confirmed", { tag: "@live-payment" }, async ({ page }) => {
     const diag = captureDiagnostics(page);
     await cancelExisting(page, a, VBS);
     await clearCards(page, a);
@@ -156,7 +156,7 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     expect(Number(pays[0].amount)).toBeCloseTo(27, 2);
   });
 
-  test("coupon EARLYBIRD applies 10% off -> charged $24.30", async ({ page }) => {
+  test("coupon EARLYBIRD applies 10% off -> charged $24.30", { tag: "@live-payment" }, async ({ page }) => {
     const diag = captureDiagnostics(page);
     await cancelExisting(page, a, VBS);
     await clearCards(page, a);
@@ -186,7 +186,7 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     expect(Number(mine.amountPaid)).toBeCloseTo(24.3, 2);
   });
 
-  test("edit post-submission: change T-shirt quantity, persisted", async ({ page }) => {
+  test("edit post-submission: change T-shirt quantity, persisted", { tag: "@live-payment" }, async ({ page }) => {
     await page.goto("/mobile/registrations");
     const mineBefore = (await personRegs(page, a)).find((r) => r.eventId === VBS && r.status !== "cancelled");
     expect(mineBefore, "an active VBS registration to edit").toBeTruthy();
@@ -204,7 +204,7 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     }, { timeout: 15000 }).toBe(2);
   });
 
-  test("declined card surfaces an error and creates no registration", async ({ page }) => {
+  test("declined card surfaces an error and creates no registration", { tag: "@live-payment" }, async ({ page }) => {
     const diag = captureDiagnostics(page);
     await cancelExisting(page, a, VBS);
     await clearCards(page, a);
