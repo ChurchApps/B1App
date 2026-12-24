@@ -10,10 +10,6 @@ test.describe("Mobile shell", () => {
   test("/mobile redirects to /mobile/dashboard", async ({ page }) => {
     await page.goto("/mobile");
     await expect(page).toHaveURL(/\/mobile\/dashboard/);
-  });
-
-  test("dashboard shows logged-in chrome (profile avatar)", async ({ page }) => {
-    await page.goto("/mobile/dashboard");
     await expect(mobileSignedInChrome(page)).toBeVisible();
   });
 
@@ -29,6 +25,9 @@ test.describe("Mobile shell", () => {
     await page.goto("/mobile/more");
     const main = page.locator("main");
     await expect(main.getByRole("link", { name: /Privacy Policy/i })).toBeVisible({ timeout: 15000 });
+    await expect(main.getByRole("link", { name: /Bible/i })).toBeVisible({ timeout: 15000 });
+    await expect(main.getByRole("link", { name: /Sermons/i })).toBeVisible();
+    await expect(main.getByRole("link", { name: /Live/i })).toBeVisible();
     await expect(main).toContainText(DEMO_CHURCH.NAME);
     await expect(main).not.toContainText(/B1 Mobile Web/i);
   });
@@ -38,13 +37,10 @@ test.describe("Mobile shell", () => {
     await expect(page.getByRole("heading", { level: 1 }).filter({ visible: true }).first()).toHaveText(SEED_PEOPLE.DEMO, { timeout: 15000 });
   });
 
-  test("app bar shows the church name", async ({ page }) => {
+  test("app bar shows the church name, notifications and profile", async ({ page }) => {
     await page.goto("/mobile/dashboard");
     await expect(page.locator("header:visible").first()).toContainText(DEMO_CHURCH.NAME);
-  });
 
-  test("app bar exposes notifications bell and profile avatar", async ({ page }) => {
-    await page.goto("/mobile/dashboard");
     await expect(page.getByRole("button", { name: /Notifications/i })).toBeVisible({ timeout: 15000 });
     await expect(page.getByRole("button", { name: /^Profile$/i })).toBeVisible();
   });
@@ -68,14 +64,6 @@ test.describe("Mobile shell", () => {
     await expect(sermon).toBeVisible({ timeout: 15000 });
     await sermon.getByRole("link", { name: /All sermons/i }).click();
     await expect(page).toHaveURL(/\/mobile\/sermons/, { timeout: 15000 });
-  });
-
-  test("More page lists the church's links", async ({ page }) => {
-    await page.goto("/mobile/more");
-    const main = page.locator("main");
-    await expect(main.getByRole("link", { name: /Bible/i })).toBeVisible({ timeout: 15000 });
-    await expect(main.getByRole("link", { name: /Sermons/i })).toBeVisible();
-    await expect(main.getByRole("link", { name: /Live/i })).toBeVisible();
   });
 
   test("clicking profile avatar navigates to profile edit", async ({ page }) => {

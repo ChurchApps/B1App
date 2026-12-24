@@ -1,7 +1,6 @@
 {
   "$comment": "Maps source paths to the specs that cover them. Used by tests/setup/affected.mjs (yarn test:affected). A changed file in no area runs every spec, so shared code (layouts, providers, ConfigHelper, the mobile shell's hooks and kit) stays unmapped on purpose. New spec files must be added to an area; yarn test:areas checks that. The source locale file selects areas by changed top-level namespace (locales.namespaces holds the aliases; a namespace named like an area maps to it); other translations are ignored.",
-  "always": ["mobile-shell.spec.ts", "public-navigation.spec.ts"],
-  "ignore": ["**/*.md", ".github/**", ".claude/**", "docs/**", "next-env.d.ts", "public/sw.js", "public/swe-worker-*.js", "tests/areas.json", "tests/smoke/**", "tests/setup/smoke.mjs", "playwright.smoke.config.ts", ".pr-screenshots/**", "public/locales/*.json"],
+  "ignore": ["tests/unit/**", "**/*.md", ".github/**", ".claude/**", "docs/**", "next-env.d.ts", "public/sw.js", "public/swe-worker-*.js", "tests/areas.json", "tests/smoke/**", "tests/setup/smoke.mjs", "playwright.smoke.config.ts", ".pr-screenshots/**", "public/locales/*.json"],
   "locales": {
     "source": "public/locales/en.json",
     "namespaces": {
@@ -29,6 +28,7 @@
       "wrapper": "publicPages"
     }
   },
+  "live": ["mobile-donate-kf.spec.ts", "mobile-donate-paystack.spec.ts", "mobile-donate-stripe.spec.ts"],
   "areas": {
     "mobileShell": {
       "src": ["src/app/[sdSlug]/mobile/[pageSlug]/**", "src/app/[sdSlug]/mobile/components/MobileShell.tsx", "src/app/[sdSlug]/mobile/components/MobileAppBar.tsx", "src/app/[sdSlug]/mobile/components/MobileTabBar.tsx", "src/app/[sdSlug]/mobile/components/mobileTabs.ts", "src/app/[sdSlug]/mobile/components/ScreenRouter.tsx", "src/app/[sdSlug]/mobile/components/DetailRouter.tsx", "src/app/[sdSlug]/mobile/components/PlaceholderPage.tsx", "src/app/[sdSlug]/mobile/components/MobileKeepAlive.tsx", "src/app/[sdSlug]/mobile/components/screens/MoreCardsPage.tsx", "src/app/[sdSlug]/mobile/components/screens/FolderPage.tsx", "src/app/[sdSlug]/mobile/components/screens/WebsiteUrlPage.tsx"],
@@ -36,7 +36,7 @@
     },
     "mobileHome": {
       "src": ["src/app/[sdSlug]/mobile/components/DashboardPage.tsx", "src/app/[sdSlug]/mobile/components/HomeTeasers.tsx", "src/app/[sdSlug]/mobile/votd-verse/**", "src/app/[sdSlug]/mobile/components/EmptyDashboardPlaceholder.tsx", "src/app/[sdSlug]/mobile/components/NewsCard.tsx", "src/app/[sdSlug]/mobile/components/SermonCard.tsx", "src/helpers/sermonList.ts", "src/app/[sdSlug]/mobile/components/screens/NewsPage.tsx", "src/app/[sdSlug]/mobile/components/details/PostDetail.tsx", "src/components/elements/AutoScrollStrip.tsx", "src/app/[sdSlug]/mobile/helpers/useAutoScroll.ts"],
-      "specs": ["mobile-home.spec.ts", "mobile-news-reftagger.spec.ts", "mobile-my-tasks.spec.ts", "mobile-push-no-server-keys.spec.ts", "mobile-anonymous-events.spec.ts"]
+      "specs": ["mobile-shell.spec.ts", "mobile-home.spec.ts", "mobile-news-reftagger.spec.ts", "mobile-my-tasks.spec.ts", "mobile-push-no-server-keys.spec.ts", "mobile-anonymous-events.spec.ts"]
     },
     "analytics": {
       "src": ["src/app/[sdSlug]/mobile/MobileGoogleAnalytics.tsx", "src/helpers/mobileAnalytics.ts", "src/components/ChurchAnalytics.tsx", "src/components/GoogleAnalytics.tsx"],
@@ -83,7 +83,7 @@
       "specs": ["mobile-request-event.spec.ts", "events-location.spec.ts"]
     },
     "donate": {
-      "src": ["src/app/[sdSlug]/mobile/components/screens/DonatePage.tsx", "src/app/[sdSlug]/mobile/donate/**", "src/app/[sdSlug]/(public)/[pageSlug]/components/DonatePage.tsx", "src/components/donate/**", "src/app/[sdSlug]/mobile/helpers/churchCurrency.ts", "src/app/[sdSlug]/mobile/helpers/givingYears.ts", "src/app/[sdSlug]/mobile/helpers/memberDonateUrl.ts", "src/app/[sdSlug]/mobile/helpers/statementPeriod.ts"],
+      "src": ["src/app/[sdSlug]/mobile/components/screens/DonatePage.tsx", "src/app/[sdSlug]/mobile/donate/**", "src/app/[sdSlug]/(public)/[pageSlug]/components/DonatePage.tsx", "src/components/donate/**", "tests/setup/demo-giving.cjs", "src/app/[sdSlug]/mobile/helpers/churchCurrency.ts", "src/app/[sdSlug]/mobile/helpers/givingYears.ts", "src/app/[sdSlug]/mobile/helpers/memberDonateUrl.ts", "src/app/[sdSlug]/mobile/helpers/statementPeriod.ts"],
       "specs": ["mobile-donate*.spec.ts", "mobile-load-errors.spec.ts", "mobile-campaigns.spec.ts", "giving-paypal-buttons.spec.ts", "public-built-in.spec.ts"]
     },
     "serving": {
@@ -124,7 +124,7 @@
     },
     "publicPages": {
       "src": ["src/app/[sdSlug]/(public)/page.tsx", "src/app/[sdSlug]/(public)/[pageSlug]/page.tsx", "src/app/[sdSlug]/(public)/[pageSlug]/components/DefaultPageWrapper.tsx", "src/components/Header.tsx", "src/components/SiteWidgets.tsx", "src/components/CascadingMenus/**", "src/components/layouts/**", "src/components/RestrictedPage.tsx", "src/components/YoutubeBackground.tsx", "src/components/DropMalformedHash.tsx", "src/hooks/useHashScroll.ts", "src/helpers/RedirectHelper.ts", "src/styles/youtubeBackground.module.css"],
-      "specs": ["public-home.spec.ts", "public-pages-no-error-shell.spec.ts", "public-single-load.spec.ts", "public-fragment-link-scroll.spec.ts", "public-built-in.spec.ts", "public-restricted-page.spec.ts", "code-review-core.spec.ts", "hide-public-site.spec.ts", "site-announcement-bar.spec.ts", "public-theme-primary-color.spec.ts", "public-nav-styles-template-pages.spec.ts"]
+      "specs": ["public-navigation.spec.ts", "public-home.spec.ts", "public-pages-no-error-shell.spec.ts", "public-single-load.spec.ts", "public-fragment-link-scroll.spec.ts", "public-built-in.spec.ts", "public-restricted-page.spec.ts", "code-review-core.spec.ts", "hide-public-site.spec.ts", "site-announcement-bar.spec.ts", "public-theme-primary-color.spec.ts", "public-nav-styles-template-pages.spec.ts"]
     },
     "embed": {
       "src": ["src/app/[sdSlug]/embed/**", "src/helpers/embed.ts", "src/styles/embed.css"],

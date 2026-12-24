@@ -29,8 +29,8 @@ async function globalSetup(config: FullConfig) {
   await page.waitForURL((url) => !url.pathname.includes("/login"), { timeout: 60000 });
 
   // Avoid Next.js dev first-compile penalty blocking all workers simultaneously.
-  for (const path of ["/", "/sermons", "/mobile/dashboard", "/mobile/groups", "/mobile/community"]) {
-    await page.goto(baseURL + path, { timeout: 60000 }).catch(() => { /* warm-up — ignore failures */ });
+  if (process.env.PW_DEV_SERVER) {
+    await page.goto(baseURL + "/mobile/dashboard", { timeout: 60000 }).catch(() => { /* optional warm-up */ });
   }
 
   await context.storageState({ path: STORAGE_STATE_PATH });

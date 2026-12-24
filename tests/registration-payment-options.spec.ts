@@ -94,7 +94,7 @@ test.describe.serial("Registration payment options (pay later, deposit, self-can
     expect(Number(reg?.totalAmount)).toBe(40);
   });
 
-  test("a deposit type charges the deposit now and the balance is paid from My Registrations", async ({ page }) => {
+  test("a deposit type charges the deposit now and the balance is paid from My Registrations", { tag: "@live-payment" }, async ({ page }) => {
     const eventId = await createEvent(page, "Deposit Camp Event", {}, { name: "Camper", price: 200, depositAmount: 50 });
     await toPayment(page, eventId, /Camper/i);
     await expect(page.getByTestId("reg-total")).toHaveText("$200.00", { timeout: 20000 });

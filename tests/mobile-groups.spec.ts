@@ -218,7 +218,7 @@ test.describe("Mobile group event share", () => {
       // Click auto-scrolls and retries if the calendar remounts while data loads.
       await share.click();
       await expect(page.getByText("Link copied to clipboard")).toBeVisible();
-      await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
+      if (process.env.PR_SCREENSHOT) await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
       const copied = await page.evaluate(() => (window as any).__copied as string);
       expect(copied).toContain(title);
       expect(copied).toMatch(new RegExp(`/events/${eventId}$`));

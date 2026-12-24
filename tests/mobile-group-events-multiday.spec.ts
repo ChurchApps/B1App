@@ -42,7 +42,7 @@ test.describe("Mobile group events that span days", () => {
       await expect(main.getByText(title)).toBeVisible({ timeout: 15000 });
       const dayLabel = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
       await expect(main.getByText(new RegExp(`${dayLabel(start)},.*–.*${dayLabel(end)},`))).toBeVisible();
-      await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
+      if (process.env.PR_SCREENSHOT) await page.screenshot({ path: ".pr-screenshots/after.png", animations: "disabled" });
     } finally {
       await ctx.delete(`${MAIN_API}/content/events/${eventId}`, { headers }).catch(() => { });
       await ctx.dispose();
