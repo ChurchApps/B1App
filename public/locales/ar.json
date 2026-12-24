@@ -4,11 +4,29 @@
     "blog": "المدونة",
     "byAuthor": "بقلم {}",
     "category": "الفئة",
+    "forMembers": "للأعضاء",
+    "members": "الأعضاء",
+    "membersOnly": "هذا المنشور لأعضاء الكنيسة",
     "moreIn": "المزيد في {}",
     "newerPosts": "منشورات أحدث",
+    "noAccess": "ليس لديك صلاحية الوصول إلى هذا المنشور",
     "noPosts": "لا توجد منشورات بعد",
     "olderPosts": "منشورات أقدم",
+    "staff": "طاقم العمل",
     "tag": "الوسم"
+  },
+  "campaign": {
+    "beyondPledged": "تجاوز مبلغ الالتزام",
+    "fulfilled": "مكتمل",
+    "inProgress": "قيد التنفيذ",
+    "makePledge": "تقديم التزام",
+    "myPledge": "التزمت بمبلغ {0} • قدّمت {1}",
+    "notStarted": "لم يبدأ",
+    "pledgeAmount": "مبلغ الالتزام",
+    "pledgeIntro": "التزم بمبلغ تنوي تقديمه لهذه الحملة.",
+    "progress": "تم تقديم {0} • تم الالتزام بمبلغ {1}",
+    "progressWithGoal": "تم تقديم {0} من هدف {1} • تم الالتزام بمبلغ {2}",
+    "updatePledge": "تحديث الالتزام"
   },
   "cascadingMenus": {
     "collapseMenu": "طي القائمة {}",
@@ -43,6 +61,11 @@
         "Unspecified": "غير محدد"
       },
       "grade": "الصف الدراسي",
+      "grades": {
+        "Graduated": "متخرّج",
+        "K": "روضة",
+        "PreK": "ما قبل الروضة"
+      },
       "householdRole": "الدور في الأسرة",
       "householdRoles": {
         "Child": "طفل",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "تم رفض الوصول عند تحميل {}",
     "cancel": "إلغاء",
     "close": "إغلاق",
     "date": "التاريخ",
     "pleaseWait": "يرجى الانتظار",
     "save": "حفظ",
+    "serverError": "خطأ في الخادم عند تحميل {}",
     "update": "تحديث"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "املأ مرة أخرى",
-    "formSubmitted": "تم إرسال نموذجك بنجاح."
+    "formSubmitted": "تم إرسال نموذجك بنجاح.",
+    "goToItem": "الانتقال إلى العنصر {0} من {1}",
+    "noCalendar": "لم يتم تحديد تقويم. يُرجى إعداد هذا العنصر."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "بوابة الأعضاء",
     "openNav": "فتح قائمة التنقل",
+    "skipToContent": "تخطٍّ إلى المحتوى",
     "userMenu": "قائمة المستخدم"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "المهام"
     },
     "community": {
+      "householdCount": "عدد الأسر: {}",
+      "householdCountOne": "أسرة واحدة",
+      "householdNotFound": "لم يتم العثور على الأسرة",
+      "households": "الأسر",
+      "listBy": "العرض حسب",
+      "people": "الأشخاص",
       "peopleCount": "عدد الأشخاص: {}",
       "peopleCountOne": "شخص واحد",
       "searchByName": "البحث بالاسم"
@@ -205,6 +239,7 @@
       "back": "رجوع",
       "backToDashboard": "العودة إلى لوحة التحكم",
       "darkMode": "الوضع الداكن",
+      "dateAtTime": "{0} في {1}",
       "detailViewDescription": "عرض التفاصيل لـ '{}' غير متاح بعد.",
       "detailViewTitle": "تفاصيل {}",
       "editProfile": "تعديل الملف الشخصي",
@@ -255,6 +290,7 @@
       "yourGroups": "مجموعاتك",
       "youreServing": "خدمتك"
     },
+    "daysShort": "{} ي",
     "details": {
       "about": "عن",
       "accept": "قبول",
@@ -402,6 +438,8 @@
       "text": "نص",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "اكتب رسالة…",
+      "unableToAccept": "تعذر قبول المهمة. يُرجى المحاولة مرة أخرى.",
+      "unableToDecline": "تعذر رفض المهمة. يُرجى المحاولة مرة أخرى.",
       "unableToLoadMessages": "تعذّر تحميل الرسائل.",
       "unableToLoadPlaylist": "تعذّر تحميل قائمة التشغيل",
       "unableToRespond": "تعذّر {} المهمة. يرجى المحاولة مرة أخرى.",
@@ -432,18 +470,46 @@
       "allYears": "الكل",
       "backToGiving": "العودة إلى العطاء",
       "donorNumber": "رقم المتبرع:",
+      "every": {
+        "day": "كل {} يوم",
+        "dayOne": "كل يوم",
+        "month": "كل {} شهر",
+        "monthOne": "كل شهر",
+        "week": "كل {} أسبوع",
+        "weekOne": "كل أسبوع",
+        "year": "كل {} سنة",
+        "yearOne": "كل سنة"
+      },
       "giftCount": "عدد العطايا: {}",
       "giftCountOne": "{} عطية",
       "give": "أعطِ",
       "manageTitle": "العطايا المتكررة وطرق الدفع",
+      "methods": {
+        "Card": "بطاقة",
+        "Cash": "نقداً",
+        "Check": "شيك",
+        "In-Kind": "تبرع عيني"
+      },
       "noPaymentMethods": "لا توجد طرق دفع محفوظة.",
       "noRecurring": "لا توجد عطايا متكررة.",
       "paymentMethods": "طرق الدفع",
       "pendingCount": "قيد الانتظار: {}",
       "repeatLastGift": "تكرار آخر عطية",
+      "statementAmount": "المبلغ",
+      "statementDetails": "تفاصيل المساهمات:",
       "statementDisclaimer": "{churchName} منظمة غير ربحية مسجّلة. لم تُقدَّم أي سلع أو خدمات مقابل هذه التبرعات سوى المنافع الدينية غير الملموسة.",
+      "statementFund": "الصندوق",
+      "statementFunds": "الصناديق:",
+      "statementIssued": "تاريخ الإصدار: {}",
+      "statementMemo": "مذكرة",
+      "statementMethod": "الطريقة",
       "statementNote": "يلخّص هذا الكشف جميع التبرعات التي تلقّتها {churchName} خلال عام {year}.",
       "statementNoteLabel": "ملاحظة:",
+      "statementPeriod": "الفترة: {start} - {end}",
+      "statementPeriodYear": "الفترة: 1 يناير - 31 ديسمبر {year}",
+      "statementSummary": "ملخص الكشف:",
+      "statementTitle": "كشف العطاء السنوي لعام {year}",
+      "statementTotal": "إجمالي المساهمات:",
       "statementUnavailable": "كشف العطاء هذا غير متاح. تواصل مع كنيستك للحصول على نسخة.",
       "taxId": "الرقم الضريبي:",
       "years": "السنوات"
@@ -662,6 +728,7 @@
       "you": "أنت",
       "yourGroups": "مجموعاتك"
     },
+    "hoursShort": "{} س",
     "inbox": {
       "backToInbox": "العودة إلى صندوق الوارد",
       "earlier": "سابقًا",
@@ -748,6 +815,7 @@
       "errResendFailed": "تعذّر إعادة إرسال الرمز.",
       "errSetPassword": "تعذّر تعيين كلمة المرور.",
       "errSetPasswordRetry": "تعذّر تعيين كلمة المرور. يرجى طلب رمز جديد.",
+      "errTooManyRequests": "طلبات كثيرة جداً",
       "errValidEmail": "يرجى إدخال عنوان بريد إلكتروني صالح.",
       "forgotPassword": "هل نسيت كلمة المرور؟",
       "foundRecordAfter": ". أكمل التسجيل لربط حسابك.",
@@ -829,11 +897,21 @@
       "title": "أنا",
       "upcoming": "القادمة"
     },
+    "membershipStatuses": {
+      "Deceased": "متوفى",
+      "Guest": "ضيف",
+      "Inactive": "غير نشط",
+      "Member": "عضو",
+      "Regular Attendee": "حاضر منتظم",
+      "Staff": "طاقم العمل",
+      "Visitor": "زائر"
+    },
     "messages": {
       "composeEmpty": "ابحث عن شخص لبدء محادثة.",
       "composeLede": "اختر شخصًا من الدليل",
       "matches": "النتائج المطابقة",
       "new": "جديد",
+      "newPrivateBody": "لقد تلقيت رسالة خاصة جديدة.",
       "noConversationMatches": "لا توجد محادثات تطابق بحثك.",
       "noMatches": "لم يتم العثور على نتائج.",
       "recent": "الأخيرة",
@@ -925,11 +1003,16 @@
     },
     "now": "الآن",
     "plans": {
+      "action": "الإجراء",
+      "actionContent": "محتوى الإجراء",
       "album": "الألبوم",
       "artist": "الفنان",
       "audioTracks": "المقاطع الصوتية",
       "audioUnsupported": "متصفحك لا يدعم تشغيل الصوت.",
       "close": "إغلاق",
+      "contentLoadFailed": "فشل تحميل المحتوى",
+      "contentNotFound": "لم يتم العثور على المحتوى في المسار المحدد",
+      "contentPreview": "معاينة المحتوى",
       "deleteBlockout": "حذف فترة الحجب",
       "deleteBlockoutTitle": "حذف تاريخ الحجب؟",
       "endDate": "تاريخ الانتهاء",
@@ -938,17 +1021,26 @@
       "keys": "المفاتيح",
       "language": "اللغة",
       "length": "المدة",
+      "lessonContent": "محتوى الدرس",
+      "lessonSection": "قسم الدرس",
       "links": "الروابط",
       "lyrics": "كلمات الأغنية",
       "meter": "الميزان",
       "noContent": "لا يوجد محتوى للعرض.",
       "noPreviewItem": "لا توجد معاينة متاحة لهذا العنصر.",
       "noTextContent": "لا يوجد محتوى نصي للعرض.",
+      "preview": "معاينة",
+      "previewFailed": "تعذر تحميل المعاينة. قد يتطلب المحتوى تسجيل الدخول أو أنه غير متاح مؤقتاً.",
       "previewNotAvailable": "المعاينة غير متاحة لهذا المحتوى.",
       "previewNotAvailableSection": "المعاينة غير متاحة لهذا القسم.",
+      "providerLoadFailed": "تعذر تحميل المحتوى من المزوّد",
+      "providerNotFound": "لم يتم العثور على المزوّد {}",
       "releaseDate": "تاريخ الإصدار",
       "sequence": "التسلسل",
-      "startDate": "تاريخ البدء"
+      "songDetails": "تفاصيل الأغنية",
+      "startDate": "تاريخ البدء",
+      "untitledPlan": "خطة بدون عنوان",
+      "videoUnsupported": "متصفحك لا يدعم تشغيل الفيديو."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "اسم العائلة",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "خدمة مباشرة",
       "loading": "جارٍ التحميل...",
       "loadingForm": "جارٍ تحميل نموذج التبرع...",
       "membersOnly": "للأعضاء فقط",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "الإشعارات محظورة في إعدادات المتصفح.",
+        "installRequired": "ثبّت هذا التطبيق على الشاشة الرئيسية ليتمكن Safari من إكمال التسجيل في الإشعارات.",
+        "noKey": "المفتاح العام للإشعارات غير متاح، لذا لا يمكن تسجيل هذا الجهاز بعد.",
+        "noPermission": "لم يتم منح إذن الإشعارات بعد.",
+        "noServiceWorker": "تسجيل Service Worker مفقود على هذا الجهاز.",
+        "noSubscription": "تم منح إذن الإشعارات، لكن المتصفح لم ينشئ اشتراكاً لهذا الجهاز.",
+        "notEnrolled": "اشتراك الجهاز موجود، لكن التسجيل على الخادم لم يكتمل."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "انتهى التسجيل لهذه الفعالية.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "أمس"
   },
+  "notFoundPage": {
+    "body": "لم نتمكن من العثور على الصفحة التي تبحث عنها.",
+    "bodyChurch": "لم نتمكن من العثور على الصفحة التي تبحث عنها في موقع {}.",
+    "home": "الرئيسية",
+    "returnHome": "العودة إلى الرئيسية",
+    "returnTo": "العودة إلى {}",
+    "title": "الصفحة غير موجودة"
+  },
   "pageSlug": {
     "achInstructions": "تعليمات الدفع عبر ACH",
     "bible": "الكتاب المقدس",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "أنت مسجل بالفعل في هذا الحدث.",
       "emailRequired": "البريد الإلكتروني مطلوب لتسجيل الضيوف.",
+      "eventFull": "لا توجد أماكن كافية لجميع من تقوم بتسجيلهم.",
       "memberAlreadyRegistered": "شخص اخترته مسجل بالفعل في هذا الحدث.",
       "memberNamesRequired": "الاسم الأول واسم العائلة مطلوبان لكل عضو إضافي.",
       "namesRequired": "الاسم الأول واسم العائلة مطلوبان.",
+      "notEnoughSpots": "الأماكن المتبقية: {0}. عدد من تقوم بتسجيلهم: {1}. أزِل شخصاً للمتابعة.",
       "registrationFailed": "فشل التسجيل. ربما يكون الحدث ممتلئًا أو أُغلق التسجيل.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} مكان مشغول",
+    "spotsLeft": "الأماكن المتبقية: {}",
     "spotsWord": "spots filled",
     "status": "الحالة",
+    "statuses": {
+      "cancelled": "ملغى",
+      "confirmed": "مؤكد",
+      "pending": "قيد الانتظار",
+      "waitlisted": "في قائمة الانتظار"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "الأماكن المتبقية: {0}. عدد من تقوم بتسجيلهم: {1}، لذا ستنضم مجموعتك بأكملها إلى قائمة الانتظار."
     },
     "you": "You",
     "youAreRegistered": "أنت مسجّل في",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "رمز تعبيري",
       "enterFullName": "يرجى إدخال الاسم الكامل",
+      "hostChat": "دردشة المضيفين",
       "message": "رسالة",
       "namePlaceholder": "محمد أحمد",
       "oneAttendee": "حاضر واحد",

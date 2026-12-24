@@ -4,11 +4,29 @@
     "blog": "ブログ",
     "byAuthor": "投稿者: {}",
     "category": "カテゴリー",
+    "forMembers": "メンバー向け",
+    "members": "メンバー",
+    "membersOnly": "この投稿は教会のメンバー向けです",
     "moreIn": "{}の他の投稿",
     "newerPosts": "新しい投稿",
+    "noAccess": "この投稿を閲覧する権限がありません",
     "noPosts": "まだ投稿はありません",
     "olderPosts": "以前の投稿",
+    "staff": "スタッフ",
     "tag": "タグ"
+  },
+  "campaign": {
+    "beyondPledged": "誓約額を超過",
+    "fulfilled": "達成済み",
+    "inProgress": "進行中",
+    "makePledge": "誓約する",
+    "myPledge": "誓約額 {0} • 献金済み {1}",
+    "notStarted": "未開始",
+    "pledgeAmount": "誓約金額",
+    "pledgeIntro": "このキャンペーンに献金する予定の金額を誓約してください。",
+    "progress": "献金済み {0} • 誓約額 {1}",
+    "progressWithGoal": "献金済み {0}(目標 {1}) • 誓約額 {2}",
+    "updatePledge": "誓約を更新"
   },
   "cascadingMenus": {
     "collapseMenu": "{}メニューを折りたたむ",
@@ -43,6 +61,11 @@
         "Unspecified": "未指定"
       },
       "grade": "学年",
+      "grades": {
+        "Graduated": "卒業",
+        "K": "年長",
+        "PreK": "未就園児"
+      },
       "householdRole": "世帯での役割",
       "householdRoles": {
         "Child": "子",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "{}の読み込み中にアクセスが拒否されました",
     "cancel": "キャンセル",
     "close": "閉じる",
     "date": "日付",
     "pleaseWait": "お待ちください",
     "save": "保存",
+    "serverError": "{}の読み込み中にサーバーエラーが発生しました",
     "update": "更新"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "再入力",
-    "formSubmitted": "フォームが正常に送信されました。"
+    "formSubmitted": "フォームが正常に送信されました。",
+    "goToItem": "{1}件中{0}件目へ移動",
+    "noCalendar": "カレンダーが選択されていません。この要素を設定してください。"
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "メインナビゲーション",
     "memberPortal": "メンバーポータル",
     "openNav": "ナビゲーションメニューを開く",
+    "skipToContent": "コンテンツへスキップ",
     "userMenu": "ユーザーメニュー"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "タスク"
     },
     "community": {
+      "householdCount": "{}世帯",
+      "householdCountOne": "1世帯",
+      "householdNotFound": "世帯が見つかりません",
+      "households": "世帯",
+      "listBy": "表示単位",
+      "people": "個人",
       "peopleCount": "{}人",
       "peopleCountOne": "1人",
       "searchByName": "名前で検索"
@@ -205,6 +239,7 @@
       "back": "戻る",
       "backToDashboard": "ダッシュボードに戻る",
       "darkMode": "ダークモード",
+      "dateAtTime": "{0} {1}",
       "detailViewDescription": "'{}' の詳細表示はまだ利用できません。",
       "detailViewTitle": "{} 詳細",
       "editProfile": "プロフィールを編集",
@@ -255,6 +290,7 @@
       "yourGroups": "マイグループ",
       "youreServing": "あなたの奉仕"
     },
+    "daysShort": "{}日",
     "details": {
       "about": "概要",
       "accept": "承諾",
@@ -402,6 +438,8 @@
       "text": "テキスト",
       "thisWeeksLesson": "今週のレッスン",
       "typeMessage": "メッセージを入力…",
+      "unableToAccept": "割り当てを承諾できませんでした。もう一度お試しください。",
+      "unableToDecline": "割り当てを辞退できませんでした。もう一度お試しください。",
       "unableToLoadMessages": "メッセージを読み込めませんでした。",
       "unableToLoadPlaylist": "プレイリストを読み込めません",
       "unableToRespond": "割り当てを{}できませんでした。もう一度お試しください。",
@@ -432,18 +470,46 @@
       "allYears": "すべて",
       "backToGiving": "献金に戻る",
       "donorNumber": "寄付者番号:",
+      "every": {
+        "day": "{}日ごと",
+        "dayOne": "毎日",
+        "month": "{}か月ごと",
+        "monthOne": "毎月",
+        "week": "{}週間ごと",
+        "weekOne": "毎週",
+        "year": "{}年ごと",
+        "yearOne": "毎年"
+      },
       "giftCount": "{}件の献金",
       "giftCountOne": "{}件の献金",
       "give": "献金する",
       "manageTitle": "定期献金と支払い方法",
+      "methods": {
+        "Card": "カード",
+        "Cash": "現金",
+        "Check": "小切手",
+        "In-Kind": "現物"
+      },
       "noPaymentMethods": "保存された支払い方法はありません。",
       "noRecurring": "定期献金はありません。",
       "paymentMethods": "支払い方法",
       "pendingCount": "{}件保留中",
       "repeatLastGift": "前回の献金を繰り返す",
+      "statementAmount": "金額",
+      "statementDetails": "献金の詳細:",
       "statementDisclaimer": "{churchName}は登録された非営利団体です。これらの献金と引き換えに、無形の宗教的恩恵以外の物品やサービスは提供されていません。",
+      "statementFund": "献金先",
+      "statementFunds": "献金先:",
+      "statementIssued": "発行日: {}",
+      "statementMemo": "摘要",
+      "statementMethod": "方法",
       "statementNote": "この明細書は、{year}年中に{churchName}が受領したすべての献金をまとめたものです。",
       "statementNoteLabel": "注:",
+      "statementPeriod": "期間: {start} - {end}",
+      "statementPeriodYear": "期間: {year}年1月1日 - 12月31日",
+      "statementSummary": "明細書の概要:",
+      "statementTitle": "{year}年 年間献金明細書",
+      "statementTotal": "献金合計:",
       "statementUnavailable": "この献金明細書はご利用いただけません。写しについては教会にお問い合わせください。",
       "taxId": "納税者番号:",
       "years": "年"
@@ -662,6 +728,7 @@
       "you": "あなた",
       "yourGroups": "マイグループ"
     },
+    "hoursShort": "{}時間",
     "inbox": {
       "backToInbox": "受信トレイに戻る",
       "earlier": "以前",
@@ -748,6 +815,7 @@
       "errResendFailed": "コードの再送信に失敗しました。",
       "errSetPassword": "パスワードを設定できませんでした。",
       "errSetPasswordRetry": "パスワードを設定できませんでした。新しいコードをリクエストしてください。",
+      "errTooManyRequests": "リクエストが多すぎます",
       "errValidEmail": "有効なメールアドレスを入力してください。",
       "forgotPassword": "パスワードをお忘れですか?",
       "foundRecordAfter": "。登録を完了してアカウントをリンクしてください。",
@@ -829,11 +897,21 @@
       "title": "私",
       "upcoming": "予定"
     },
+    "membershipStatuses": {
+      "Deceased": "故人",
+      "Guest": "ゲスト",
+      "Inactive": "非アクティブ",
+      "Member": "メンバー",
+      "Regular Attendee": "定期出席者",
+      "Staff": "スタッフ",
+      "Visitor": "訪問者"
+    },
     "messages": {
       "composeEmpty": "会話を始める相手を検索してください。",
       "composeLede": "名簿から相手を選択",
       "matches": "検索結果",
       "new": "新規",
+      "newPrivateBody": "新しいプライベートメッセージが届きました。",
       "noConversationMatches": "検索に一致する会話はありません。",
       "noMatches": "一致する結果が見つかりません。",
       "recent": "最近",
@@ -925,11 +1003,16 @@
     },
     "now": "現在",
     "plans": {
+      "action": "アクション",
+      "actionContent": "アクションの内容",
       "album": "アルバム",
       "artist": "アーティスト",
       "audioTracks": "音声トラック",
       "audioUnsupported": "お使いのブラウザは音声再生に対応していません。",
       "close": "閉じる",
+      "contentLoadFailed": "コンテンツを読み込めませんでした",
+      "contentNotFound": "指定されたパスにコンテンツが見つかりません",
+      "contentPreview": "コンテンツのプレビュー",
       "deleteBlockout": "ブロックアウトを削除",
       "deleteBlockoutTitle": "ブロックアウト日を削除しますか?",
       "endDate": "終了日",
@@ -938,17 +1021,26 @@
       "keys": "キー",
       "language": "言語",
       "length": "長さ",
+      "lessonContent": "レッスンの内容",
+      "lessonSection": "レッスンのセクション",
       "links": "リンク",
       "lyrics": "歌詞",
       "meter": "拍子",
       "noContent": "表示するコンテンツがありません。",
       "noPreviewItem": "この項目のプレビューは利用できません。",
       "noTextContent": "表示するテキストコンテンツがありません。",
+      "preview": "プレビュー",
+      "previewFailed": "プレビューを読み込めません。コンテンツにログインが必要か、一時的に利用できない可能性があります。",
       "previewNotAvailable": "このコンテンツのプレビューは利用できません。",
       "previewNotAvailableSection": "このセクションのプレビューは利用できません。",
+      "providerLoadFailed": "プロバイダーからコンテンツを読み込めませんでした",
+      "providerNotFound": "プロバイダー「{}」が見つかりません",
       "releaseDate": "リリース日",
       "sequence": "順序",
-      "startDate": "開始日"
+      "songDetails": "曲の詳細",
+      "startDate": "開始日",
+      "untitledPlan": "無題のプラン",
+      "videoUnsupported": "お使いのブラウザは動画の再生に対応していません。"
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "姓",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "ライブ礼拝",
       "loading": "読み込み中...",
       "loadingForm": "献金フォームを読み込み中...",
       "membersOnly": "メンバー限定",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "ブラウザの設定で通知がブロックされています。",
+        "installRequired": "Safariでプッシュ通知の登録を完了するには、このアプリをホーム画面に追加してください。",
+        "noKey": "プッシュ通知の公開鍵を利用できないため、このデバイスはまだ登録できません。",
+        "noPermission": "通知がまだ許可されていません。",
+        "noServiceWorker": "このデバイスにService Workerが登録されていません。",
+        "noSubscription": "通知は許可されていますが、ブラウザがデバイスの購読を作成しませんでした。",
+        "notEnrolled": "デバイスの購読は存在しますが、サーバーへの登録が完了していません。"
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "このイベントの登録は締め切られました。",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "昨日"
   },
+  "notFoundPage": {
+    "body": "お探しのページが見つかりませんでした。",
+    "bodyChurch": "{}のサイトでお探しのページが見つかりませんでした。",
+    "home": "ホーム",
+    "returnHome": "ホームに戻る",
+    "returnTo": "{}に戻る",
+    "title": "ページが見つかりません"
+  },
   "pageSlug": {
     "achInstructions": "ACH支払いの手順",
     "bible": "聖書",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "このイベントにはすでに登録済みです。",
       "emailRequired": "ゲスト登録にはメールアドレスが必要です。",
+      "eventFull": "登録しようとしている全員分の空きがありません。",
       "memberAlreadyRegistered": "選択した方の中に、すでにこのイベントに登録済みの方がいます。",
       "memberNamesRequired": "各追加メンバーの姓名が必要です。",
       "namesRequired": "姓名が必要です。",
+      "notEnoughSpots": "残り枠: {0}。{1}名を登録しようとしています。続けるには誰かを削除してください。",
       "registrationFailed": "登録に失敗しました。イベントが満員か、登録が終了している可能性があります。",
       "selectionFull": "選択されたオプションは売り切れです。数量を調整してください。",
       "typeFull": "その参加者タイプは満員です。別のタイプを選択してください。",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "満員",
     "spotsFilled": "{0} / {1} 枠が埋まりました",
+    "spotsLeft": "残り枠: {}",
     "spotsWord": "件が埋まりました",
     "status": "ステータス",
+    "statuses": {
+      "cancelled": "キャンセル済み",
+      "confirmed": "確定",
+      "pending": "保留中",
+      "waitlisted": "キャンセル待ち"
+    },
     "waitlist": {
       "confirmedBody": "空きが出た場合はメールでお知らせします:",
       "confirmedTitle": "キャンセル待ちに登録されました",
-      "eventFullJoin": "このイベントは満員です。キャンセル待ちに登録すると、空きが出た際にお知らせします。"
+      "eventFullJoin": "このイベントは満員です。キャンセル待ちに登録すると、空きが出た際にお知らせします。",
+      "groupTooBig": "残り枠: {0}。{1}名を登録しようとしているため、グループ全員がキャンセル待ちに登録されます。"
     },
     "you": "You",
     "youAreRegistered": "登録済みのイベント:",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "チャットは {} に開始します",
       "emoji": "絵文字",
       "enterFullName": "フルネームを入力してください",
+      "hostChat": "ホストチャット",
       "message": "メッセージ",
       "namePlaceholder": "山田 太郎",
       "oneAttendee": "1名参加",

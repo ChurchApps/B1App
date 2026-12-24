@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Por {}",
     "category": "Categoría",
+    "forMembers": "Para miembros",
+    "members": "Miembros",
+    "membersOnly": "Esta publicación es para miembros de la iglesia",
     "moreIn": "Más en {}",
     "newerPosts": "Publicaciones más recientes",
+    "noAccess": "No tienes acceso a esta publicación",
     "noPosts": "Aún no hay publicaciones",
     "olderPosts": "Publicaciones anteriores",
+    "staff": "Personal",
     "tag": "Etiqueta"
+  },
+  "campaign": {
+    "beyondPledged": "Más de lo prometido",
+    "fulfilled": "Cumplida",
+    "inProgress": "En curso",
+    "makePledge": "Hacer una promesa",
+    "myPledge": "Prometiste {0} • {1} aportado",
+    "notStarted": "Sin comenzar",
+    "pledgeAmount": "Monto de la promesa",
+    "pledgeIntro": "Promete un monto que piensas dar para esta campaña.",
+    "progress": "{0} aportado • {1} prometido",
+    "progressWithGoal": "{0} aportado de la meta de {1} • {2} prometido",
+    "updatePledge": "Actualizar promesa"
   },
   "cascadingMenus": {
     "collapseMenu": "Contraer menú {}",
@@ -43,6 +61,11 @@
         "Unspecified": "No especificado"
       },
       "grade": "Grado",
+      "grades": {
+        "Graduated": "Graduado",
+        "K": "Kínder",
+        "PreK": "Preescolar"
+      },
       "householdRole": "Rol en el Hogar",
       "householdRoles": {
         "Child": "Hijo(a)",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Acceso denegado al cargar {}",
     "cancel": "Cancelar",
     "close": "Cerrar",
     "date": "Fecha",
     "pleaseWait": "Por favor espere",
     "save": "Guardar",
+    "serverError": "Error del servidor al cargar {}",
     "update": "Actualizar"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Llenar de Nuevo",
-    "formSubmitted": "Su formulario ha sido enviado con éxito."
+    "formSubmitted": "Su formulario ha sido enviado con éxito.",
+    "goToItem": "Ir al elemento {0} de {1}",
+    "noCalendar": "No se ha seleccionado ningún calendario. Configura este elemento."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Portal de Miembros",
     "openNav": "Abrir menú de navegación",
+    "skipToContent": "Saltar al contenido",
     "userMenu": "Menú de usuario"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Tareas"
     },
     "community": {
+      "householdCount": "{} hogares",
+      "householdCountOne": "1 hogar",
+      "householdNotFound": "Hogar no encontrado",
+      "households": "Hogares",
+      "listBy": "Mostrar por",
+      "people": "Personas",
       "peopleCount": "{} personas",
       "peopleCountOne": "1 persona",
       "searchByName": "Buscar por nombre"
@@ -205,6 +239,7 @@
       "back": "Atrás",
       "backToDashboard": "Volver al panel",
       "darkMode": "Modo Oscuro",
+      "dateAtTime": "{0} a las {1}",
       "detailViewDescription": "La vista de detalle de '{}' aún no está disponible.",
       "detailViewTitle": "Detalle de {}",
       "editProfile": "Editar Perfil",
@@ -255,6 +290,7 @@
       "yourGroups": "Tus grupos",
       "youreServing": "Estás sirviendo"
     },
+    "daysShort": "{} d",
     "details": {
       "about": "Acerca de",
       "accept": "Aceptar",
@@ -402,6 +438,8 @@
       "text": "Texto",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Escriba un mensaje…",
+      "unableToAccept": "No se pudo aceptar la asignación. Inténtalo de nuevo.",
+      "unableToDecline": "No se pudo rechazar la asignación. Inténtalo de nuevo.",
       "unableToLoadMessages": "No se pueden cargar los mensajes.",
       "unableToLoadPlaylist": "No Se Puede Cargar la Lista de Reproducción",
       "unableToRespond": "No se puede {} la asignación. Por favor, inténtelo de nuevo.",
@@ -432,18 +470,46 @@
       "allYears": "Todos",
       "backToGiving": "Volver a Ofrendas",
       "donorNumber": "Número de donante:",
+      "every": {
+        "day": "Cada {} días",
+        "dayOne": "Cada día",
+        "month": "Cada {} meses",
+        "monthOne": "Cada mes",
+        "week": "Cada {} semanas",
+        "weekOne": "Cada semana",
+        "year": "Cada {} años",
+        "yearOne": "Cada año"
+      },
       "giftCount": "{} ofrendas",
       "giftCountOne": "{} ofrenda",
       "give": "Ofrendar",
       "manageTitle": "Ofrendas recurrentes y métodos de pago",
+      "methods": {
+        "Card": "Tarjeta",
+        "Cash": "Efectivo",
+        "Check": "Cheque",
+        "In-Kind": "En especie"
+      },
       "noPaymentMethods": "No hay métodos de pago guardados.",
       "noRecurring": "No hay ofrendas recurrentes.",
       "paymentMethods": "Métodos de pago",
       "pendingCount": "{} pendientes",
       "repeatLastGift": "Repetir última ofrenda",
+      "statementAmount": "Monto",
+      "statementDetails": "Detalles de las contribuciones:",
       "statementDisclaimer": "{churchName} es una organización sin fines de lucro registrada. No se proporcionaron bienes ni servicios a cambio de estas contribuciones, aparte de beneficios religiosos intangibles.",
+      "statementFund": "Fondo",
+      "statementFunds": "Fondos:",
+      "statementIssued": "Emitido: {}",
+      "statementMemo": "Nota",
+      "statementMethod": "Método",
       "statementNote": "Este estado de cuenta resume todas las contribuciones recibidas por {churchName} durante {year}.",
       "statementNoteLabel": "Nota:",
+      "statementPeriod": "Período: {start} - {end}",
+      "statementPeriodYear": "Período: 1 ene. - 31 dic. {year}",
+      "statementSummary": "Resumen del estado de cuenta:",
+      "statementTitle": "Estado anual de ofrendas {year}",
+      "statementTotal": "Total de contribuciones:",
       "statementUnavailable": "Este estado de ofrendas no está disponible. Comunícate con tu iglesia para obtener una copia.",
       "taxId": "Identificación fiscal:",
       "years": "Años"
@@ -662,6 +728,7 @@
       "you": "Tú",
       "yourGroups": "Tus grupos"
     },
+    "hoursShort": "{} h",
     "inbox": {
       "backToInbox": "Volver a la bandeja de entrada",
       "earlier": "Anteriores",
@@ -748,6 +815,7 @@
       "errResendFailed": "No se pudo reenviar el código.",
       "errSetPassword": "No se pudo establecer la contraseña.",
       "errSetPasswordRetry": "No se pudo establecer la contraseña. Por favor, solicita un nuevo código.",
+      "errTooManyRequests": "Demasiadas solicitudes",
       "errValidEmail": "Por favor, ingresa un correo electrónico válido.",
       "forgotPassword": "¿Olvidaste tu contraseña?",
       "foundRecordAfter": ". Completa el registro para vincular tu cuenta.",
@@ -829,11 +897,21 @@
       "title": "Yo",
       "upcoming": "Próximamente"
     },
+    "membershipStatuses": {
+      "Deceased": "Fallecido",
+      "Guest": "Invitado",
+      "Inactive": "Inactivo",
+      "Member": "Miembro",
+      "Regular Attendee": "Asistente regular",
+      "Staff": "Personal",
+      "Visitor": "Visitante"
+    },
     "messages": {
       "composeEmpty": "Busca a una persona para iniciar una conversación.",
       "composeLede": "Elige a alguien del directorio",
       "matches": "Coincidencias",
       "new": "Nuevo",
+      "newPrivateBody": "Recibiste un nuevo mensaje privado.",
       "noConversationMatches": "Ninguna conversación coincide con tu búsqueda.",
       "noMatches": "No se encontraron coincidencias.",
       "recent": "Recientes",
@@ -925,11 +1003,16 @@
     },
     "now": "ahora",
     "plans": {
+      "action": "Acción",
+      "actionContent": "Contenido de la acción",
       "album": "Álbum",
       "artist": "Artista",
       "audioTracks": "Pistas de audio",
       "audioUnsupported": "Su navegador no admite la reproducción de audio.",
       "close": "Cerrar",
+      "contentLoadFailed": "No se pudo cargar el contenido",
+      "contentNotFound": "No se encontró contenido en la ruta especificada",
+      "contentPreview": "Vista previa del contenido",
       "deleteBlockout": "Eliminar bloqueo",
       "deleteBlockoutTitle": "¿Eliminar fecha de bloqueo?",
       "endDate": "Fecha de finalización",
@@ -938,17 +1021,26 @@
       "keys": "Tonos",
       "language": "Idioma",
       "length": "Duración",
+      "lessonContent": "Contenido de la lección",
+      "lessonSection": "Sección de la lección",
       "links": "Enlaces",
       "lyrics": "Letras",
       "meter": "Compás",
       "noContent": "No hay contenido para mostrar.",
       "noPreviewItem": "No hay vista previa disponible para este elemento.",
       "noTextContent": "No hay contenido de texto para mostrar.",
+      "preview": "Vista previa",
+      "previewFailed": "No se pudo cargar la vista previa. Es posible que el contenido requiera iniciar sesión o que no esté disponible temporalmente.",
       "previewNotAvailable": "Vista previa no disponible para este contenido.",
       "previewNotAvailableSection": "Vista previa no disponible para esta sección.",
+      "providerLoadFailed": "No se pudo cargar el contenido del proveedor",
+      "providerNotFound": "Proveedor {} no encontrado",
       "releaseDate": "Fecha de Lanzamiento",
       "sequence": "Secuencia",
-      "startDate": "Fecha de inicio"
+      "songDetails": "Detalles de la canción",
+      "startDate": "Fecha de inicio",
+      "untitledPlan": "Plan sin título",
+      "videoUnsupported": "Tu navegador no admite la reproducción de video."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Apellido",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Servicio en vivo",
       "loading": "Cargando...",
       "loadingForm": "Cargando formulario de donación...",
       "membersOnly": "Solo Miembros",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Las notificaciones están bloqueadas en la configuración del navegador.",
+        "installRequired": "Instala esta aplicación en la pantalla de inicio para que Safari pueda completar el registro de notificaciones push.",
+        "noKey": "La clave pública de notificaciones push no está disponible, por lo que este dispositivo aún no se puede registrar.",
+        "noPermission": "Aún no se ha concedido el permiso de notificaciones.",
+        "noServiceWorker": "Falta el registro del service worker en este dispositivo.",
+        "noSubscription": "El permiso de notificaciones está concedido, pero el navegador no creó una suscripción para el dispositivo.",
+        "notEnrolled": "La suscripción del dispositivo existe, pero el registro en el servidor no se completó."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "La inscripción para este evento ha cerrado.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "ayer"
   },
+  "notFoundPage": {
+    "body": "No pudimos encontrar la página que buscabas.",
+    "bodyChurch": "No pudimos encontrar la página que buscabas en el sitio de {}.",
+    "home": "Inicio",
+    "returnHome": "Volver al inicio",
+    "returnTo": "Volver a {}",
+    "title": "Página no encontrada"
+  },
   "pageSlug": {
     "achInstructions": "Instrucciones para Pago ACH",
     "bible": "Biblia",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Ya estás registrado para este evento.",
       "emailRequired": "El correo electrónico es obligatorio para el registro de invitados.",
+      "eventFull": "No quedan suficientes lugares para todas las personas que estás registrando.",
       "memberAlreadyRegistered": "Alguien que elegiste ya está registrado para este evento.",
       "memberNamesRequired": "El nombre y apellido son obligatorios para cada miembro adicional.",
       "namesRequired": "El nombre y apellido son obligatorios.",
+      "notEnoughSpots": "Lugares disponibles: {0}. Estás registrando a {1} personas. Quita a alguien para continuar.",
       "registrationFailed": "El registro falló. El evento puede estar lleno o el registro puede haber cerrado.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} lugares ocupados",
+    "spotsLeft": "Lugares disponibles: {}",
     "spotsWord": "spots filled",
     "status": "Estado",
+    "statuses": {
+      "cancelled": "cancelado",
+      "confirmed": "confirmado",
+      "pending": "pendiente",
+      "waitlisted": "en lista de espera"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Lugares disponibles: {0}. Estás registrando a {1} personas, así que todo tu grupo pasará a la lista de espera."
     },
     "you": "You",
     "youAreRegistered": "Está registrado para",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Por favor, introduzca un nombre completo",
+      "hostChat": "Chat de anfitriones",
       "message": "Mensaje",
       "namePlaceholder": "Juan Pérez",
       "oneAttendee": "1 asistente",

@@ -4,11 +4,29 @@
     "blog": "博客",
     "byAuthor": "作者：{}",
     "category": "分类",
+    "forMembers": "会员专享",
+    "members": "会员",
+    "membersOnly": "此文章仅供教会会员查看",
     "moreIn": "{} 中的更多内容",
     "newerPosts": "较新的文章",
+    "noAccess": "您无权访问此文章",
     "noPosts": "暂无文章",
     "olderPosts": "较早的文章",
+    "staff": "职员",
     "tag": "标签"
+  },
+  "campaign": {
+    "beyondPledged": "超出承诺",
+    "fulfilled": "已完成",
+    "inProgress": "进行中",
+    "makePledge": "做出承诺",
+    "myPledge": "您已承诺 {0} • 已奉献 {1}",
+    "notStarted": "未开始",
+    "pledgeAmount": "承诺金额",
+    "pledgeIntro": "承诺您打算为此活动奉献的金额。",
+    "progress": "已奉献 {0} • 已承诺 {1}",
+    "progressWithGoal": "已奉献 {0}，目标 {1} • 已承诺 {2}",
+    "updatePledge": "更新承诺"
   },
   "cascadingMenus": {
     "collapseMenu": "折叠 {} 菜单",
@@ -43,6 +61,11 @@
         "Unspecified": "未指定"
       },
       "grade": "年级",
+      "grades": {
+        "Graduated": "已毕业",
+        "K": "幼儿园大班",
+        "PreK": "学前班"
+      },
       "householdRole": "家庭角色",
       "householdRoles": {
         "Child": "子女",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "加载 {} 时访问被拒绝",
     "cancel": "取消",
     "close": "关闭",
     "date": "日期",
     "pleaseWait": "请稍候",
     "save": "保存",
+    "serverError": "加载 {} 时服务器出错",
     "update": "更新"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "再次填写",
-    "formSubmitted": "您的表单已成功提交。"
+    "formSubmitted": "您的表单已成功提交。",
+    "goToItem": "转到第 {0} 项，共 {1} 项",
+    "noCalendar": "未选择日历。请配置此元素。"
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "成员门户",
     "openNav": "打开导航菜单",
+    "skipToContent": "跳到内容",
     "userMenu": "用户菜单"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "任务"
     },
     "community": {
+      "householdCount": "{} 个家庭",
+      "householdCountOne": "1 个家庭",
+      "householdNotFound": "未找到家庭",
+      "households": "家庭",
+      "listBy": "列出方式",
+      "people": "人员",
       "peopleCount": "{} 人",
       "peopleCountOne": "1 人",
       "searchByName": "按姓名搜索"
@@ -205,6 +239,7 @@
       "back": "返回",
       "backToDashboard": "返回仪表板",
       "darkMode": "深色模式",
+      "dateAtTime": "{0} {1}",
       "detailViewDescription": "“{}”的详情视图尚不可用。",
       "detailViewTitle": "{} 详情",
       "editProfile": "编辑个人资料",
@@ -255,6 +290,7 @@
       "yourGroups": "您的小组",
       "youreServing": "您的服事"
     },
+    "daysShort": "{}天",
     "details": {
       "about": "关于",
       "accept": "接受",
@@ -402,6 +438,8 @@
       "text": "短信",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "输入消息…",
+      "unableToAccept": "无法接受安排。请重试。",
+      "unableToDecline": "无法拒绝安排。请重试。",
       "unableToLoadMessages": "无法加载消息。",
       "unableToLoadPlaylist": "无法加载播放列表",
       "unableToRespond": "无法 {} 任务。请重试。",
@@ -432,18 +470,46 @@
       "allYears": "全部",
       "backToGiving": "返回奉献",
       "donorNumber": "捐赠者编号：",
+      "every": {
+        "day": "每 {} 天",
+        "dayOne": "每天",
+        "month": "每 {} 个月",
+        "monthOne": "每月",
+        "week": "每 {} 周",
+        "weekOne": "每周",
+        "year": "每 {} 年",
+        "yearOne": "每年"
+      },
       "giftCount": "{} 笔奉献",
       "giftCountOne": "{} 笔奉献",
       "give": "奉献",
       "manageTitle": "定期奉献和付款方式",
+      "methods": {
+        "Card": "银行卡",
+        "Cash": "现金",
+        "Check": "支票",
+        "In-Kind": "实物捐赠"
+      },
       "noPaymentMethods": "没有已保存的付款方式。",
       "noRecurring": "没有定期奉献。",
       "paymentMethods": "付款方式",
       "pendingCount": "{} 笔待处理",
       "repeatLastGift": "重复上次奉献",
+      "statementAmount": "金额",
+      "statementDetails": "奉献明细：",
       "statementDisclaimer": "{churchName} 是注册的非营利组织。除无形的宗教益处外，未因这些奉献提供任何商品或服务。",
+      "statementFund": "基金",
+      "statementFunds": "基金：",
+      "statementIssued": "开具日期：{}",
+      "statementMemo": "附言",
+      "statementMethod": "方式",
       "statementNote": "本明细汇总了 {churchName} 在 {year} 年收到的所有奉献。",
       "statementNoteLabel": "注：",
+      "statementPeriod": "期间：{start} - {end}",
+      "statementPeriodYear": "期间：{year}年1月1日 - 12月31日",
+      "statementSummary": "对账单摘要：",
+      "statementTitle": "{year} 年度奉献对账单",
+      "statementTotal": "奉献总额：",
       "statementUnavailable": "此奉献明细不可用。请联系您的教会获取副本。",
       "taxId": "税号：",
       "years": "年份"
@@ -662,6 +728,7 @@
       "you": "您",
       "yourGroups": "您的小组"
     },
+    "hoursShort": "{}小时",
     "inbox": {
       "backToInbox": "返回收件箱",
       "earlier": "更早",
@@ -748,6 +815,7 @@
       "errResendFailed": "重新发送验证码失败。",
       "errSetPassword": "无法设置密码。",
       "errSetPasswordRetry": "无法设置密码。请重新获取验证码。",
+      "errTooManyRequests": "请求过多",
       "errValidEmail": "请输入有效的邮箱地址。",
       "forgotPassword": "忘记密码？",
       "foundRecordAfter": "找到了您的记录。完成注册以关联您的账户。",
@@ -829,11 +897,21 @@
       "title": "我",
       "upcoming": "即将到来"
     },
+    "membershipStatuses": {
+      "Deceased": "已故",
+      "Guest": "来宾",
+      "Inactive": "不活跃",
+      "Member": "成员",
+      "Regular Attendee": "常规参加者",
+      "Staff": "职员",
+      "Visitor": "访客"
+    },
     "messages": {
       "composeEmpty": "搜索一个人以开始对话。",
       "composeLede": "从名录中选择一个人",
       "matches": "匹配结果",
       "new": "新建",
+      "newPrivateBody": "您收到了一条新私信。",
       "noConversationMatches": "没有与您的搜索匹配的对话。",
       "noMatches": "未找到匹配结果。",
       "recent": "最近",
@@ -925,11 +1003,16 @@
     },
     "now": "刚刚",
     "plans": {
+      "action": "操作",
+      "actionContent": "操作内容",
       "album": "专辑",
       "artist": "艺术家",
       "audioTracks": "音轨",
       "audioUnsupported": "您的浏览器不支持音频播放。",
       "close": "关闭",
+      "contentLoadFailed": "内容加载失败",
+      "contentNotFound": "在指定路径未找到内容",
+      "contentPreview": "内容预览",
       "deleteBlockout": "删除不可服事日期",
       "deleteBlockoutTitle": "删除不可服事日期？",
       "endDate": "结束日期",
@@ -938,17 +1021,26 @@
       "keys": "键",
       "language": "语言",
       "length": "时长",
+      "lessonContent": "课程内容",
+      "lessonSection": "课程章节",
       "links": "链接",
       "lyrics": "歌词",
       "meter": "节拍",
       "noContent": "无内容可显示。",
       "noPreviewItem": "此项目没有可用预览。",
       "noTextContent": "无文本内容可显示。",
+      "preview": "预览",
+      "previewFailed": "无法加载预览。该内容可能需要登录或暂时不可用。",
       "previewNotAvailable": "此内容无法预览。",
       "previewNotAvailableSection": "此部分没有可用预览。",
+      "providerLoadFailed": "无法从提供方加载内容",
+      "providerNotFound": "未找到提供方 {}",
       "releaseDate": "发布日期",
       "sequence": "顺序",
-      "startDate": "开始日期"
+      "songDetails": "歌曲详情",
+      "startDate": "开始日期",
+      "untitledPlan": "未命名计划",
+      "videoUnsupported": "您的浏览器不支持播放视频。"
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "姓氏",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "直播礼拜",
       "loading": "加载中...",
       "loadingForm": "正在加载奉献表单...",
       "membersOnly": "仅限成员",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "通知已在浏览器设置中被阻止。",
+        "installRequired": "请先将此应用安装到主屏幕，Safari 才能完成推送注册。",
+        "noKey": "推送公钥不可用，因此此设备暂时无法注册。",
+        "noPermission": "尚未授予通知权限。",
+        "noServiceWorker": "此设备缺少 Service Worker 注册。",
+        "noSubscription": "已授予通知权限，但浏览器未创建设备订阅。",
+        "notEnrolled": "设备订阅已存在，但服务器端注册未完成。"
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "此活动的报名已截止。",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "昨天"
   },
+  "notFoundPage": {
+    "body": "我们找不到您要查找的页面。",
+    "bodyChurch": "我们在 {} 的网站上找不到您要查找的页面。",
+    "home": "首页",
+    "returnHome": "返回首页",
+    "returnTo": "返回 {}",
+    "title": "找不到页面"
+  },
   "pageSlug": {
     "achInstructions": "ACH 付款说明",
     "bible": "圣经",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "您已报名此活动。",
       "emailRequired": "访客报名需要提供邮箱。",
+      "eventFull": "剩余名额不足，无法容纳您要报名的所有人。",
       "memberAlreadyRegistered": "您选择的人中有人已报名此活动。",
       "memberNamesRequired": "每位附加成员都必须填写名字和姓氏。",
       "namesRequired": "名字和姓氏为必填项。",
+      "notEnoughSpots": "剩余名额：{0}。您正在为 {1} 人报名。请移除部分人员以继续。",
       "registrationFailed": "报名失败。活动可能已满或报名已关闭。",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} 个名额已填",
+    "spotsLeft": "剩余名额：{}",
     "spotsWord": "spots filled",
     "status": "状态",
+    "statuses": {
+      "cancelled": "已取消",
+      "confirmed": "已确认",
+      "pending": "待处理",
+      "waitlisted": "候补中"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "剩余名额：{0}。您正在为 {1} 人报名，因此您的整个小组将加入候补名单。"
     },
     "you": "You",
     "youAreRegistered": "您已报名",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "表情",
       "enterFullName": "请输入全名",
+      "hostChat": "主持人聊天",
       "message": "消息",
       "namePlaceholder": "张三",
       "oneAttendee": "1 位参与者",

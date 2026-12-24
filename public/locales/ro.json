@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "De {}",
     "category": "Categorie",
+    "forMembers": "Pentru membri",
+    "members": "Membri",
+    "membersOnly": "Această postare este pentru membrii bisericii",
     "moreIn": "Mai multe în {}",
     "newerPosts": "Articole mai noi",
+    "noAccess": "Nu aveți acces la această postare",
     "noPosts": "Nu există încă articole",
     "olderPosts": "Articole mai vechi",
+    "staff": "Personal",
     "tag": "Etichetă"
+  },
+  "campaign": {
+    "beyondPledged": "Peste suma promisă",
+    "fulfilled": "Îndeplinit",
+    "inProgress": "În desfășurare",
+    "makePledge": "Faceți un angajament",
+    "myPledge": "V-ați angajat cu {0} • {1} donat",
+    "notStarted": "Neînceput",
+    "pledgeAmount": "Suma angajamentului",
+    "pledgeIntro": "Angajați-vă cu o sumă pe care intenționați să o donați pentru această campanie.",
+    "progress": "{0} donat • {1} promis",
+    "progressWithGoal": "{0} donat din obiectivul de {1} • {2} promis",
+    "updatePledge": "Actualizați angajamentul"
   },
   "cascadingMenus": {
     "collapseMenu": "Restrânge meniul {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Nespecificat"
       },
       "grade": "Clasa",
+      "grades": {
+        "Graduated": "Absolvent",
+        "K": "Clasa pregătitoare",
+        "PreK": "Grădiniță"
+      },
       "householdRole": "Rolul în familie",
       "householdRoles": {
         "Child": "Copil",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Acces refuzat la încărcarea {}",
     "cancel": "Anulează",
     "close": "Închide",
     "date": "Data",
     "pleaseWait": "Vă rugăm să așteptați",
     "save": "Salvează",
+    "serverError": "Eroare de server la încărcarea {}",
     "update": "Actualizează"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Completează din nou",
-    "formSubmitted": "Formularul a fost trimis cu succes."
+    "formSubmitted": "Formularul a fost trimis cu succes.",
+    "goToItem": "Mergeți la elementul {0} din {1}",
+    "noCalendar": "Niciun calendar selectat. Vă rugăm să configurați acest element."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Navigare principală",
     "memberPortal": "Portalul membrilor",
     "openNav": "Deschide meniul de navigare",
+    "skipToContent": "Salt la conținut",
     "userMenu": "Meniul utilizatorului"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Sarcini"
     },
     "community": {
+      "householdCount": "Familii: {}",
+      "householdCountOne": "1 familie",
+      "householdNotFound": "Familia nu a fost găsită",
+      "households": "Familii",
+      "listBy": "Afișare după",
+      "people": "Persoane",
       "peopleCount": "{} persoane",
       "peopleCountOne": "1 persoană",
       "searchByName": "Căutați după nume"
@@ -205,6 +239,7 @@
       "back": "Înapoi",
       "backToDashboard": "Înapoi la pagina principală",
       "darkMode": "Mod întunecat",
+      "dateAtTime": "{0} la {1}",
       "detailViewDescription": "Vizualizarea detaliată pentru „{}” nu este încă disponibilă.",
       "detailViewTitle": "Detalii: {}",
       "editProfile": "Editează profilul",
@@ -255,6 +290,7 @@
       "yourGroups": "Grupurile dumneavoastră",
       "youreServing": "Slujiți la"
     },
+    "daysShort": "{} z",
     "details": {
       "about": "Despre",
       "accept": "Accept",
@@ -402,6 +438,8 @@
       "text": "SMS",
       "thisWeeksLesson": "Lecția din această săptămână",
       "typeMessage": "Scrieți un mesaj…",
+      "unableToAccept": "Sarcina nu a putut fi acceptată. Vă rugăm să încercați din nou.",
+      "unableToDecline": "Sarcina nu a putut fi refuzată. Vă rugăm să încercați din nou.",
       "unableToLoadMessages": "Mesajele nu au putut fi încărcate.",
       "unableToLoadPlaylist": "Lista de redare nu a putut fi încărcată",
       "unableToRespond": "Răspunsul la programare ({}) nu a putut fi trimis. Vă rugăm să încercați din nou.",
@@ -432,18 +470,46 @@
       "allYears": "Toți anii",
       "backToGiving": "Înapoi la donații",
       "donorNumber": "Numărul donatorului:",
+      "every": {
+        "day": "La fiecare {} zile",
+        "dayOne": "În fiecare zi",
+        "month": "La fiecare {} luni",
+        "monthOne": "În fiecare lună",
+        "week": "La fiecare {} săptămâni",
+        "weekOne": "În fiecare săptămână",
+        "year": "La fiecare {} ani",
+        "yearOne": "În fiecare an"
+      },
       "giftCount": "{} donații",
       "giftCountOne": "{} donație",
       "give": "Donează",
       "manageTitle": "Donații recurente și metode de plată",
+      "methods": {
+        "Card": "Card",
+        "Cash": "Numerar",
+        "Check": "Cec",
+        "In-Kind": "În natură"
+      },
       "noPaymentMethods": "Nu există metode de plată salvate.",
       "noRecurring": "Nu există donații recurente.",
       "paymentMethods": "Metode de plată",
       "pendingCount": "{} în așteptare",
       "repeatLastGift": "Repetă ultima donație",
+      "statementAmount": "Sumă",
+      "statementDetails": "Detaliile contribuțiilor:",
       "statementDisclaimer": "{churchName} este o organizație non-profit înregistrată. În schimbul acestor contribuții nu au fost oferite bunuri sau servicii, în afara beneficiilor religioase intangibile.",
+      "statementFund": "Fond",
+      "statementFunds": "Fonduri:",
+      "statementIssued": "Emis: {}",
+      "statementMemo": "Mențiune",
+      "statementMethod": "Metodă",
       "statementNote": "Această situație cuprinde toate contribuțiile primite de {churchName} în anul {year}.",
       "statementNoteLabel": "Notă:",
+      "statementPeriod": "Perioada: {start} - {end}",
+      "statementPeriodYear": "Perioada: 1 ian. - 31 dec. {year}",
+      "statementSummary": "Rezumatul situației:",
+      "statementTitle": "Situația anuală a donațiilor {year}",
+      "statementTotal": "Total contribuții:",
       "statementUnavailable": "Această situație a donațiilor nu este disponibilă. Contactați biserica pentru o copie.",
       "taxId": "Cod fiscal:",
       "years": "Ani"
@@ -662,6 +728,7 @@
       "you": "Dumneavoastră",
       "yourGroups": "Grupurile dumneavoastră"
     },
+    "hoursShort": "{} h",
     "inbox": {
       "backToInbox": "Înapoi la mesaje primite",
       "earlier": "Mai devreme",
@@ -748,6 +815,7 @@
       "errResendFailed": "Codul nu a putut fi retrimis.",
       "errSetPassword": "Parola nu a putut fi setată.",
       "errSetPasswordRetry": "Parola nu a putut fi setată. Vă rugăm să cereți un cod nou.",
+      "errTooManyRequests": "Prea multe solicitări",
       "errValidEmail": "Vă rugăm să introduceți o adresă de e-mail validă.",
       "forgotPassword": "Ați uitat parola?",
       "foundRecordAfter": ". Finalizați înregistrarea pentru a vă conecta contul.",
@@ -829,11 +897,21 @@
       "title": "Profilul meu",
       "upcoming": "Următoare"
     },
+    "membershipStatuses": {
+      "Deceased": "Decedat",
+      "Guest": "Invitat",
+      "Inactive": "Inactiv",
+      "Member": "Membru",
+      "Regular Attendee": "Participant constant",
+      "Staff": "Personal",
+      "Visitor": "Vizitator"
+    },
     "messages": {
       "composeEmpty": "Căutați o persoană pentru a începe o conversație.",
       "composeLede": "Alegeți pe cineva din lista de membri",
       "matches": "Rezultate",
       "new": "Nou",
+      "newPrivateBody": "Ați primit un mesaj privat nou.",
       "noConversationMatches": "Nicio conversație nu corespunde căutării.",
       "noMatches": "Nu s-au găsit potriviri.",
       "recent": "Recente",
@@ -925,11 +1003,16 @@
     },
     "now": "acum",
     "plans": {
+      "action": "Acțiune",
+      "actionContent": "Conținutul acțiunii",
       "album": "Album",
       "artist": "Artist",
       "audioTracks": "Piste audio",
       "audioUnsupported": "Browserul dumneavoastră nu poate reda audio.",
       "close": "Închide",
+      "contentLoadFailed": "Conținutul nu a putut fi încărcat",
+      "contentNotFound": "Conținutul nu a fost găsit la calea specificată",
+      "contentPreview": "Previzualizarea conținutului",
       "deleteBlockout": "Șterge perioada indisponibilă",
       "deleteBlockoutTitle": "Ștergeți perioada indisponibilă?",
       "endDate": "Data de sfârșit",
@@ -938,17 +1021,26 @@
       "keys": "Tonalități",
       "language": "Limbă",
       "length": "Durată",
+      "lessonContent": "Conținutul lecției",
+      "lessonSection": "Secțiunea lecției",
       "links": "Linkuri",
       "lyrics": "Versuri",
       "meter": "Măsură",
       "noContent": "Nu există conținut de afișat.",
       "noPreviewItem": "Nu există previzualizare pentru acest element.",
       "noTextContent": "Nu există text de afișat.",
+      "preview": "Previzualizare",
+      "previewFailed": "Previzualizarea nu a putut fi încărcată. Conținutul poate necesita autentificare sau este temporar indisponibil.",
       "previewNotAvailable": "Previzualizarea nu este disponibilă pentru acest conținut.",
       "previewNotAvailableSection": "Previzualizarea nu este disponibilă pentru această secțiune.",
+      "providerLoadFailed": "Conținutul nu a putut fi încărcat de la furnizor",
+      "providerNotFound": "Furnizorul {} nu a fost găsit",
       "releaseDate": "Data lansării",
       "sequence": "Ordine",
-      "startDate": "Data de început"
+      "songDetails": "Detaliile cântării",
+      "startDate": "Data de început",
+      "untitledPlan": "Program fără titlu",
+      "videoUnsupported": "Browserul dvs. nu acceptă redarea video."
     },
     "profileEdit": {
       "addFamilyMember": "Adaugă un membru al familiei",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Nume de familie",
       "leadersOnly": "Liderii grupurilor mele și echipa bisericii",
       "lessons": "Lecții",
+      "liveService": "Serviciu în direct",
       "loading": "Se încarcă...",
       "loadingForm": "Se încarcă formularul de donație...",
       "membersOnly": "Doar membrii",
@@ -1222,6 +1315,15 @@
       "pushOff": "Activați pentru a primi alerte pe acest dispozitiv",
       "pushOn": "Veți primi alerte pe acest dispozitiv",
       "pushPendingRegistration": "Permisiunea a fost acordată, dar dispozitivul trebuie încă înregistrat",
+      "pushReason": {
+        "blocked": "Notificările sunt blocate în setările browserului.",
+        "installRequired": "Instalați această aplicație pe ecranul principal pentru ca Safari să poată finaliza înregistrarea notificărilor push.",
+        "noKey": "Cheia publică push nu este disponibilă, așa că acest dispozitiv nu poate fi înregistrat încă.",
+        "noPermission": "Permisiunea pentru notificări nu a fost acordată încă.",
+        "noServiceWorker": "Înregistrarea service worker lipsește de pe acest dispozitiv.",
+        "noSubscription": "Permisiunea pentru notificări este acordată, dar browserul nu a creat un abonament pentru dispozitiv.",
+        "notEnrolled": "Abonamentul dispozitivului există, dar înregistrarea pe server nu s-a finalizat."
+      },
       "recentActivity": "Activitate recentă",
       "recurring": "Recurentă",
       "registrationHasClosed": "Înscrierile pentru acest eveniment s-au închis.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "ieri"
   },
+  "notFoundPage": {
+    "body": "Nu am găsit pagina pe care o căutați.",
+    "bodyChurch": "Nu am găsit pagina pe care o căutați pe site-ul {}.",
+    "home": "Acasă",
+    "returnHome": "Înapoi la pagina principală",
+    "returnTo": "Înapoi la {}",
+    "title": "Pagina nu a fost găsită"
+  },
   "pageSlug": {
     "achInstructions": "Instrucțiuni pentru plata ACH",
     "bible": "Biblia",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Sunteți deja înregistrat la acest eveniment.",
       "emailRequired": "Adresa de e-mail este obligatorie pentru înscrierea invitaților.",
+      "eventFull": "Nu mai sunt suficiente locuri pentru toate persoanele pe care le înscrieți.",
       "memberAlreadyRegistered": "Cineva pe care l-ați ales este deja înregistrat la acest eveniment.",
       "memberNamesRequired": "Prenumele și numele de familie sunt obligatorii pentru fiecare membru suplimentar.",
       "namesRequired": "Prenumele și numele de familie sunt obligatorii.",
+      "notEnoughSpots": "Locuri rămase: {0}. Înscrieți {1} persoane. Eliminați pe cineva pentru a continua.",
       "registrationFailed": "Înscrierea a eșuat. Este posibil ca evenimentul să fie complet sau ca înscrierile să se fi închis.",
       "selectionFull": "O opțiune selectată nu mai este disponibilă. Vă rugăm să ajustați cantitățile.",
       "typeFull": "Nu mai sunt locuri pentru acest tip de participant. Vă rugăm să alegeți altul.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Epuizat",
     "spotsFilled": "{0} / {1} locuri ocupate",
+    "spotsLeft": "Locuri rămase: {}",
     "spotsWord": "locuri ocupate",
     "status": "Stare",
+    "statuses": {
+      "cancelled": "anulată",
+      "confirmed": "confirmată",
+      "pending": "în așteptare",
+      "waitlisted": "pe lista de așteptare"
+    },
     "waitlist": {
       "confirmedBody": "Vă vom anunța pe e-mail dacă se eliberează un loc pentru",
       "confirmedTitle": "Sunteți pe lista de așteptare",
-      "eventFullJoin": "Acest eveniment este complet. Vă puteți înscrie pe lista de așteptare și vă vom anunța dacă se eliberează un loc."
+      "eventFullJoin": "Acest eveniment este complet. Vă puteți înscrie pe lista de așteptare și vă vom anunța dacă se eliberează un loc.",
+      "groupTooBig": "Locuri rămase: {0}. Înscrieți {1} persoane, așa că întregul grup va intra pe lista de așteptare."
     },
     "you": "Dumneavoastră",
     "youAreRegistered": "Sunteți înscris la",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chatul se deschide la {}",
       "emoji": "emoji",
       "enterFullName": "Vă rugăm să introduceți numele complet",
+      "hostChat": "Chatul gazdelor",
       "message": "Mesaj",
       "namePlaceholder": "Ion Popescu",
       "oneAttendee": "1 participant",

@@ -4,11 +4,29 @@
     "blog": "Блог",
     "byAuthor": "Автор: {}",
     "category": "Категорія",
+    "forMembers": "Для членів церкви",
+    "members": "Члени церкви",
+    "membersOnly": "Цей допис призначено для членів церкви",
     "moreIn": "Більше в «{}»",
     "newerPosts": "Новіші дописи",
+    "noAccess": "Ви не маєте доступу до цього допису",
     "noPosts": "Дописів ще немає",
     "olderPosts": "Старіші дописи",
+    "staff": "Персонал",
     "tag": "Тег"
+  },
+  "campaign": {
+    "beyondPledged": "Понад обіцяне",
+    "fulfilled": "Виконано",
+    "inProgress": "Триває",
+    "makePledge": "Взяти зобов'язання",
+    "myPledge": "Ви зобов'язалися дати {0} • пожертвувано {1}",
+    "notStarted": "Не розпочато",
+    "pledgeAmount": "Сума зобов'язання",
+    "pledgeIntro": "Вкажіть суму, яку ви маєте намір пожертвувати на цю кампанію.",
+    "progress": "Пожертвувано {0} • обіцяно {1}",
+    "progressWithGoal": "Пожертвувано {0} з {1} • обіцяно {2}",
+    "updatePledge": "Змінити зобов'язання"
   },
   "cascadingMenus": {
     "collapseMenu": "Згорнути меню {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Не вказано"
       },
       "grade": "Клас",
+      "grades": {
+        "Graduated": "Випускник",
+        "K": "Підготовча група",
+        "PreK": "Дитячий садок"
+      },
       "householdRole": "Роль у сім'ї",
       "householdRoles": {
         "Child": "Дитина",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Доступ заборонено під час завантаження {}",
     "cancel": "Скасувати",
     "close": "Закрити",
     "date": "Дата",
     "pleaseWait": "Будь ласка, зачекайте",
     "save": "Зберегти",
+    "serverError": "Помилка сервера під час завантаження {}",
     "update": "Оновити"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Заповнити знову",
-    "formSubmitted": "Вашу форму успішно надіслано."
+    "formSubmitted": "Вашу форму успішно надіслано.",
+    "goToItem": "Перейти до елемента {0} з {1}",
+    "noCalendar": "Календар не вибрано. Налаштуйте цей елемент."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Портал учасника",
     "openNav": "Відкрити навігаційне меню",
+    "skipToContent": "Перейти до вмісту",
     "userMenu": "Меню користувача"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Завдання"
     },
     "community": {
+      "householdCount": "Домогосподарств: {}",
+      "householdCountOne": "1 домогосподарство",
+      "householdNotFound": "Домогосподарство не знайдено",
+      "households": "Домогосподарства",
+      "listBy": "Показувати за",
+      "people": "Люди",
       "peopleCount": "Людей: {}",
       "peopleCountOne": "1 людина",
       "searchByName": "Пошук за іменем"
@@ -205,6 +239,7 @@
       "back": "Назад",
       "backToDashboard": "Назад до панелі",
       "darkMode": "Темний режим",
+      "dateAtTime": "{0} о {1}",
       "detailViewDescription": "Деталі для '{}' ще недоступні.",
       "detailViewTitle": "Деталі {}",
       "editProfile": "Редагувати профіль",
@@ -255,6 +290,7 @@
       "yourGroups": "Ваші групи",
       "youreServing": "Ви служите"
     },
+    "daysShort": "{} д",
     "details": {
       "about": "Про",
       "accept": "Прийняти",
@@ -402,6 +438,8 @@
       "text": "Текст",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Введіть повідомлення…",
+      "unableToAccept": "Не вдалося прийняти призначення. Будь ласка, спробуйте ще раз.",
+      "unableToDecline": "Не вдалося відхилити призначення. Будь ласка, спробуйте ще раз.",
       "unableToLoadMessages": "Не вдалося завантажити повідомлення.",
       "unableToLoadPlaylist": "Не вдалося завантажити плейлист",
       "unableToRespond": "Не вдалося {} призначення. Спробуйте ще раз.",
@@ -432,18 +470,46 @@
       "allYears": "Усі",
       "backToGiving": "Назад до пожертв",
       "donorNumber": "Номер жертводавця:",
+      "every": {
+        "day": "Раз на {} дн.",
+        "dayOne": "Щодня",
+        "month": "Раз на {} міс.",
+        "monthOne": "Щомісяця",
+        "week": "Раз на {} тиж.",
+        "weekOne": "Щотижня",
+        "year": "Раз на {} р.",
+        "yearOne": "Щороку"
+      },
       "giftCount": "Пожертв: {}",
       "giftCountOne": "{} пожертва",
       "give": "Пожертвувати",
       "manageTitle": "Регулярні пожертви та способи оплати",
+      "methods": {
+        "Card": "Картка",
+        "Cash": "Готівка",
+        "Check": "Чек",
+        "In-Kind": "У натуральній формі"
+      },
       "noPaymentMethods": "Немає збережених способів оплати.",
       "noRecurring": "Немає регулярних пожертв.",
       "paymentMethods": "Способи оплати",
       "pendingCount": "Очікують: {}",
       "repeatLastGift": "Повторити останню пожертву",
+      "statementAmount": "Сума",
+      "statementDetails": "Відомості про пожертви:",
       "statementDisclaimer": "{churchName} є зареєстрованою неприбутковою організацією. В обмін на ці пожертви не було надано жодних товарів чи послуг, окрім нематеріальних релігійних благ.",
+      "statementFund": "Фонд",
+      "statementFunds": "Фонди:",
+      "statementIssued": "Дата видачі: {}",
+      "statementMemo": "Примітка",
+      "statementMethod": "Спосіб",
       "statementNote": "Ця виписка підсумовує всі пожертви, отримані {churchName} протягом {year} року.",
       "statementNoteLabel": "Примітка:",
+      "statementPeriod": "Період: {start} - {end}",
+      "statementPeriodYear": "Період: 1 січ. - 31 груд. {year}",
+      "statementSummary": "Підсумок виписки:",
+      "statementTitle": "Річна виписка про пожертви за {year} рік",
+      "statementTotal": "Усього пожертв:",
       "statementUnavailable": "Ця виписка про пожертви недоступна. Зверніться до своєї церкви, щоб отримати копію.",
       "taxId": "Податковий номер:",
       "years": "Роки"
@@ -662,6 +728,7 @@
       "you": "Ви",
       "yourGroups": "Ваші групи"
     },
+    "hoursShort": "{} год",
     "inbox": {
       "backToInbox": "Назад до вхідних",
       "earlier": "Раніше",
@@ -748,6 +815,7 @@
       "errResendFailed": "Не вдалося повторно надіслати код.",
       "errSetPassword": "Не вдалося встановити пароль.",
       "errSetPasswordRetry": "Не вдалося встановити пароль. Будь ласка, запросіть новий код.",
+      "errTooManyRequests": "Забагато запитів",
       "errValidEmail": "Будь ласка, введіть дійсну електронну адресу.",
       "forgotPassword": "Забули пароль?",
       "foundRecordAfter": ". Завершіть реєстрацію, щоб пов'язати свій обліковий запис.",
@@ -829,11 +897,21 @@
       "title": "Я",
       "upcoming": "Майбутні"
     },
+    "membershipStatuses": {
+      "Deceased": "Померлий",
+      "Guest": "Гість",
+      "Inactive": "Неактивний",
+      "Member": "Член церкви",
+      "Regular Attendee": "Регулярний відвідувач",
+      "Staff": "Персонал",
+      "Visitor": "Відвідувач"
+    },
     "messages": {
       "composeEmpty": "Знайдіть людину, щоб почати розмову.",
       "composeLede": "Виберіть когось із довідника",
       "matches": "Збіги",
       "new": "Нове",
+      "newPrivateBody": "Ви отримали нове приватне повідомлення.",
       "noConversationMatches": "Немає розмов, що відповідають вашому запиту.",
       "noMatches": "Збігів не знайдено.",
       "recent": "Нещодавні",
@@ -925,11 +1003,16 @@
     },
     "now": "зараз",
     "plans": {
+      "action": "Дія",
+      "actionContent": "Вміст дії",
       "album": "Альбом",
       "artist": "Виконавець",
       "audioTracks": "Аудіодоріжки",
       "audioUnsupported": "Ваш браузер не підтримує відтворення аудіо.",
       "close": "Закрити",
+      "contentLoadFailed": "Не вдалося завантажити вміст",
+      "contentNotFound": "Вміст за вказаним шляхом не знайдено",
+      "contentPreview": "Попередній перегляд вмісту",
       "deleteBlockout": "Видалити блокування",
       "deleteBlockoutTitle": "Видалити дату блокування?",
       "endDate": "Дата завершення",
@@ -938,17 +1021,26 @@
       "keys": "Ключі",
       "language": "Мова",
       "length": "Тривалість",
+      "lessonContent": "Вміст уроку",
+      "lessonSection": "Розділ уроку",
       "links": "Посилання",
       "lyrics": "Текст пісні",
       "meter": "Розмір",
       "noContent": "Немає вмісту для відображення.",
       "noPreviewItem": "Попередній перегляд недоступний для цього елемента.",
       "noTextContent": "Немає текстового вмісту для відображення.",
+      "preview": "Попередній перегляд",
+      "previewFailed": "Не вдалося завантажити попередній перегляд. Можливо, для перегляду потрібно увійти або вміст тимчасово недоступний.",
       "previewNotAvailable": "Попередній перегляд недоступний для цього вмісту.",
       "previewNotAvailableSection": "Попередній перегляд недоступний для цього розділу.",
+      "providerLoadFailed": "Не вдалося завантажити вміст від постачальника",
+      "providerNotFound": "Постачальника {} не знайдено",
       "releaseDate": "Дата випуску",
       "sequence": "Послідовність",
-      "startDate": "Дата початку"
+      "songDetails": "Деталі пісні",
+      "startDate": "Дата початку",
+      "untitledPlan": "План без назви",
+      "videoUnsupported": "Ваш браузер не підтримує відтворення відео."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Прізвище",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Служіння наживо",
       "loading": "Завантаження...",
       "loadingForm": "Завантаження форми пожертви...",
       "membersOnly": "Лише учасники",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Сповіщення заблоковано в налаштуваннях браузера.",
+        "installRequired": "Установіть цей застосунок на головний екран, щоб Safari міг завершити реєстрацію push-сповіщень.",
+        "noKey": "Відкритий ключ push-сповіщень недоступний, тому цей пристрій поки не можна зареєструвати.",
+        "noPermission": "Дозвіл на сповіщення ще не надано.",
+        "noServiceWorker": "На цьому пристрої відсутня реєстрація service worker.",
+        "noSubscription": "Дозвіл на сповіщення надано, але браузер не створив підписку для пристрою.",
+        "notEnrolled": "Підписка пристрою існує, але реєстрацію на сервері не завершено."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Реєстрацію на цей захід закрито.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "вчора"
   },
+  "notFoundPage": {
+    "body": "Ми не змогли знайти сторінку, яку ви шукали.",
+    "bodyChurch": "Ми не змогли знайти сторінку, яку ви шукали, на сайті {}.",
+    "home": "Головна",
+    "returnHome": "Повернутися на головну",
+    "returnTo": "Повернутися: {}",
+    "title": "Сторінку не знайдено"
+  },
   "pageSlug": {
     "achInstructions": "Інструкції для оплати ACH",
     "bible": "Біблія",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Ви вже зареєстровані на цю подію.",
       "emailRequired": "Електронна пошта обов'язкова для реєстрації гостей.",
+      "eventFull": "Недостатньо вільних місць для всіх, кого ви реєструєте.",
       "memberAlreadyRegistered": "Хтось із обраних вами людей уже зареєстрований на цю подію.",
       "memberNamesRequired": "Ім'я та прізвище обов'язкові для кожного додаткового учасника.",
       "namesRequired": "Ім'я та прізвище обов'язкові.",
+      "notEnoughSpots": "Залишилося місць: {0}. Кількість людей, яких ви реєструєте: {1}. Вилучіть когось, щоб продовжити.",
       "registrationFailed": "Не вдалося зареєструватися. Подія може бути заповнена або реєстрацію закрито.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} місць заповнено",
+    "spotsLeft": "Залишилося місць: {}",
     "spotsWord": "spots filled",
     "status": "Статус",
+    "statuses": {
+      "cancelled": "скасовано",
+      "confirmed": "підтверджено",
+      "pending": "в очікуванні",
+      "waitlisted": "у списку очікування"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Залишилося місць: {0}. Кількість людей, яких ви реєструєте: {1}, тому вся ваша група потрапить до списку очікування."
     },
     "you": "You",
     "youAreRegistered": "Ви зареєстровані на",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "емодзі",
       "enterFullName": "Будь ласка, введіть повне ім'я",
+      "hostChat": "Чат ведучих",
       "message": "Повідомлення",
       "namePlaceholder": "Іван Петренко",
       "oneAttendee": "1 учасник",

@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Bởi {}",
     "category": "Danh mục",
+    "forMembers": "Dành cho thành viên",
+    "members": "Thành viên",
+    "membersOnly": "Bài viết này dành cho thành viên hội thánh",
     "moreIn": "Thêm trong {}",
     "newerPosts": "Bài viết mới hơn",
+    "noAccess": "Bạn không có quyền truy cập bài viết này",
     "noPosts": "Chưa có bài viết nào",
     "olderPosts": "Bài viết cũ hơn",
+    "staff": "Nhân viên",
     "tag": "Thẻ"
+  },
+  "campaign": {
+    "beyondPledged": "Vượt mức cam kết",
+    "fulfilled": "Đã hoàn thành",
+    "inProgress": "Đang thực hiện",
+    "makePledge": "Cam kết dâng hiến",
+    "myPledge": "Bạn đã cam kết {0} • đã dâng {1}",
+    "notStarted": "Chưa bắt đầu",
+    "pledgeAmount": "Số tiền cam kết",
+    "pledgeIntro": "Cam kết số tiền bạn dự định dâng cho chiến dịch này.",
+    "progress": "Đã dâng {0} • đã cam kết {1}",
+    "progressWithGoal": "Đã dâng {0} trên mục tiêu {1} • đã cam kết {2}",
+    "updatePledge": "Cập nhật cam kết"
   },
   "cascadingMenus": {
     "collapseMenu": "Thu gọn menu {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Không xác định"
       },
       "grade": "Lớp",
+      "grades": {
+        "Graduated": "Đã tốt nghiệp",
+        "K": "Mẫu giáo lớn",
+        "PreK": "Mầm non"
+      },
       "householdRole": "Vai trò trong gia đình",
       "householdRoles": {
         "Child": "Con",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Truy cập bị từ chối khi tải {}",
     "cancel": "Hủy",
     "close": "Đóng",
     "date": "Ngày",
     "pleaseWait": "Vui lòng chờ",
     "save": "Lưu",
+    "serverError": "Lỗi máy chủ khi tải {}",
     "update": "Cập nhật"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Điền lại",
-    "formSubmitted": "Biểu mẫu của bạn đã được gửi thành công."
+    "formSubmitted": "Biểu mẫu của bạn đã được gửi thành công.",
+    "goToItem": "Đi tới mục {0} trên {1}",
+    "noCalendar": "Chưa chọn lịch nào. Vui lòng cấu hình phần tử này."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Cổng thành viên",
     "openNav": "Mở menu điều hướng",
+    "skipToContent": "Chuyển đến nội dung",
     "userMenu": "Menu người dùng"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Công việc"
     },
     "community": {
+      "householdCount": "{} hộ gia đình",
+      "householdCountOne": "1 hộ gia đình",
+      "householdNotFound": "Không tìm thấy hộ gia đình",
+      "households": "Hộ gia đình",
+      "listBy": "Liệt kê theo",
+      "people": "Mọi người",
       "peopleCount": "{} người",
       "peopleCountOne": "1 người",
       "searchByName": "Tìm theo tên"
@@ -205,6 +239,7 @@
       "back": "Quay lại",
       "backToDashboard": "Quay lại bảng điều khiển",
       "darkMode": "Chế độ tối",
+      "dateAtTime": "{0} lúc {1}",
       "detailViewDescription": "Chế độ xem chi tiết cho '{}' chưa khả dụng.",
       "detailViewTitle": "Chi tiết {}",
       "editProfile": "Chỉnh sửa hồ sơ",
@@ -255,6 +290,7 @@
       "yourGroups": "Nhóm của bạn",
       "youreServing": "Bạn đang phục vụ"
     },
+    "daysShort": "{} ngày",
     "details": {
       "about": "Giới thiệu",
       "accept": "Chấp nhận",
@@ -402,6 +438,8 @@
       "text": "Văn bản",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Nhập tin nhắn…",
+      "unableToAccept": "Không thể chấp nhận phân công. Vui lòng thử lại.",
+      "unableToDecline": "Không thể từ chối phân công. Vui lòng thử lại.",
       "unableToLoadMessages": "Không thể tải tin nhắn.",
       "unableToLoadPlaylist": "Không thể tải danh sách phát",
       "unableToRespond": "Không thể {} phân công. Vui lòng thử lại.",
@@ -432,18 +470,46 @@
       "allYears": "Tất cả",
       "backToGiving": "Quay lại Dâng hiến",
       "donorNumber": "Mã số người dâng:",
+      "every": {
+        "day": "Mỗi {} ngày",
+        "dayOne": "Mỗi ngày",
+        "month": "Mỗi {} tháng",
+        "monthOne": "Mỗi tháng",
+        "week": "Mỗi {} tuần",
+        "weekOne": "Mỗi tuần",
+        "year": "Mỗi {} năm",
+        "yearOne": "Mỗi năm"
+      },
       "giftCount": "{} lần dâng",
       "giftCountOne": "{} lần dâng",
       "give": "Dâng hiến",
       "manageTitle": "Dâng hiến định kỳ và phương thức thanh toán",
+      "methods": {
+        "Card": "Thẻ",
+        "Cash": "Tiền mặt",
+        "Check": "Séc",
+        "In-Kind": "Hiện vật"
+      },
       "noPaymentMethods": "Chưa có phương thức thanh toán nào được lưu.",
       "noRecurring": "Không có khoản dâng định kỳ nào.",
       "paymentMethods": "Phương thức thanh toán",
       "pendingCount": "{} đang chờ",
       "repeatLastGift": "Lặp lại lần dâng gần nhất",
+      "statementAmount": "Số tiền",
+      "statementDetails": "Chi tiết đóng góp:",
       "statementDisclaimer": "{churchName} là một tổ chức phi lợi nhuận đã đăng ký. Không có hàng hóa hay dịch vụ nào được cung cấp để đổi lấy các khoản dâng hiến này, ngoài các lợi ích tôn giáo vô hình.",
+      "statementFund": "Quỹ",
+      "statementFunds": "Các quỹ:",
+      "statementIssued": "Ngày phát hành: {}",
+      "statementMemo": "Ghi chú",
+      "statementMethod": "Phương thức",
       "statementNote": "Bản sao kê này tổng hợp tất cả các khoản dâng hiến mà {churchName} đã nhận được trong năm {year}.",
       "statementNoteLabel": "Lưu ý:",
+      "statementPeriod": "Kỳ: {start} - {end}",
+      "statementPeriodYear": "Kỳ: 1 thg 1 - 31 thg 12, {year}",
+      "statementSummary": "Tóm tắt báo cáo:",
+      "statementTitle": "Báo cáo dâng hiến hằng năm {year}",
+      "statementTotal": "Tổng đóng góp:",
       "statementUnavailable": "Bản sao kê dâng hiến này không khả dụng. Vui lòng liên hệ hội thánh của bạn để nhận bản sao.",
       "taxId": "Mã số thuế:",
       "years": "Năm"
@@ -662,6 +728,7 @@
       "you": "Bạn",
       "yourGroups": "Nhóm của bạn"
     },
+    "hoursShort": "{} giờ",
     "inbox": {
       "backToInbox": "Quay lại Hộp thư đến",
       "earlier": "Trước đó",
@@ -748,6 +815,7 @@
       "errResendFailed": "Gửi lại mã thất bại.",
       "errSetPassword": "Không thể đặt mật khẩu.",
       "errSetPasswordRetry": "Không thể đặt mật khẩu. Vui lòng yêu cầu mã mới.",
+      "errTooManyRequests": "Quá nhiều yêu cầu",
       "errValidEmail": "Vui lòng nhập địa chỉ email hợp lệ.",
       "forgotPassword": "Quên mật khẩu?",
       "foundRecordAfter": ". Hãy hoàn tất đăng ký để liên kết tài khoản của bạn.",
@@ -829,11 +897,21 @@
       "title": "Tôi",
       "upcoming": "Sắp tới"
     },
+    "membershipStatuses": {
+      "Deceased": "Đã qua đời",
+      "Guest": "Khách",
+      "Inactive": "Không hoạt động",
+      "Member": "Thành viên",
+      "Regular Attendee": "Người tham dự thường xuyên",
+      "Staff": "Nhân viên",
+      "Visitor": "Khách thăm viếng"
+    },
     "messages": {
       "composeEmpty": "Tìm một người để bắt đầu cuộc trò chuyện.",
       "composeLede": "Chọn một người từ danh bạ",
       "matches": "Kết quả phù hợp",
       "new": "Mới",
+      "newPrivateBody": "Bạn đã nhận được một tin nhắn riêng mới.",
       "noConversationMatches": "Không có cuộc trò chuyện nào khớp với tìm kiếm của bạn.",
       "noMatches": "Không tìm thấy kết quả phù hợp.",
       "recent": "Gần đây",
@@ -925,11 +1003,16 @@
     },
     "now": "vừa xong",
     "plans": {
+      "action": "Hành động",
+      "actionContent": "Nội dung hành động",
       "album": "Album",
       "artist": "Nghệ sĩ",
       "audioTracks": "Bản nhạc",
       "audioUnsupported": "Trình duyệt của bạn không hỗ trợ phát âm thanh.",
       "close": "Đóng",
+      "contentLoadFailed": "Không tải được nội dung",
+      "contentNotFound": "Không tìm thấy nội dung tại đường dẫn đã chỉ định",
+      "contentPreview": "Xem trước nội dung",
       "deleteBlockout": "Xóa ngày bận",
       "deleteBlockoutTitle": "Xóa ngày bận?",
       "endDate": "Ngày kết thúc",
@@ -938,17 +1021,26 @@
       "keys": "Phím",
       "language": "Ngôn ngữ",
       "length": "Độ dài",
+      "lessonContent": "Nội dung bài học",
+      "lessonSection": "Phần bài học",
       "links": "Liên kết",
       "lyrics": "Lời bài hát",
       "meter": "Nhịp",
       "noContent": "Không có nội dung để hiển thị.",
       "noPreviewItem": "Không có bản xem trước cho mục này.",
       "noTextContent": "Không có nội dung văn bản để hiển thị.",
+      "preview": "Xem trước",
+      "previewFailed": "Không thể tải bản xem trước. Nội dung có thể yêu cầu đăng nhập hoặc tạm thời không khả dụng.",
       "previewNotAvailable": "Không có bản xem trước cho nội dung này.",
       "previewNotAvailableSection": "Không có bản xem trước cho phần này.",
+      "providerLoadFailed": "Không thể tải nội dung từ nhà cung cấp",
+      "providerNotFound": "Không tìm thấy nhà cung cấp {}",
       "releaseDate": "Ngày phát hành",
       "sequence": "Trình tự",
-      "startDate": "Ngày bắt đầu"
+      "songDetails": "Chi tiết bài hát",
+      "startDate": "Ngày bắt đầu",
+      "untitledPlan": "Kế hoạch chưa có tiêu đề",
+      "videoUnsupported": "Trình duyệt của bạn không hỗ trợ phát video."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Họ",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Buổi thờ phượng trực tiếp",
       "loading": "Đang tải...",
       "loadingForm": "Đang tải biểu mẫu dâng hiến...",
       "membersOnly": "Chỉ thành viên",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Thông báo bị chặn trong cài đặt trình duyệt.",
+        "installRequired": "Hãy cài đặt ứng dụng này vào màn hình chính để Safari có thể hoàn tất đăng ký thông báo đẩy.",
+        "noKey": "Khóa công khai của thông báo đẩy không khả dụng nên thiết bị này chưa thể đăng ký.",
+        "noPermission": "Quyền thông báo chưa được cấp.",
+        "noServiceWorker": "Thiết bị này thiếu đăng ký service worker.",
+        "noSubscription": "Quyền thông báo đã được cấp nhưng trình duyệt không tạo đăng ký cho thiết bị.",
+        "notEnrolled": "Thiết bị đã có đăng ký nhận thông báo nhưng việc đăng ký trên máy chủ chưa hoàn tất."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Đăng ký cho sự kiện này đã kết thúc.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "hôm qua"
   },
+  "notFoundPage": {
+    "body": "Chúng tôi không tìm thấy trang bạn đang tìm.",
+    "bodyChurch": "Chúng tôi không tìm thấy trang bạn đang tìm trên trang web của {}.",
+    "home": "Trang chủ",
+    "returnHome": "Về trang chủ",
+    "returnTo": "Quay lại {}",
+    "title": "Không tìm thấy trang"
+  },
   "pageSlug": {
     "achInstructions": "Hướng dẫn thanh toán ACH",
     "bible": "Kinh Thánh",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Bạn đã đăng ký sự kiện này rồi.",
       "emailRequired": "Bắt buộc nhập email cho đăng ký khách.",
+      "eventFull": "Không còn đủ chỗ cho tất cả những người bạn đang đăng ký.",
       "memberAlreadyRegistered": "Một người bạn chọn đã đăng ký sự kiện này rồi.",
       "memberNamesRequired": "Bắt buộc nhập họ và tên cho mỗi thành viên bổ sung.",
       "namesRequired": "Bắt buộc nhập họ và tên.",
+      "notEnoughSpots": "Số chỗ còn lại: {0}. Bạn đang đăng ký {1} người. Hãy bỏ bớt người để tiếp tục.",
       "registrationFailed": "Đăng ký thất bại. Sự kiện có thể đã đầy hoặc đăng ký đã đóng.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} chỗ đã được lấp đầy",
+    "spotsLeft": "Số chỗ còn lại: {}",
     "spotsWord": "spots filled",
     "status": "Trạng thái",
+    "statuses": {
+      "cancelled": "đã hủy",
+      "confirmed": "đã xác nhận",
+      "pending": "đang chờ",
+      "waitlisted": "trong danh sách chờ"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Số chỗ còn lại: {0}. Bạn đang đăng ký {1} người, vì vậy cả nhóm của bạn sẽ vào danh sách chờ."
     },
     "you": "You",
     "youAreRegistered": "Bạn đã đăng ký cho",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "biểu tượng cảm xúc",
       "enterFullName": "Vui lòng nhập họ tên đầy đủ",
+      "hostChat": "Trò chuyện của người dẫn",
       "message": "Tin nhắn",
       "namePlaceholder": "Nguyễn Văn A",
       "oneAttendee": "1 người tham dự",

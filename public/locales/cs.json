@@ -4,11 +4,29 @@
     "blog": "Blog",
     "byAuthor": "Autor: {}",
     "category": "Kategorie",
+    "forMembers": "Pro členy",
+    "members": "Členové",
+    "membersOnly": "Tento příspěvek je pro členy církve",
     "moreIn": "Další v kategorii {}",
     "newerPosts": "Novější příspěvky",
+    "noAccess": "K tomuto příspěvku nemáte přístup",
     "noPosts": "Zatím žádné příspěvky",
     "olderPosts": "Starší příspěvky",
+    "staff": "Personál",
     "tag": "Štítek"
+  },
+  "campaign": {
+    "beyondPledged": "Nad rámec slibu",
+    "fulfilled": "Splněno",
+    "inProgress": "Probíhá",
+    "makePledge": "Dát slib",
+    "myPledge": "Slíbili jste {0} • darováno {1}",
+    "notStarted": "Nezahájeno",
+    "pledgeAmount": "Slíbená částka",
+    "pledgeIntro": "Slibte částku, kterou chcete na tuto kampaň darovat.",
+    "progress": "Darováno {0} • slíbeno {1}",
+    "progressWithGoal": "Darováno {0} z cíle {1} • slíbeno {2}",
+    "updatePledge": "Upravit slib"
   },
   "cascadingMenus": {
     "collapseMenu": "Sbalit nabídku {}",
@@ -43,6 +61,11 @@
         "Unspecified": "Neuvedeno"
       },
       "grade": "Třída",
+      "grades": {
+        "Graduated": "Absolvent",
+        "K": "Předškolní třída",
+        "PreK": "Mateřská škola"
+      },
       "householdRole": "Role v domácnosti",
       "householdRoles": {
         "Child": "Dítě",
@@ -76,11 +99,13 @@
     }
   },
   "common": {
+    "accessDenied": "Přístup odepřen při načítání {}",
     "cancel": "Zrušit",
     "close": "Zavřít",
     "date": "Datum",
     "pleaseWait": "Prosím čekejte",
     "save": "Uložit",
+    "serverError": "Chyba serveru při načítání {}",
     "update": "Aktualizovat"
   },
   "element": {
@@ -88,7 +113,9 @@
   },
   "elements": {
     "fillAgain": "Vyplnit znovu",
-    "formSubmitted": "Váš formulář byl úspěšně odeslán."
+    "formSubmitted": "Váš formulář byl úspěšně odeslán.",
+    "goToItem": "Přejít na položku {0} z {1}",
+    "noCalendar": "Není vybrán žádný kalendář. Nastavte prosím tento prvek."
   },
   "eventCalendar": {
     "recurring": {
@@ -158,6 +185,7 @@
     "mainNav": "Main navigation",
     "memberPortal": "Členský portál",
     "openNav": "Otevřít navigační nabídku",
+    "skipToContent": "Přejít k obsahu",
     "userMenu": "Uživatelská nabídka"
   },
   "login": {
@@ -197,6 +225,12 @@
       "tasks": "Úkoly"
     },
     "community": {
+      "householdCount": "Domácnosti: {}",
+      "householdCountOne": "1 domácnost",
+      "householdNotFound": "Domácnost nenalezena",
+      "households": "Domácnosti",
+      "listBy": "Zobrazit podle",
+      "people": "Lidé",
       "peopleCount": "Počet osob: {}",
       "peopleCountOne": "1 osoba",
       "searchByName": "Hledat podle jména"
@@ -205,6 +239,7 @@
       "back": "Zpět",
       "backToDashboard": "Zpět na nástěnku",
       "darkMode": "Tmavý režim",
+      "dateAtTime": "{0} v {1}",
       "detailViewDescription": "Detailní zobrazení pro '{}' zatím není k dispozici.",
       "detailViewTitle": "Podrobnosti {}",
       "editProfile": "Upravit profil",
@@ -255,6 +290,7 @@
       "yourGroups": "Vaše skupiny",
       "youreServing": "Vaše služba"
     },
+    "daysShort": "{} d",
     "details": {
       "about": "O skupině",
       "accept": "Přijmout",
@@ -402,6 +438,8 @@
       "text": "Text",
       "thisWeeksLesson": "This week's lesson",
       "typeMessage": "Napište zprávu…",
+      "unableToAccept": "Přiřazení se nepodařilo přijmout. Zkuste to prosím znovu.",
+      "unableToDecline": "Přiřazení se nepodařilo odmítnout. Zkuste to prosím znovu.",
       "unableToLoadMessages": "Nelze načíst zprávy.",
       "unableToLoadPlaylist": "Nelze načíst playlist",
       "unableToRespond": "Nelze {} přiřazení. Zkuste to prosím znovu.",
@@ -432,18 +470,46 @@
       "allYears": "Vše",
       "backToGiving": "Zpět k darům",
       "donorNumber": "Číslo dárce:",
+      "every": {
+        "day": "Jednou za {} dní",
+        "dayOne": "Každý den",
+        "month": "Jednou za {} měs.",
+        "monthOne": "Každý měsíc",
+        "week": "Jednou za {} týd.",
+        "weekOne": "Každý týden",
+        "year": "Jednou za {} r.",
+        "yearOne": "Každý rok"
+      },
       "giftCount": "Počet darů: {}",
       "giftCountOne": "{} dar",
       "give": "Darovat",
       "manageTitle": "Pravidelné dary a platební metody",
+      "methods": {
+        "Card": "Karta",
+        "Cash": "Hotovost",
+        "Check": "Šek",
+        "In-Kind": "Věcný dar"
+      },
       "noPaymentMethods": "Žádné uložené platební metody.",
       "noRecurring": "Žádné pravidelné dary.",
       "paymentMethods": "Platební metody",
       "pendingCount": "Čeká: {}",
       "repeatLastGift": "Zopakovat poslední dar",
+      "statementAmount": "Částka",
+      "statementDetails": "Podrobnosti o příspěvcích:",
       "statementDisclaimer": "{churchName} je registrovaná nezisková organizace. Výměnou za tyto příspěvky nebylo poskytnuto žádné zboží ani služby kromě nehmotných duchovních přínosů.",
+      "statementFund": "Fond",
+      "statementFunds": "Fondy:",
+      "statementIssued": "Vystaveno: {}",
+      "statementMemo": "Poznámka",
+      "statementMethod": "Metoda",
       "statementNote": "Tento výpis shrnuje všechny příspěvky, které {churchName} obdržela v roce {year}.",
       "statementNoteLabel": "Poznámka:",
+      "statementPeriod": "Období: {start} - {end}",
+      "statementPeriodYear": "Období: 1. 1. - 31. 12. {year}",
+      "statementSummary": "Souhrn výpisu:",
+      "statementTitle": "Roční výpis darů za rok {year}",
+      "statementTotal": "Příspěvky celkem:",
       "statementUnavailable": "Tento výpis darů není k dispozici. Požádejte o kopii svůj sbor.",
       "taxId": "DIČ:",
       "years": "Roky"
@@ -662,6 +728,7 @@
       "you": "Vy",
       "yourGroups": "Vaše skupiny"
     },
+    "hoursShort": "{} h",
     "inbox": {
       "backToInbox": "Zpět do schránky",
       "earlier": "Dříve",
@@ -748,6 +815,7 @@
       "errResendFailed": "Kód se nepodařilo znovu odeslat.",
       "errSetPassword": "Heslo se nepodařilo nastavit.",
       "errSetPasswordRetry": "Heslo se nepodařilo nastavit. Vyžádejte si prosím nový kód.",
+      "errTooManyRequests": "Příliš mnoho požadavků",
       "errValidEmail": "Zadejte prosím platnou e-mailovou adresu.",
       "forgotPassword": "Zapomněli jste heslo?",
       "foundRecordAfter": ". Dokončete registraci a propojte svůj účet.",
@@ -829,11 +897,21 @@
       "title": "Já",
       "upcoming": "Nadcházející"
     },
+    "membershipStatuses": {
+      "Deceased": "Zesnulý",
+      "Guest": "Host",
+      "Inactive": "Neaktivní",
+      "Member": "Člen",
+      "Regular Attendee": "Pravidelný účastník",
+      "Staff": "Personál",
+      "Visitor": "Návštěvník"
+    },
     "messages": {
       "composeEmpty": "Vyhledejte osobu a zahajte konverzaci.",
       "composeLede": "Vyberte někoho z adresáře",
       "matches": "Výsledky",
       "new": "Nová",
+      "newPrivateBody": "Obdrželi jste novou soukromou zprávu.",
       "noConversationMatches": "Vašemu hledání neodpovídají žádné konverzace.",
       "noMatches": "Nebyly nalezeny žádné výsledky.",
       "recent": "Nedávné",
@@ -925,11 +1003,16 @@
     },
     "now": "nyní",
     "plans": {
+      "action": "Akce",
+      "actionContent": "Obsah akce",
       "album": "Album",
       "artist": "Interpret",
       "audioTracks": "Zvukové stopy",
       "audioUnsupported": "Váš prohlížeč nepodporuje přehrávání zvuku.",
       "close": "Zavřít",
+      "contentLoadFailed": "Obsah se nepodařilo načíst",
+      "contentNotFound": "Obsah nebyl na zadané cestě nalezen",
+      "contentPreview": "Náhled obsahu",
       "deleteBlockout": "Smazat blokaci",
       "deleteBlockoutTitle": "Smazat datum blokace?",
       "endDate": "Datum konce",
@@ -938,17 +1021,26 @@
       "keys": "Tóniny",
       "language": "Jazyk",
       "length": "Délka",
+      "lessonContent": "Obsah lekce",
+      "lessonSection": "Část lekce",
       "links": "Odkazy",
       "lyrics": "Text",
       "meter": "Metrum",
       "noContent": "Žádný obsah k zobrazení.",
       "noPreviewItem": "Pro tuto položku není k dispozici náhled.",
       "noTextContent": "Žádný textový obsah k zobrazení.",
+      "preview": "Náhled",
+      "previewFailed": "Náhled se nepodařilo načíst. Obsah může vyžadovat přihlášení nebo je dočasně nedostupný.",
       "previewNotAvailable": "Náhled pro tento obsah není k dispozici.",
       "previewNotAvailableSection": "Náhled pro tuto sekci není k dispozici.",
+      "providerLoadFailed": "Obsah od poskytovatele se nepodařilo načíst",
+      "providerNotFound": "Poskytovatel {} nenalezen",
       "releaseDate": "Datum vydání",
       "sequence": "Pořadí",
-      "startDate": "Datum začátku"
+      "songDetails": "Podrobnosti písně",
+      "startDate": "Datum začátku",
+      "untitledPlan": "Plán bez názvu",
+      "videoUnsupported": "Váš prohlížeč nepodporuje přehrávání videa."
     },
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
@@ -1181,6 +1273,7 @@
       "lastNameRegister": "Příjmení",
       "leadersOnly": "My Group Leaders and Staff",
       "lessons": "Lessons",
+      "liveService": "Živá bohoslužba",
       "loading": "Načítání...",
       "loadingForm": "Načítání formuláře pro dary...",
       "membersOnly": "Pouze členové",
@@ -1222,6 +1315,15 @@
       "pushOff": "Turn on to get alerts on this device",
       "pushOn": "You'll get alerts on this device",
       "pushPendingRegistration": "Permission is granted, but this device still needs registration",
+      "pushReason": {
+        "blocked": "Oznámení jsou zablokována v nastavení prohlížeče.",
+        "installRequired": "Aby mohl Safari dokončit registraci oznámení, nainstalujte tuto aplikaci na plochu.",
+        "noKey": "Veřejný klíč pro oznámení není dostupný, takže toto zařízení zatím nelze zaregistrovat.",
+        "noPermission": "Oprávnění k oznámením zatím nebylo uděleno.",
+        "noServiceWorker": "Na tomto zařízení chybí registrace service workeru.",
+        "noSubscription": "Oprávnění k oznámením je uděleno, ale prohlížeč nevytvořil odběr pro toto zařízení.",
+        "notEnrolled": "Odběr pro toto zařízení existuje, ale registrace na serveru nebyla dokončena."
+      },
       "recentActivity": "Recent Activity",
       "recurring": "Recurring",
       "registrationHasClosed": "Registrace na tuto událost byla ukončena.",
@@ -1407,6 +1509,14 @@
     },
     "yesterday": "včera"
   },
+  "notFoundPage": {
+    "body": "Stránku, kterou hledáte, se nám nepodařilo najít.",
+    "bodyChurch": "Stránku, kterou hledáte, se nám na webu {} nepodařilo najít.",
+    "home": "Domů",
+    "returnHome": "Zpět na úvodní stránku",
+    "returnTo": "Zpět na {}",
+    "title": "Stránka nenalezena"
+  },
   "pageSlug": {
     "achInstructions": "Pokyny pro platbu ACH",
     "bible": "Bible",
@@ -1468,9 +1578,11 @@
     "errors": {
       "alreadyRegistered": "Na tuto událost jste již registrováni.",
       "emailRequired": "E-mail je vyžadován pro registraci hosta.",
+      "eventFull": "Pro všechny, které registrujete, už není dost volných míst.",
       "memberAlreadyRegistered": "Někdo z vámi vybraných osob je na tuto událost již registrován.",
       "memberNamesRequired": "Pro každého dalšího člena je vyžadováno jméno a příjmení.",
       "namesRequired": "Jméno a příjmení jsou vyžadovány.",
+      "notEnoughSpots": "Zbývá míst: {0}. Počet osob, které registrujete: {1}. Chcete-li pokračovat, někoho odeberte.",
       "registrationFailed": "Registrace se nezdařila. Událost může být plná nebo registrace mohla být uzavřena.",
       "selectionFull": "A selected option is sold out. Please adjust quantities.",
       "typeFull": "That attendee type is sold out. Please choose another.",
@@ -1525,12 +1637,20 @@
     },
     "soldOut": "Sold out",
     "spotsFilled": "{0} / {1} míst obsazeno",
+    "spotsLeft": "Zbývá míst: {}",
     "spotsWord": "spots filled",
     "status": "Stav",
+    "statuses": {
+      "cancelled": "zrušeno",
+      "confirmed": "potvrzeno",
+      "pending": "čeká na vyřízení",
+      "waitlisted": "na čekací listině"
+    },
     "waitlist": {
       "confirmedBody": "We will email you if a spot opens for",
       "confirmedTitle": "You are on the waitlist",
-      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens."
+      "eventFullJoin": "This event is full. You can join the waitlist and we will notify you if a spot opens.",
+      "groupTooBig": "Zbývá míst: {0}. Počet osob, které registrujete: {1}, takže na čekací listinu bude zařazena celá vaše skupina."
     },
     "you": "You",
     "youAreRegistered": "Jste zaregistrováni na",
@@ -1582,6 +1702,7 @@
       "chatOpensAt": "Chat opens at {}",
       "emoji": "emoji",
       "enterFullName": "Zadejte prosím celé jméno",
+      "hostChat": "Chat hostitelů",
       "message": "Zpráva",
       "namePlaceholder": "Jan Novák",
       "oneAttendee": "1 účastník",
