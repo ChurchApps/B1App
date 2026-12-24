@@ -174,7 +174,7 @@ test.describe("Mobile Me page serving times", () => {
 
     // Two positions on the same upcoming plan: Sound Tech accepted, Projection Tech declined.
     await page.route("**/assignments/my", async (route) => {
-      const response = await route.fetch();
+      const response = await route.fetch({ maxRetries: 1 });
       const soundTech = (await response.json()).find((a: { positionId?: string }) => a.positionId === "POS00000008");
       await route.fulfill({
         response,
