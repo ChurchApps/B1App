@@ -5,48 +5,25 @@ import Link from "next/link";
 import { Box, Button, CircularProgress, Dialog, IconButton, Menu, MenuItem, Snackbar, TextField, Typography } from "@mui/material";
 import AddReactionOutlinedIcon from "@mui/icons-material/AddReactionOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import SendIcon from "@mui/icons-material/Send";
-import { ApiHelper, Locale, PersonHelper, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, PersonHelper, UserHelper } from "@churchapps/apphelper";
 import { SubscriptionToggle, SUBSCRIPTION_MESSAGE_TYPE } from "@churchapps/apphelper";
-import type { MessageInterface, PersonInterface } from "@churchapps/helpers";
+import type { ConversationInterface as Conversation, MessageInterface as Message, PersonInterface } from "@churchapps/helpers";
 import { mobileTheme } from "../mobileTheme";
-import { Eyebrow, PersonAvatar, QuietEmpty, Sheet, TextLink } from "../kit";
+import { Eyebrow, PersonAvatar, QuietEmpty, TextLink } from "../kit";
 import { enterSends, formatMessageTime } from "../util";
 import { useFormattingShortcuts } from "../FormattingPopup";
-import { MarkdownMessage } from "../MarkdownMessage";
+import { ChatMessageContent } from "../MarkdownMessage";
+import { useMessageActions } from "../useMessageActions";
+import { useConversationRoom } from "../../hooks/useConversationRoom";
+import { apiGetList } from "@/helpers/apiGetList";
 
 export type ChatSubTab = "discussions" | "announcements" | "notes";
 
 type ContentType = "group" | "groupAnnouncement" | "groupNote";
 
-interface MessageReaction {
-  emoji: string;
-  count: number;
-  mine: boolean;
-}
-
-interface Message {
-  id?: string;
-  personId?: string;
-  content?: string;
-  messageType?: string;
-  timeSent?: string | Date;
-  timeUpdated?: string | Date;
-  reactions?: MessageReaction[];
-}
-
 const REACTION_EMOJIS = ["👍", "❤️", "😂", "🎉", "🙏", "😮"];
-
-interface Conversation {
-  id?: string;
-  contentType?: string;
-  contentId?: string;
-  title?: string;
-  messages?: Message[];
-}
 
 interface Props {
   open: boolean;
@@ -88,10 +65,7 @@ export const GroupChatModal = ({
   const [people, setPeople] = React.useState<Record<string, PersonInterface>>({});
   const [hasAnnouncements, setHasAnnouncements] = React.useState(false);
   const [latestAnnouncement, setLatestAnnouncement] = React.useState<Message | null>(null);
-  const [editingId, setEditingId] = React.useState<string | null>(null);
-  const [menuAnchor, setMenuAnchor] = React.useState<{ el: HTMLElement; message: Message } | null>(null);
   const [reactAnchor, setReactAnchor] = React.useState<{ el: HTMLElement; message: Message } | null>(null);
-  const [confirmDelete, setConfirmDelete] = React.useState<Message | null>(null);
   const [actionError, setActionError] = React.useState<string | null>(null);
   const [loadedType, setLoadedType] = React.useState<string | null>(null);
   const loadSeqRef = React.useRef(0);
@@ -125,65 +99,41 @@ export const GroupChatModal = ({
     if (open) setSubTab(initialSubTab);
   }, [open, initialSubTab]);
 
+  const loadPeople = React.useCallback(async (ids: Set<string>) => {
+    if (!ids.size) return;
+    const people = await apiGetList<PersonInterface>(`/people/basic?ids=${[...ids].join(",")}`, "MembershipApi").catch(() => []);
+    const byId: Record<string, PersonInterface> = {};
+    for (const person of people) {
+      if (person.id) byId[person.id] = person;
+    }
+    if (people.length) setPeople(previous => ({ ...previous, ...byId }));
+  }, []);
+
   const loadAnnouncementsPreflight = React.useCallback(async () => {
     if (!groupId || !open) return;
-    try {
-      const data: Conversation[] = await ApiHelper.get(
-        `/conversations/messages/groupAnnouncement/${groupId}?page=1&limit=1`,
-        "MessagingApi"
-      );
-      const latest = (Array.isArray(data) ? data : [])
-        .flatMap((c) => c.messages || [])
-        .filter((m) => m.messageType !== SUBSCRIPTION_MESSAGE_TYPE)[0] || null;
-      setLatestAnnouncement(latest);
-      setHasAnnouncements(isLeader || !!latest);
-      if (latest?.personId) {
-        try {
-          const p: PersonInterface[] = await ApiHelper.get(`/people/basic?ids=${latest.personId}`, "MembershipApi");
-          if (Array.isArray(p) && p[0]?.id) setPeople((prev) => ({ ...prev, [p[0].id!]: p[0] }));
-        } catch { /* name falls back to blank */ }
-      }
-    } catch {
-      setLatestAnnouncement(null);
-      setHasAnnouncements(isLeader);
-    }
-  }, [groupId, isLeader, open]);
+    const data = await apiGetList<Conversation>(`/conversations/messages/groupAnnouncement/${groupId}?page=1&limit=1`, "MessagingApi").catch(() => []);
+    const latest = data.flatMap(c => c.messages || []).find(m => m.messageType !== SUBSCRIPTION_MESSAGE_TYPE) || null;
+    setLatestAnnouncement(latest);
+    setHasAnnouncements(isLeader || !!latest);
+    if (latest?.personId) await loadPeople(new Set([latest.personId]));
+  }, [groupId, isLeader, open, loadPeople]);
 
   const loadConversations = React.useCallback(async () => {
     if (!groupId) return;
     const seq = ++loadSeqRef.current;
     setLoading(true);
     try {
-      const data: Conversation[] = await ApiHelper.get(
-        `/conversations/messages/${currentContentType}/${groupId}?page=1&limit=50`,
-        "MessagingApi"
-      );
+      const list = await apiGetList<Conversation>(`/conversations/messages/${currentContentType}/${groupId}?page=1&limit=50`, "MessagingApi");
       if (seq !== loadSeqRef.current) return;
-      const list = Array.isArray(data) ? data : [];
       setConversations(list);
       setLoadedType(currentContentType);
-
       const ids = new Set<string>();
-      list.forEach((c) =>
-        (c.messages || []).forEach((m) => m.personId && ids.add(m.personId)));
-      const arr = Array.from(ids);
-      if (arr.length > 0) {
-        try {
-          const p: PersonInterface[] = await ApiHelper.get(
-            `/people/basic?ids=${arr.join(",")}`,
-            "MembershipApi"
-          );
-          if (Array.isArray(p)) {
-            const map: Record<string, PersonInterface> = {};
-            p.forEach((x) => {
-              if (x.id) map[x.id] = x;
-            });
-            setPeople((prev) => ({ ...prev, ...map }));
-          }
-        } catch {
-
+      for (const conversation of list) {
+        for (const message of conversation.messages || []) {
+          if (message.personId) ids.add(message.personId);
         }
       }
+      await loadPeople(ids);
     } catch {
       if (seq !== loadSeqRef.current) return;
       setConversations([]);
@@ -191,7 +141,7 @@ export const GroupChatModal = ({
     } finally {
       if (seq === loadSeqRef.current) setLoading(false);
     }
-  }, [groupId, currentContentType]);
+  }, [groupId, currentContentType, loadPeople]);
 
   React.useEffect(() => {
     if (open) loadConversations();
@@ -201,37 +151,12 @@ export const GroupChatModal = ({
     if (open) loadAnnouncementsPreflight();
   }, [open, loadAnnouncementsPreflight]);
 
-  // Real-time: join the conversation room (after first load) and refresh on inbound events.
-  React.useEffect(() => {
-    if (!open) return;
-    const churchId = UserHelper.currentUserChurch?.church?.id;
-    const personId = UserHelper.person?.id;
-    const conversationId = conversations[0]?.id;
-    if (!conversationId || !churchId) return;
-
-    SubscriptionManager.joinRoom(conversationId, churchId, personId).catch(() => { /* ignore */ });
-
-    const handlerId = `GroupChatModal-${conversationId}`;
-    SocketHelper.addHandler("message", handlerId + "-msg", () => { loadConversations(); });
-    SocketHelper.addHandler("deleteMessage", handlerId + "-del", () => { loadConversations(); });
-    // Own reactions are applied optimistically from the POST response; ignore the self-echo.
-    SocketHelper.addHandler("reaction", "GroupChatModal-Reaction", (data: { messageId?: string; personId?: string; emoji: string; added?: boolean } | null) => {
-      if (!data?.messageId || data.personId === UserHelper.person?.id) return;
-      applyReaction(data.messageId, data.emoji, !!data.added, false);
-    });
-
-    return () => {
-      SocketHelper.removeHandler(handlerId + "-msg");
-      SocketHelper.removeHandler(handlerId + "-del");
-      SocketHelper.removeHandler("GroupChatModal-Reaction");
-      SubscriptionManager.leaveRoom(conversationId, churchId).catch(() => { /* ignore */ });
-    };
-  }, [open, conversations[0]?.id, loadConversations, applyReaction]);
+  const conversationId = conversations[0]?.id;
+  const myPersonId = UserHelper.person?.id;
+  useConversationRoom(open ? conversationId : undefined, myPersonId, loadConversations, (id, emoji, added) => applyReaction(id, emoji, added, false));
 
   const allMessages = React.useMemo(() => {
-    const flat: Message[] = [];
-    conversations.forEach((c) =>
-      (c.messages || []).forEach((m) => flat.push(m)));
+    const flat = conversations.flatMap(c => c.messages || []);
     flat.sort((a, b) => {
       const ta = a.timeSent ? new Date(a.timeSent).getTime() : 0;
       const tb = b.timeSent ? new Date(b.timeSent).getTime() : 0;
@@ -246,110 +171,47 @@ export const GroupChatModal = ({
     [allMessages]
   );
 
-  const conversationId = conversations[0]?.id;
-
   React.useEffect(() => {
     if (!scrollRef.current) return;
     scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages.length, loading]);
 
-  const myPersonId = UserHelper.person?.id;
+  const { editingId, cancelEdit, actionHandlers, actions } = useMessageActions({
+    scope: "group",
+    personId: myPersonId,
+    setDraft,
+    refresh: loadConversations,
+    setError: setActionError
+  });
+
+  const createConversation = async () => {
+    const topic = subTab === "notes" ? Locale.label("mobile.group.leaderNotes") : subTab === "announcements" ? Locale.label("mobile.group.announcements") : Locale.label("mobile.group.chat");
+    const conversation: Conversation = {
+      groupId,
+      allowAnonymousPosts: false,
+      contentType: currentContentType,
+      contentId: groupId,
+      title: Locale.label("mobile.group.groupChatTitle").replace("{}", groupName || Locale.label("mobile.components.group")).replace("{}", topic),
+      visibility: "hidden"
+    };
+    const created: Conversation[] = await ApiHelper.post("/conversations", [conversation], "MessagingApi");
+    return created?.[0]?.id;
+  };
 
   const handleSend = async () => {
-    const text = draft.trim();
-    if (!text) return;
-    if (!canPost || loadedType !== currentContentType) return;
+    const content = draft.trim();
+    if (!content || !canPost || loadedType !== currentContentType) return;
     setSending(true);
     try {
-
-      if (editingId) {
-        await ApiHelper.post(
-          `/messages`,
-          [
-            {
-              id: editingId,
-              conversationId: conversations[0]?.id,
-              content: text,
-              personId: myPersonId
-            }
-          ],
-          "MessagingApi"
-        );
-        setDraft("");
-        setEditingId(null);
-        await loadConversations();
-        return;
-      }
-
-      let conversationId = conversations[0]?.id;
-      if (!conversationId) {
-        const convPayload = {
-          groupId,
-          allowAnonymousPosts: false,
-          contentType: currentContentType,
-          contentId: groupId,
-          title: Locale.label("mobile.group.groupChatTitle")
-            .replace("{}", groupName || Locale.label("mobile.components.group"))
-            .replace("{}", currentContentType === "groupNote" ? Locale.label("mobile.group.leaderNotes") : currentContentType === "groupAnnouncement" ? Locale.label("mobile.group.announcements") : Locale.label("mobile.group.chat")),
-          visibility: "hidden"
-        };
-        const result: Conversation[] = await ApiHelper.post(
-          "/conversations",
-          [convPayload],
-          "MessagingApi"
-        );
-        conversationId = result?.[0]?.id;
-      }
-      if (!conversationId) return;
-      await ApiHelper.post(
-        `/messages`,
-        [
-          {
-            conversationId,
-            content: text,
-            personId: myPersonId
-          }
-        ],
-        "MessagingApi"
-      );
-      setDraft("");
+      const thread = editingId ? conversationId : conversationId || await createConversation();
+      if (!thread && !editingId) return;
+      await ApiHelper.post("/messages", [{ id: editingId || undefined, conversationId: thread, content, personId: myPersonId }], "MessagingApi");
+      cancelEdit();
       await loadConversations();
     } catch {
       setActionError(Locale.label("mobile.details.messageFailed"));
     } finally {
       setSending(false);
-    }
-  };
-
-  const handleStartEdit = (m: Message) => {
-    setEditingId(m.id || null);
-    setDraft(m.content || "");
-    setMenuAnchor(null);
-  };
-
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setDraft("");
-  };
-
-  const handleRequestDelete = (m: Message) => {
-    setConfirmDelete(m);
-    setMenuAnchor(null);
-  };
-
-  const handleConfirmDelete = async () => {
-    const m = confirmDelete;
-    setConfirmDelete(null);
-    if (!m?.id) return;
-    try {
-      await ApiHelper.delete("/messages/" + m.id, "MessagingApi");
-      if (editingId === m.id) {
-        setEditingId(null);
-        setDraft("");
-      }
-      await loadConversations();
-    } catch {
-      setActionError(Locale.label("mobile.details.deleteFailed"));
     }
   };
 
@@ -362,22 +224,6 @@ export const GroupChatModal = ({
     } catch {
       /* ignore */
     }
-  };
-
-  // Image links show as images under the text; other URLs stay inline and autolink, as in private messages.
-  const renderMessageContent = (content: string) => {
-    const imageRegex = /https?:\/\/\S+\.(jpg|jpeg|png|gif|webp|svg)(\?\S*)?/gi;
-    const imageMatches = content.match(imageRegex);
-    const textWithoutImages = content.replace(imageRegex, "").trim();
-
-    return (
-      <>
-        {textWithoutImages && <MarkdownMessage text={textWithoutImages} sx={{ fontSize: 15, lineHeight: "21px" }} />}
-        {imageMatches?.map((url, i) => (
-          <Box key={i} component="img" src={url} alt="" sx={{ maxWidth: "100%", borderRadius: "8px", mt: textWithoutImages || i > 0 ? 0.5 : 0, display: "block" }} />
-        ))}
-      </>
-    );
   };
 
   const nameOf = (personId?: string) => (personId && people[personId]?.name?.display) || "";
@@ -422,7 +268,7 @@ export const GroupChatModal = ({
                 color: isMine ? tc.onPrimary : tc.text,
                 border: isMine ? 0 : `1px solid ${tc.border}`
               }}>
-                {renderMessageContent(m.content || "")}
+                <ChatMessageContent text={m.content || ""} sx={{ fontSize: 15, lineHeight: "21px" }} />
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", mt: "4px", flexDirection: isMine ? "row-reverse" : "row" }}>
                 {reactions.map((r) => (
@@ -431,6 +277,7 @@ export const GroupChatModal = ({
                     component="button"
                     type="button"
                     aria-pressed={r.mine}
+                    onMouseDown={event => event.preventDefault()}
                     onClick={() => handleToggleReaction(m, r.emoji)}
                     data-testid={`reaction-chip-${r.emoji}`}
                     sx={{
@@ -454,12 +301,19 @@ export const GroupChatModal = ({
                   </Box>
                 ))}
                 {m.id && (
-                  <IconButton size="small" aria-label={Locale.label("mobile.group.addReaction")} onClick={(e) => setReactAnchor({ el: e.currentTarget, message: m })} data-testid={`react-add-${m.id}`} sx={{ p: "2px", color: tc.textSecondary }}>
+                  <IconButton
+                    size="small"
+                    aria-label={Locale.label("mobile.group.addReaction")}
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={event => setReactAnchor({ el: event.currentTarget, message: m })}
+                    data-testid={`react-add-${m.id}`}
+                    sx={{ p: "2px", color: tc.textSecondary }}
+                  >
                     <AddReactionOutlinedIcon sx={{ fontSize: 18 }} />
                   </IconButton>
                 )}
                 {showActions && (
-                  <IconButton size="small" aria-label={Locale.label("mobile.group.messageActions")} onClick={(e) => setMenuAnchor({ el: e.currentTarget, message: m })} data-testid={`message-actions-${m.id}`} sx={{ p: "2px", color: tc.textSecondary }}>
+                  <IconButton size="small" aria-label={Locale.label("mobile.group.messageActions")} {...actionHandlers(m)} data-testid={`message-actions-${m.id}`} sx={{ p: "2px", color: tc.textSecondary }}>
                     <MoreVertIcon sx={{ fontSize: 18 }} />
                   </IconButton>
                 )}
@@ -527,7 +381,7 @@ export const GroupChatModal = ({
               {groupName || Locale.label("mobile.group.groupChat")}
             </Typography>
           </Box>
-          <SubscriptionToggle conversationId={conversationId} messages={allMessages as MessageInterface[]} personId={myPersonId} />
+          <SubscriptionToggle conversationId={conversationId} messages={allMessages} personId={myPersonId} />
         </Box>
       </Box>
       {strip && <Box sx={{ bgcolor: tc.surface, borderBottom: `1px solid ${tc.border}` }}>{strip}</Box>}
@@ -558,7 +412,7 @@ export const GroupChatModal = ({
         {editingId && (
           <Box sx={{ ...column, pt: "8px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
             <Typography sx={{ fontSize: 13.5, color: tc.textSecondary, fontWeight: 600 }}>{Locale.label("mobile.group.editingMessage")}</Typography>
-            <TextLink onClick={handleCancelEdit}>{Locale.label("mobile.group.cancel")}</TextLink>
+            <TextLink onClick={cancelEdit}>{Locale.label("mobile.group.cancel")}</TextLink>
           </Box>
         )}
         {canPost ? (
@@ -596,24 +450,7 @@ export const GroupChatModal = ({
           </Box>
         )}
       </Box>
-      <Menu
-        anchorEl={menuAnchor?.el || null}
-        open={!!menuAnchor}
-        onClose={() => setMenuAnchor(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        {menuAnchor?.message.personId === myPersonId && (
-          <MenuItem onClick={() => menuAnchor && handleStartEdit(menuAnchor.message)}>
-            <EditOutlinedIcon sx={{ fontSize: 18, mr: 1, color: tc.textSecondary }} />
-            {Locale.label("mobile.group.edit")}
-          </MenuItem>
-        )}
-        <MenuItem onClick={() => menuAnchor && handleRequestDelete(menuAnchor.message)}>
-          <DeleteOutlineIcon sx={{ fontSize: 18, mr: 1, color: tc.textSecondary }} />
-          {Locale.label("mobile.group.delete")}
-        </MenuItem>
-      </Menu>
+      {actions}
       <Menu
         anchorEl={reactAnchor?.el || null}
         open={!!reactAnchor}
@@ -633,20 +470,6 @@ export const GroupChatModal = ({
           </MenuItem>
         ))}
       </Menu>
-      <Sheet
-        open={!!confirmDelete}
-        onClose={() => setConfirmDelete(null)}
-        title={Locale.label("mobile.group.confirmDeleteTitle")}
-        maxWidth="xs"
-        actions={(
-          <>
-            <Button variant="outlined" onClick={() => setConfirmDelete(null)}>{Locale.label("mobile.group.cancel")}</Button>
-            <Button variant="contained" color="error" onClick={handleConfirmDelete} autoFocus>{Locale.label("mobile.group.delete")}</Button>
-          </>
-        )}
-      >
-        <Typography sx={{ color: tc.textSecondary }}>{Locale.label("mobile.group.confirmDeleteMessage")}</Typography>
-      </Sheet>
       <Snackbar open={!!actionError} autoHideDuration={4000} onClose={() => setActionError(null)} message={actionError} />
     </Dialog>
   );

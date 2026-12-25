@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { Box, Button, Skeleton, TextField, Typography } from "@mui/material";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { PlateSection, QuietEmpty, Row, RowList, Sheet, TextLink } from "../kit";
 
 interface BlockoutDate {
@@ -19,6 +20,8 @@ interface Props {
   enabled: boolean;
 }
 
+const blockoutDatesKey = ["/blockoutdates/my", "DoingApi"];
+
 const todayHtml5 = () => {
   const now = new Date();
   const y = now.getFullYear();
@@ -26,6 +29,13 @@ const todayHtml5 = () => {
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 };
+
+export const useMyBlockoutDates = (enabled: boolean) => useQuery<BlockoutDate[]>({
+  queryKey: blockoutDatesKey,
+  queryFn: () => apiGetList("/blockoutdates/my", "DoingApi"),
+  enabled,
+  staleTime: 10 * 60 * 1000
+});
 
 export const BlockoutDatesSection = ({ enabled }: Props) => {
   const queryClient = useQueryClient();
@@ -37,15 +47,7 @@ export const BlockoutDatesSection = ({ enabled }: Props) => {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const { data: blockoutDates = null, isLoading } = useQuery<BlockoutDate[]>({
-    queryKey: ["/blockoutdates/my", "DoingApi"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/blockoutdates/my", "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled,
-    staleTime: 10 * 60 * 1000
-  });
+  const { data: blockoutDates = null, isLoading } = useMyBlockoutDates(enabled);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -53,7 +55,7 @@ export const BlockoutDatesSection = ({ enabled }: Props) => {
   const upcoming = (blockoutDates || []).filter((b) => DateHelper.toDate(b.endDate) >= today);
 
   const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: ["/blockoutdates/my", "DoingApi"] });
+    queryClient.invalidateQueries({ queryKey: blockoutDatesKey });
   };
 
   const handleSave = async () => {

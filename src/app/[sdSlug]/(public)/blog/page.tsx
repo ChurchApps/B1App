@@ -1,4 +1,3 @@
-import React from "react";
 import Link from "next/link";
 import { Box, Chip, Container, Divider, Stack, Typography } from "@mui/material";
 import { Metadata } from "next";

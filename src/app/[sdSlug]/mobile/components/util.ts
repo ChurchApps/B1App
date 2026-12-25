@@ -1,5 +1,5 @@
-import { Locale } from "@churchapps/apphelper";
-import { DateHelper } from "@churchapps/helpers";
+import { Locale, PersonHelper } from "@churchapps/apphelper";
+import { DateHelper, type PersonInterface } from "@churchapps/helpers";
 
 interface NamedLike {
   name?: {
@@ -8,6 +8,15 @@ interface NamedLike {
     display?: string;
   };
 }
+
+export const personPhoto = (p?: PersonInterface | null): string => {
+  if (!p) return "";
+  try {
+    return PersonHelper.getPhotoUrl(p) || "";
+  } catch {
+    return p.photo || "";
+  }
+};
 
 export const getInitials = (src: NamedLike | string | null | undefined, fallback = "?"): string => {
   if (!src) return fallback;

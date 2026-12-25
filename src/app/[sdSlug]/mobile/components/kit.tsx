@@ -9,10 +9,10 @@ import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import CloseIcon from "@mui/icons-material/Close";
 import SearchIcon from "@mui/icons-material/Search";
-import { Locale, PersonHelper } from "@churchapps/apphelper";
+import { Locale } from "@churchapps/apphelper";
 import type { PersonInterface } from "@churchapps/helpers";
 import { mobileTheme, onBackgroundVars } from "./mobileTheme";
-import { getInitials } from "./util";
+import { getInitials, personPhoto } from "./util";
 
 const tc = mobileTheme.colors;
 
@@ -413,15 +413,6 @@ export const RecordLayout = ({ identity, children }: { identity: React.ReactNode
     </Box>
   </Box>
 );
-
-export const personPhoto = (p?: PersonInterface | null): string => {
-  if (!p) return "";
-  try {
-    return PersonHelper.getPhotoUrl(p) || "";
-  } catch {
-    return (p as { photo?: string }).photo || "";
-  }
-};
 
 export const PersonAvatar = ({ person, name, src, size = 40 }: { person?: PersonInterface | null; name?: string; src?: string | null; size?: number }) => {
   const photo = src ?? personPhoto(person);

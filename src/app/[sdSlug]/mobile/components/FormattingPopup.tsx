@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconButton, Paper } from "@mui/material";
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import FormatListNumberedIcon from "@mui/icons-material/FormatListNumbered";
 import { Locale } from "@churchapps/apphelper";
-import { applyFormat, type FormatKind } from "./formatting";
+import { applyFormat, type FormatKind, type FormatResult } from "./formatting";
 
 type TextareaRef = React.RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
 
@@ -19,30 +19,36 @@ const BUTTONS: { kind: FormatKind; Icon: typeof FormatBoldIcon; key: string; fal
 ];
 
 function useApplyFormat(textareaRef: TextareaRef, value: string, onChange: (value: string) => void) {
+  const selection = useRef<FormatResult | null>(null);
+
+  useLayoutEffect(() => {
+    const result = selection.current;
+    selection.current = null;
+    const el = textareaRef.current;
+    if (!el || !result || value !== result.value) return;
+    el.focus();
+    el.setSelectionRange(result.start, result.end);
+  }, [textareaRef, value]);
+
   return useCallback((kind: FormatKind) => {
     const el = textareaRef.current;
     if (!el) return;
-    const result = applyFormat(value || "", el.selectionStart ?? 0, el.selectionEnd ?? 0, kind);
+    const result = applyFormat(value, el.selectionStart ?? 0, el.selectionEnd ?? 0, kind);
+    selection.current = result;
     onChange(result.value);
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(result.start, result.end);
-    });
   }, [textareaRef, value, onChange]);
 }
 
 interface Props {
   textareaRef: TextareaRef;
-  value: string;
-  onChange: (value: string) => void;
+  format: (kind: FormatKind) => void;
 }
 
 // Mirrors Packages/apphelper/src/components/notes/FormattingPopup.tsx.
 // Bold / Italic / Bullets / Numbered row shown under a plain text box while it has focus. A row under the box,
 // not a popup over the selection, so a phone's Copy / Select All callout never covers it.
-export function FormattingPopup({ textareaRef, value, onChange }: Props) {
+function FormattingPopup({ textareaRef, format }: Props) {
   const [open, setOpen] = useState(false);
-  const format = useApplyFormat(textareaRef, value, onChange);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -89,6 +95,6 @@ export function useFormattingShortcuts(textareaRef: TextareaRef, value: string, 
     format(key === "b" ? "bold" : "italic");
   }, [format]);
 
-  const popup = <FormattingPopup textareaRef={textareaRef} value={value} onChange={onChange} />;
+  const popup = <FormattingPopup textareaRef={textareaRef} format={format} />;
   return { onKeyDown, popup };
 }

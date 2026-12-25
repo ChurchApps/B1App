@@ -1,27 +1,24 @@
 import { test, expect, type Page } from "@playwright/test";
 import { getApi, apiCall, doingUrl, type ApiHandle } from "./helpers/api";
 
-const MAIN_API = process.env.API_BASE || "http://localhost:8084";
-
 // "Accept all" on Plans answers every pending request in one tap. Each test seeds its own plan with
 // unconfirmed requests for the demo user; accepts for anything else (the shared seed) are answered
 // in the browser so other specs keep their pending rows.
 test.describe("Mobile plans Accept all", () => {
   let demo: ApiHandle;
-  let personId = "";
   const planIds: string[] = [];
 
   const seedRequests = async (label: string, names: string[]) => {
     const plan = await (await apiCall(demo, "post", doingUrl("/plans"), [{ ministryId: "GRP0000000a", planTypeId: "PLT00000001", name: `${label} ${Date.now()}`, serviceDate: "2030-06-01", notes: "", serviceOrder: true }])).json();
     const planId = plan[0].id as string;
     planIds.push(planId);
-    const positions = await (await apiCall(demo, "post", doingUrl("/positions"), names.map((name) => ({ planId, categoryName: "Accept All Team", name, count: 1 })))).json();
-    const assignments = await (await apiCall(demo, "post", doingUrl("/assignments"), positions.map((p: any) => ({ positionId: p.id, personId, status: "Unconfirmed" })))).json();
-    return assignments.map((a: any) => a.id as string);
+    const positions: { id: string }[] = await (await apiCall(demo, "post", doingUrl("/positions"), names.map((name) => ({ planId, categoryName: "Accept All Team", name, count: 1 })))).json();
+    const assignments: { id: string }[] = await (await apiCall(demo, "post", doingUrl("/assignments"), positions.map((p) => ({ positionId: p.id, personId: demo.personId, status: "Unconfirmed" })))).json();
+    return assignments.map((a) => a.id);
   };
 
   const statusOf = async (assignmentId: string) => {
-    const rows: any[] = await (await apiCall(demo, "get", doingUrl("/assignments/my"))).json();
+    const rows: { id: string; status: string }[] = await (await apiCall(demo, "get", doingUrl("/assignments/my"))).json();
     return rows.find((r) => r.id === assignmentId)?.status;
   };
 
@@ -39,16 +36,14 @@ test.describe("Mobile plans Accept all", () => {
   const onlyPending = async (page: Page, ids: string[]) => {
     await page.route("**/doing/assignments/my", async (route) => {
       const res = await route.fetch();
-      const rows: any[] = await res.json();
+      const rows: { id: string; status: string }[] = await res.json();
       await route.fulfill({ response: res, json: rows.filter((r) => ids.includes(r.id) || (r.status || "").toLowerCase() !== "unconfirmed") });
     });
   };
 
   test.beforeAll(async () => {
     demo = await getApi("demo");
-    const login = await (await demo.request.post(MAIN_API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } })).json();
-    personId = (login.userChurches || []).find((c: any) => c.church?.id === "CHU00000001")?.person?.id;
-    expect(personId, "demo personId").toBeTruthy();
+    expect(demo.personId, "demo personId").toBeTruthy();
   });
 
   test.afterAll(async () => {

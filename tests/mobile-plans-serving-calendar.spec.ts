@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { getApi, apiCall, doingUrl, membershipUrl } from "./helpers/api";
+import { getApi, apiCall, doingUrl } from "./helpers/api";
 
 const feedUrl = (link: { churchId: string; personId: string; token: string }) =>
   doingUrl(`/assignments/public/calendar?churchId=${link.churchId}&personId=${link.personId}&token=${encodeURIComponent(link.token)}`);
@@ -8,8 +8,7 @@ const feedUrl = (link: { churchId: string; personId: string; token: string }) =>
 test.describe("Mobile plans serving calendar", () => {
   test("the feed lists only accepted assignments and Reset link revokes the old URL", async ({ page }) => {
     const demo = await getApi("demo");
-    const login = await (await demo.request.post(membershipUrl("/users/login"), { data: { email: "demo@b1.church", password: "password" } })).json();
-    const personId = (login.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001")?.person?.id;
+    const { personId } = demo;
     expect(personId, "demo personId").toBeTruthy();
     const stamp = Date.now();
     let planId = "";

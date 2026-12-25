@@ -1,106 +1,65 @@
 "use client";
-import React from "react";
 
+import React, { useState } from "react";
 import { Icon, Box } from "@mui/material";
-import { StreamingTabInterface, EnvironmentHelper, StreamConfigInterface, ChatStateInterface } from "@/helpers";
-import { HostChat } from "./chat/host";
+import type { StreamingTabInterface, StreamConfigInterface, ChatStateInterface } from "@/helpers/interfaces";
+import { streamTabUrl, TAB_SANDBOX } from "./streamTabs";
 import { Chat } from "./chat/Chat";
 
-const TAB_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
-
 interface Props {
-  config: StreamConfigInterface,
-  chatState: ChatStateInterface,
-  embedded: boolean,
+  config: StreamConfigInterface;
+  chatState: ChatStateInterface;
+  embedded: boolean;
 }
 
-export const InteractionContainer: React.FC<Props> = (props) => {
-  const [selectedTab, setSelectedTab] = React.useState(0);
+export const InteractionContainer = ({ config, chatState, embedded }: Props) => {
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [visited, setVisited] = useState(() => new Set([0]));
+  const tabs = config.tabs?.filter(tab => tab.type !== "prayer") || [];
 
-  // Prayer tabs were never built, so one saved earlier would open an empty panel.
-  const tabs = props.config.tabs?.filter((t) => t.type !== "prayer");
+  const selectTab = (index: number) => (event: React.MouseEvent) => {
+    event.preventDefault();
+    if (!visited.has(index)) setVisited(new Set(visited).add(index));
+    setSelectedTab(index);
+  };
 
-  const selectTab = (index: number) => { setSelectedTab(index); };
-
-  const getAltTabs = () => {
-    const result = [];
-    if (tabs != null) {
-      for (let i = 0; i < tabs.length; i++) {
-        const t = tabs[i];
-        result.push(<td key={i}><a href="about:blank" onClick={(e: React.MouseEvent) => { e.preventDefault(); selectTab(i); }} className="streamingAltTab"><Icon sx={{ marginRight: "5px" }}>{t.icon}</Icon></a></td>);
-      }
+  const renderPanel = (tab: StreamingTabInterface, index: number) => {
+    const visible = index === selectedTab;
+    if (tab.type === "chat" || tab.type === "hostchat") {
+      return <Chat chatState={chatState} visible={visible} embedded={embedded} host={tab.type === "hostchat"} />;
     }
-    return result;
-  };
 
-  const getFlashing = (visible: boolean, t: StreamingTabInterface) => {
-    let result = false;
-    if (!visible) result = t.updated === true;
-    else t.updated = false;
-    return result;
-  };
-
-  const getIframe = (tab: StreamingTabInterface, i: number, visible: boolean) => (
-    <div key={i} id={"frame" + i.toString()} className="frame" style={(!visible) ? { display: "none" } : {}}>
-      {/^https?:\/\//i.test(tab.url || "") ? <iframe src={tab.url} frameBorder="0" title={"frame" + i.toString()} sandbox={TAB_SANDBOX} /> : null}
-    </div>);
-
-  const getPage = (tab: StreamingTabInterface, i: number, visible: boolean) => {
-
-    let url = tab.url;
-    if (!url.startsWith("http") && !url.startsWith("/stream")) url = EnvironmentHelper.Common.ContentRoot + "/" + url;
-
-    const isHttp = /^https?:\/\//i.test(url);
-    const src = url.startsWith("/stream") || isHttp ? url : "";
-    return (<div key={i} id={"frame" + i.toString()} className="frame" style={(!visible) ? { display: "none" } : {}}>
-      {src ? <iframe src={src} frameBorder="0" title={"frame" + i.toString()} sandbox={TAB_SANDBOX} /> : null}
-    </div>);
-  };
-
-  const getItems = () => {
-    const result = [];
-    if (tabs != null) {
-      for (let i = 0; i < tabs.length; i++) {
-        const t = tabs[i];
-        const visible = i === selectedTab;
-        const className = getFlashing(visible, t) ? "streamingTab flashing" : "streamingTab";
-
-        result.push(<a key={"anchor" + i.toString()} href="about:blank" onClick={(e: React.MouseEvent) => { e.preventDefault(); selectTab(i); }} className={className}>
-          <Box sx={{ display: "flex", alignItems: "center" }}><Icon sx={{ marginRight: "5px", marginLeft: "5px" }}>{t.icon}</Icon>{t.text}</Box>
-        </a>);
-
-        switch (t.type) {
-          case "chat":
-            if (props.chatState?.mainConversation) {
-              result.push(<Chat key={i} conversation={props.chatState.mainConversation} user={props.chatState.user} visible={visible} enableAttendance={true} embedded={props.embedded} />);
-            }
-            break;
-          case "hostchat":
-            if (props.chatState?.hostConversation) {
-              result.push(<HostChat key={i} conversation={props.chatState.hostConversation} user={props.chatState.user} visible={visible} />);
-            }
-            break;
-          case "page":
-            result.push(getPage(t, i, visible));
-            break;
-          default:
-            result.push(getIframe(t, i, visible));
-            break;
-        }
-      }
-    }
-    return result;
+    const src = streamTabUrl(tab);
+    return (
+      <div id={`frame${index}`} className="frame" style={visible ? {} : { display: "none" }}>
+        {src && <iframe src={src} frameBorder="0" title={`frame${index}`} sandbox={TAB_SANDBOX} />}
+      </div>
+    );
   };
 
   return (
     <div id="interactionContainer">
       <table id="streamingAltTabs">
         <tbody>
-          <tr>{getAltTabs()}</tr>
+          <tr>
+            {tabs.map((tab, index) => (
+              <td key={index}>
+                <a href="about:blank" onClick={selectTab(index)} className="streamingAltTab">
+                  <Icon sx={{ mr: "5px" }}>{tab.icon}</Icon>
+                </a>
+              </td>
+            ))}
+          </tr>
         </tbody>
       </table>
-      {getItems()}
+      {tabs.map((tab, index) => (
+        <React.Fragment key={index}>
+          <a href="about:blank" onClick={selectTab(index)} className={tab.updated && !visited.has(index) ? "streamingTab flashing" : "streamingTab"}>
+            <Box sx={{ display: "flex", alignItems: "center" }}><Icon sx={{ mx: "5px" }}>{tab.icon}</Icon>{tab.text}</Box>
+          </a>
+          {renderPanel(tab, index)}
+        </React.Fragment>
+      ))}
     </div>
   );
 };
-

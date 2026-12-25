@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { Box } from "@mui/material";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
-import { DesktopBack, MobileAppBar, MobileTopHeader, navLinks } from "./MobileAppBar";
+import { DesktopBack, MobileHeaders, navLinks } from "./MobileAppBar";
 import { MAX_LINK_TABS, MobileTabBar } from "./MobileTabBar";
 import { WebPushEnrollmentSync } from "./WebPushEnrollmentSync";
 import { ChatNotificationBridge } from "./ChatNotificationBridge";
 import { mobileTheme } from "./mobileTheme";
 import { MobileThemeProvider } from "./MobileThemeProvider";
-import { filterVisibleLinks, topLevelLinks, useChurchLinks } from "../hooks/useConfig";
+import { useNavigationLinks } from "../hooks/useConfig";
 
 interface Props {
   config: ConfigurationInterface;
@@ -29,11 +29,7 @@ const MobileShellInner = ({ config, children }: Props) => {
   const router = useRouter();
 
   const jwt = context?.userChurch?.jwt;
-  const { data: rawLinks } = useChurchLinks(config?.church?.id, jwt);
-  const links = useMemo(
-    () => topLevelLinks(filterVisibleLinks(rawLinks, jwt ? context?.userChurch : null)),
-    [rawLinks, jwt, context?.userChurch]
-  );
+  const { topLevel: links } = useNavigationLinks(config?.church?.id, context?.userChurch);
   const rootRoutes = useMemo(() => ["/mobile/dashboard", "/mobile/more", ...navLinks(links, MAX_LINK_TABS).map((t) => t.route)], [links]);
   const goProfile = () => router.push("/mobile/profileEdit");
 
@@ -42,8 +38,7 @@ const MobileShellInner = ({ config, children }: Props) => {
       <WebPushEnrollmentSync />
       {jwt && <ChatNotificationBridge personId={context?.person?.id} churchId={context?.userChurch?.church?.id} />}
 
-      <MobileAppBar churchName={config?.church?.name} rootRoutes={rootRoutes} onAvatarClick={goProfile} />
-      <MobileTopHeader churchName={config?.church?.name} links={links} onAvatarClick={goProfile} />
+      <MobileHeaders churchName={config?.church?.name} rootRoutes={rootRoutes} links={links} onAvatarClick={goProfile} />
 
       <Box component="main" sx={{
         pt: { xs: `calc(${mobileTheme.headerHeight}px + ${mobileTheme.safe.top})`, md: "28px" },

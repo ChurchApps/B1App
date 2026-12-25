@@ -2,13 +2,14 @@
 
 import React, { useContext } from "react";
 import { Box, Skeleton } from "@mui/material";
-import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
+import { Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
 import type { PersonInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { isActivePerson } from "@/helpers/activePeople";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
-import type { PrivateMessageListRow } from "../NotificationBellMenu";
+import { apiGetList } from "@/helpers/apiGetList";
+import { fetchRecentContacts } from "../../helpers/inbox";
 import { Highlight, PageHead, PersonAvatar, Plate, PlateSection, QuietEmpty, Row, RowList, SearchField, SignInPrompt } from "../kit";
 
 interface Props {
@@ -26,21 +27,7 @@ export const MessageComposePage = ({ config: _config }: Props) => {
 
   const { data: previous = null } = useQuery<PersonInterface[]>({
     queryKey: ["compose-previous", context?.user?.id],
-    queryFn: async () => {
-      const pms: PrivateMessageListRow[] = await ApiHelper.get("/privateMessages", "MessagingApi");
-      if (!Array.isArray(pms) || pms.length === 0) return [];
-      const myPersonId = UserHelper.person?.id;
-      const ids = Array.from(
-        new Set(
-          pms
-            .map((pm) => (myPersonId && pm.fromPersonId === myPersonId ? pm.toPersonId : pm.fromPersonId))
-            .filter(Boolean)
-        )
-      );
-      if (ids.length === 0) return [];
-      const people: PersonInterface[] = await ApiHelper.get(`/people/basic?ids=${ids.join(",")}`, "MembershipApi");
-      return Array.isArray(people) ? people : [];
-    },
+    queryFn: fetchRecentContacts,
     enabled: loggedIn
   });
 
@@ -56,8 +43,8 @@ export const MessageComposePage = ({ config: _config }: Props) => {
     setLoading(true);
     let found: PersonInterface[] = [];
     try {
-      const data: PersonInterface[] = await ApiHelper.get(`/people/search/?term=${encodeURIComponent(term)}`, "MembershipApi");
-      found = (Array.isArray(data) ? data : []).filter((p) => (p as { allowDirectMessages?: boolean }).allowDirectMessages !== false && isActivePerson(p));
+      const data = await apiGetList<PersonInterface & { allowDirectMessages?: boolean }>(`/people/search/?term=${encodeURIComponent(term)}`, "MembershipApi");
+      found = data.filter((p) => p.allowDirectMessages !== false && isActivePerson(p));
     } catch {
       found = [];
     }

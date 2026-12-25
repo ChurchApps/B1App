@@ -35,3 +35,17 @@ export function MarkdownMessage({ text, sx }: Props) {
     </Box>
   );
 }
+
+export function ChatMessageContent({ text, sx }: Props) {
+  const imageUrl = /https?:\/\/\S+\.(jpg|jpeg|png|gif|webp|svg)(\?\S*)?/gi;
+  const images = text.match(imageUrl);
+  const message = (images ? text.replace(imageUrl, "") : text).trim();
+  return (
+    <>
+      {message && <MarkdownMessage text={message} sx={sx} />}
+      {images?.map((url, index) => (
+        <Box key={index} component="img" src={url} alt="" sx={{ maxWidth: "100%", borderRadius: "8px", mt: message || index > 0 ? 0.5 : 0, display: "block" }} />
+      ))}
+    </>
+  );
+}

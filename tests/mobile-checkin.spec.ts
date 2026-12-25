@@ -1,9 +1,6 @@
-import { test, expect, APIRequestContext } from "@playwright/test";
+import { apiCall, getApi, membershipUrl, type ApiHandle } from "./helpers/api";
+import { test, expect } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
-
-// The seeded service belongs to Grace's Main Campus. Visit dates follow
-// that campus even when SQLite and the browser are on different days.
-const visitDate = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
 
 // The pickup-code and stale-group-link cases both check Emma in and clear her visits, so run this file in order on one worker.
 test.describe.configure({ mode: "default" });
@@ -57,36 +54,59 @@ test.describe("Mobile checkin wayfinding", () => {
   });
 });
 
-test.describe("Mobile checkin pickup code", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
-  const EMMA = "PER00000085";
-  const SERVICE = "SER00000001";
+const ATTENDANCE = (process.env.API_BASE || "http://localhost:8084") + "/attendance";
+const EMMA = "PER00000085";
+const SERVICE = "SER00000001";
+const SERVICE_TIME = "SST00000001";
+const checkinUrl = `${ATTENDANCE}/visits/checkin?serviceId=${SERVICE}&peopleIds=${EMMA}`;
+let attendance: ApiHandle;
 
-  const attendanceJwt = async (request: APIRequestContext) => {
-    const res = await request.post(API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } });
-    const church = (await res.json()).userChurches.find((c: any) => c.church.id === "CHU00000001");
-    return church.apis.find((a: any) => a.keyName === "AttendanceApi").jwt as string;
-  };
+test.beforeAll(async () => {
+  attendance = await getApi("demo", "AttendanceApi");
+});
 
-  const clearTodaysVisits = async (request: APIRequestContext, jwt: string) => {
-    const today = visitDate();
-    const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers: { Authorization: "Bearer " + jwt } })).json();
-    for (const v of Array.isArray(visits) ? visits : []) {
-      if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers: { Authorization: "Bearer " + jwt } });
+test.afterAll(async () => {
+  await attendance?.request.dispose();
+});
+
+interface Visit {
+  id?: string;
+  serviceId: string;
+  securityCode?: string;
+  checkinTime?: string;
+}
+
+async function readVisits(url: string): Promise<Visit[]> {
+  const response = await apiCall(attendance, "get", url);
+  expect(response.ok()).toBeTruthy();
+  return response.json();
+}
+
+async function clearTodaysVisits() {
+  const active = (await readVisits(checkinUrl)).find((visit) => visit.securityCode);
+  if (!active) return;
+  const visits = await readVisits(`${ATTENDANCE}/visits?personId=${EMMA}`);
+  for (const visit of visits) {
+    if (visit.id && visit.serviceId === SERVICE && visit.securityCode === active.securityCode && visit.checkinTime === active.checkinTime) {
+      const response = await apiCall(attendance, "delete", `${ATTENDANCE}/visits/${visit.id}`);
+      expect(response.ok()).toBeTruthy();
     }
-  };
+  }
+}
 
-  test.afterEach(async ({ request }) => {
-    await clearTodaysVisits(request, await attendanceJwt(request));
-  });
+async function checkInEmma(groupId = "GRP00000009") {
+  await clearTodaysVisits();
+  const visit = { personId: EMMA, serviceId: SERVICE, visitSessions: [{ session: { serviceTimeId: SERVICE_TIME, groupId } }] };
+  const response = await apiCall(attendance, "post", checkinUrl + "&acknowledgeWarnings=true", [visit]);
+  expect(response.ok()).toBeTruthy();
+  return response.json();
+}
 
-  test("a household already checked in today can show its pickup QR again", async ({ page, request }) => {
-    const jwt = await attendanceJwt(request);
-    await clearTodaysVisits(request, jwt);
-    const visit = { personId: EMMA, serviceId: SERVICE, visitSessions: [{ session: { serviceTimeId: "SST00000001", groupId: "GRP00000009" } }] };
-    const res = await request.post(API + "/attendance/visits/checkin?serviceId=" + SERVICE + "&peopleIds=" + EMMA + "&acknowledgeWarnings=true", { headers: { Authorization: "Bearer " + jwt }, data: [visit] });
-    expect(res.ok()).toBeTruthy();
-    const { securityCode } = await res.json();
+test.describe("Mobile checkin pickup code", () => {
+  test.afterEach(clearTodaysVisits);
+
+  test("a household already checked in today can show its pickup QR again", async ({ page }) => {
+    const { securityCode } = await checkInEmma();
     expect(securityCode).toMatch(/^[A-Z0-9]{4}$/);
 
     await page.goto("/mobile/checkin");
@@ -98,12 +118,8 @@ test.describe("Mobile checkin pickup code", () => {
   });
 
   // Issue #1408: someone already checked in today is marked, and checking in again asks first.
-  test("a person checked in today is marked and checking in again asks first", async ({ page, request }) => {
-    const jwt = await attendanceJwt(request);
-    await clearTodaysVisits(request, jwt);
-    const visit = { personId: EMMA, serviceId: SERVICE, visitSessions: [{ session: { serviceTimeId: "SST00000001", groupId: "GRP00000009" } }] };
-    const res = await request.post(API + "/attendance/visits/checkin?serviceId=" + SERVICE + "&peopleIds=" + EMMA + "&acknowledgeWarnings=true", { headers: { Authorization: "Bearer " + jwt }, data: [visit] });
-    expect(res.ok()).toBeTruthy();
+  test("a person checked in today is marked and checking in again asks first", async ({ page }) => {
+    await checkInEmma();
 
     await page.goto("/mobile/checkin");
     await page.getByTestId("select-service-" + SERVICE + "-button").click({ timeout: 30000 });
@@ -120,45 +136,25 @@ test.describe("Mobile checkin pickup code", () => {
 
 // A service time still linked to an archived group crashed mobile check-in with a client-side exception.
 test.describe("Mobile checkin with a stale group link", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
-  const EMMA = "PER00000085";
-  const SERVICE = "SER00000001";
-  const SERVICE_TIME = "SST00000001";
+  let membership: ApiHandle;
   let groupId = "";
   let linkId = "";
 
-  const jwts = async (request: APIRequestContext) => {
-    const res = await request.post(API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } });
-    const church = (await res.json()).userChurches.find((c: any) => c.church.id === "CHU00000001");
-    const jwt = (key: string) => ({ Authorization: "Bearer " + church.apis.find((a: any) => a.keyName === key).jwt });
-    return { attendance: jwt("AttendanceApi"), membership: jwt("MembershipApi") };
-  };
-
-  const clearTodaysVisits = async (request: APIRequestContext, headers: any) => {
-    const today = visitDate();
-    const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers })).json();
-    for (const v of Array.isArray(visits) ? visits : []) {
-      if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers });
-    }
-  };
-
-  test.beforeAll(async ({ request }) => {
-    const h = await jwts(request);
-    await clearTodaysVisits(request, h.attendance);
-    const groups = await (await request.post(API + "/membership/groups", { headers: h.membership, data: [{ categoryName: "Children", name: "Zacchaeus Archived Room", trackAttendance: true, archived: true }] })).json();
+  test.beforeAll(async () => {
+    membership = await getApi("demo", "MembershipApi");
+    const group = { categoryName: "Children", name: "Zacchaeus Archived Room", trackAttendance: true, archived: true };
+    const groups = await (await apiCall(membership, "post", membershipUrl("/groups"), [group])).json();
     groupId = groups[0].id;
-    const links = await (await request.post(API + "/attendance/groupservicetimes", { headers: h.attendance, data: [{ groupId, serviceTimeId: SERVICE_TIME }] })).json();
+    const links = await (await apiCall(attendance, "post", ATTENDANCE + "/groupservicetimes", [{ groupId, serviceTimeId: SERVICE_TIME }])).json();
     linkId = links[0].id;
-    const visit = { personId: EMMA, serviceId: SERVICE, visitSessions: [{ session: { serviceTimeId: SERVICE_TIME, groupId } }] };
-    const res = await request.post(API + "/attendance/visits/checkin?serviceId=" + SERVICE + "&peopleIds=" + EMMA + "&acknowledgeWarnings=true", { headers: h.attendance, data: [visit] });
-    expect(res.ok()).toBeTruthy();
+    await checkInEmma(groupId);
   });
 
-  test.afterAll(async ({ request }) => {
-    const h = await jwts(request);
-    await clearTodaysVisits(request, h.attendance);
-    if (linkId) await request.delete(API + "/attendance/groupservicetimes/" + linkId, { headers: h.attendance });
-    if (groupId) await request.delete(API + "/membership/groups/" + groupId, { headers: h.membership });
+  test.afterAll(async () => {
+    await clearTodaysVisits();
+    if (linkId) await apiCall(attendance, "delete", ATTENDANCE + "/groupservicetimes/" + linkId);
+    if (groupId) await apiCall(membership, "delete", membershipUrl("/groups/" + groupId));
+    await membership?.request.dispose();
   });
 
   test("the household step still renders when a service time links to an archived group", async ({ page }) => {
@@ -170,29 +166,23 @@ test.describe("Mobile checkin with a stale group link", () => {
 });
 
 test.describe("Mobile checkin schedule", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
   let serviceId = "";
 
-  const auth = async (request: APIRequestContext) => {
-    const res = await request.post(API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } });
-    const church = (await res.json()).userChurches.find((c: any) => c.church.id === "CHU00000001");
-    return { Authorization: "Bearer " + church.apis.find((a: any) => a.keyName === "AttendanceApi").jwt };
-  };
-
-  test.beforeAll(async ({ request }) => {
-    const headers = await auth(request);
-    const services = await (await request.post(API + "/attendance/services", { headers, data: [{ campusId: "CAM00000001", name: "Zacchaeus Scheduled Service" }] })).json();
+  test.beforeAll(async () => {
+    const service = { campusId: "CAM00000001", name: "Zacchaeus Scheduled Service" };
+    const services = await (await apiCall(attendance, "post", ATTENDANCE + "/services", [service])).json();
     serviceId = services[0].id;
     // A day three days from now, so its 9:00-10:00 check-in window is never open while this runs.
     const closedDay = (new Date().getDay() + 3) % 7;
-    await request.post(API + "/attendance/servicetimes", { headers, data: [{ serviceId, name: "Zacchaeus Closed Time", dayOfWeek: closedDay, startTime: "09:00", endTime: "10:00", checkinOpenMinutes: 0, checkinCloseMinutes: 0 }] });
+    const time = { serviceId, name: "Zacchaeus Closed Time", dayOfWeek: closedDay, startTime: "09:00", endTime: "10:00", checkinOpenMinutes: 0, checkinCloseMinutes: 0 };
+    await apiCall(attendance, "post", ATTENDANCE + "/servicetimes", [time]);
   });
 
-  test.afterAll(async ({ request }) => {
-    const headers = await auth(request);
-    const times = await (await request.get(API + "/attendance/servicetimes?serviceId=" + serviceId, { headers })).json();
-    for (const t of times) await request.delete(API + "/attendance/servicetimes/" + t.id, { headers });
-    await request.delete(API + "/attendance/services/" + serviceId, { headers });
+  test.afterAll(async () => {
+    if (!serviceId) return;
+    const times = await (await apiCall(attendance, "get", ATTENDANCE + "/servicetimes?serviceId=" + serviceId)).json();
+    for (const time of times) await apiCall(attendance, "delete", ATTENDANCE + "/servicetimes/" + time.id);
+    await apiCall(attendance, "delete", ATTENDANCE + "/services/" + serviceId);
   });
 
   test("a service whose check-in window is closed says when it opens instead of listing its times", async ({ page }) => {
@@ -205,27 +195,8 @@ test.describe("Mobile checkin schedule", () => {
 
 // Issue #1449: a room short on volunteers used to read as a connection error.
 test.describe("Mobile checkin volunteer ratio", () => {
-  const API = process.env.API_BASE || "http://localhost:8084";
-  const EMMA = "PER00000085";
-  const SERVICE = "SER00000001";
-
-  const attendanceHeaders = async (request: APIRequestContext) => {
-    const res = await request.post(API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } });
-    const church = (await res.json()).userChurches.find((c: any) => c.church.id === "CHU00000001");
-    return { Authorization: "Bearer " + church.apis.find((a: any) => a.keyName === "AttendanceApi").jwt };
-  };
-
-  const clearTodaysVisits = async (request: APIRequestContext) => {
-    const headers = await attendanceHeaders(request);
-    const today = visitDate();
-    const visits = await (await request.get(API + "/attendance/visits?personId=" + EMMA, { headers })).json();
-    for (const v of Array.isArray(visits) ? visits : []) {
-      if (v.id && String(v.visitDate).slice(0, 10) === today) await request.delete(API + "/attendance/visits/" + v.id, { headers });
-    }
-  };
-
-  test("check-in into a room short on volunteers names the room instead of blaming the connection", async ({ page, request }) => {
-    await clearTodaysVisits(request);
+  test("check-in into a room short on volunteers names the room instead of blaming the connection", async ({ page }) => {
+    await clearTodaysVisits();
     try {
       // Elementary (K-2) seeds volunteerRatio 5 / minVolunteers 1 with no volunteers checked in, so the Api answers 409 ratio.
       await page.goto("/mobile/checkin");
@@ -243,7 +214,7 @@ test.describe("Mobile checkin volunteer ratio", () => {
       await expect(main).toContainText("Elementary (K-2) doesn't have enough volunteers", { timeout: 15000 });
       await expect(main).not.toContainText("check your connection");
     } finally {
-      await clearTodaysVisits(request);
+      await clearTodaysVisits();
     }
   });
 });

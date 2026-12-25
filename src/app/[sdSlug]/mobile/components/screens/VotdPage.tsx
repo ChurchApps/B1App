@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Button, Typography } from "@mui/material";
 import ShareIcon from "@mui/icons-material/Share";
 import ImageIcon from "@mui/icons-material/Image";

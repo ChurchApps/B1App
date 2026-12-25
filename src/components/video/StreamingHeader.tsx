@@ -1,36 +1,32 @@
-import { UserHelper, Locale } from "@churchapps/apphelper";
+import { ApiHelper, AppearanceHelper, UserHelper, Locale } from "@churchapps/apphelper";
 import type { AppearanceInterface } from "@churchapps/apphelper";
-import { EnvironmentHelper, StreamConfigInterface } from "@/helpers";
+import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
 import { adminLoginUrl } from "@/helpers/adminUrl";
-import { ChatHelper } from "@/helpers/ChatHelper";
-import { StreamChatManager } from "@/helpers/StreamChatManager";
+import type { ChatUserInterface, StreamConfigInterface } from "@/helpers/interfaces";
 import { Icon } from "@mui/material";
 import Link from "next/link";
 import React from "react";
 import { ChatName } from "./chat";
 import { StreamingNavItems } from "./StreamingNavItems";
 import { Permissions } from "@churchapps/helpers";
-import { ApiHelper } from "@churchapps/apphelper";
-import { AppearanceHelper } from "@churchapps/apphelper";
-import type { UserInterface } from "@churchapps/helpers";
 
 interface Props {
-  user: UserInterface,
+  user: ChatUserInterface,
+  updateName: (name: string) => void,
   config?: StreamConfigInterface,
   appearance?: AppearanceInterface,
-  isHost: boolean
 }
 
 export const StreamingHeader: React.FC<Props> = (props) => {
   const [showUserMenu, setShowUserMenu] = React.useState(false);
   const [promptName, setPromptName] = React.useState(false);
-  const [chatUser, setChatUser] = React.useState(() => ChatHelper.current.user);
+  const { firstName, lastName } = props.user;
 
   const toggleUserMenu = (e: React.MouseEvent) => { e.preventDefault(); setShowUserMenu(!showUserMenu); };
 
   const updateName = (displayName: string) => {
     setShowUserMenu(false);
-    setChatUser(StreamChatManager.updateName(displayName));
+    props.updateName(displayName);
   };
 
   const getLoginLink = () => {
@@ -39,7 +35,7 @@ export const StreamingHeader: React.FC<Props> = (props) => {
   };
 
   const getProfileLink = () => {
-    if (!ApiHelper.isAuthenticated) return (<li className="nav-item"><ChatName user={props.user} updateFunction={updateName} promptName={promptName} /></li>);
+    if (!ApiHelper.isAuthenticated) return (<li className="nav-item"><ChatName updateFunction={updateName} promptName={promptName} /></li>);
     else {
       const jwt = ApiHelper.getConfig("MembershipApi").jwt;
       const profileUrl = `${EnvironmentHelper.Common.B1AdminRoot}/login?returnUrl=/profile#jwt=${encodeURIComponent(jwt || "")}`;
@@ -81,24 +77,15 @@ export const StreamingHeader: React.FC<Props> = (props) => {
   if (imgSrc === "null") imgSrc = "";
 
   React.useEffect(() => {
-    if (!props.appearance) {
-      const id = setTimeout(() => {
-        try {
-          const { firstName, lastName } = chatUser;
-          const displayName = `${firstName} ${lastName}`;
-          if (displayName.trim() === "" || displayName === Locale.label("video.anonymous")) {
-            if (!promptName) {
-              setShowUserMenu(true);
-              setPromptName(true);
-            }
-          }
-        } catch { }
-      }, 30000);
-      return () => clearTimeout(id);
-    }
-  }, [props.appearance, promptName, chatUser]);
-
-  const { firstName, lastName } = chatUser;
+    if (props.appearance || promptName) return;
+    const displayName = `${firstName} ${lastName}`;
+    if (displayName.trim() && displayName !== Locale.label("video.anonymous")) return;
+    const timer = setTimeout(() => {
+      setShowUserMenu(true);
+      setPromptName(true);
+    }, 30000);
+    return () => clearTimeout(timer);
+  }, [props.appearance, promptName, firstName, lastName]);
 
   return (
     <>

@@ -1,4 +1,14 @@
-import type { PlanItemInterface, PlanItemTimeInterface, TimeInterface } from "@churchapps/helpers";
+import type { AssignmentInterface, PlanInterface, PlanItemInterface, PlanItemTimeInterface, PositionInterface, TimeInterface } from "@churchapps/helpers";
+
+export function assignedPlans(assignments: AssignmentInterface[] = [], positions: PositionInterface[] = [], plans: PlanInterface[] = []) {
+  const positionsById = new Map(positions.map((position) => [position.id, position]));
+  const plansById = new Map(plans.map((plan) => [plan.id, plan]));
+  return assignments.flatMap((assignment) => {
+    const position = positionsById.get(assignment.positionId);
+    const plan = position && plansById.get(position.planId);
+    return position && plan?.serviceDate ? [{ assignment, position, plan, serviceDate: plan.serviceDate }] : [];
+  });
+}
 
 export const includesTeam = (time: TimeInterface, team?: string) =>
   !!team && (time.teamList ?? time.teams?.split(",") ?? []).some((name) => name.trim() === team);

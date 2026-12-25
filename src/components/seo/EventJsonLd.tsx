@@ -1,9 +1,9 @@
-import React from "react";
 import { EventHelper } from "@churchapps/helpers";
 import type { EventInterface, ChurchInterface } from "@churchapps/helpers";
 import { buildOccurrences, eventPageId, type Occurrence } from "@/helpers/EventOccurrences";
 import { fetchCached, type ConfigurationInterface } from "@/helpers/ConfigHelper";
 import type { PageInterface } from "@/helpers/interfaces";
+import { jsonLdScript, postalAddress } from "./jsonLd";
 import { collectCuratedCalendarIds } from "./pageElements";
 
 interface Props { config: ConfigurationInterface; pageData?: PageInterface; sdSlug: string; }
@@ -11,20 +11,11 @@ interface Props { config: ConfigurationInterface; pageData?: PageInterface; sdSl
 const WINDOW_DAYS = 180;
 const MAX_EVENTS = 25;
 
-const churchPlace = (church: ChurchInterface) => {
-  const place: Record<string, unknown> = { "@type": "Place", name: church.name };
-  if (church.address1) {
-    place.address = {
-      "@type": "PostalAddress",
-      streetAddress: church.address2 ? church.address1 + ", " + church.address2 : church.address1,
-      addressLocality: church.city,
-      addressRegion: church.state,
-      postalCode: church.zip,
-      addressCountry: church.country
-    };
-  }
-  return place;
-};
+const churchPlace = (church: ChurchInterface) => ({
+  "@type": "Place",
+  name: church.name,
+  address: postalAddress(church)
+});
 
 // An event's own free-text location ("City Park, shelter 3") is where it happens, not the church building.
 const eventPlace = (event: EventInterface & { location?: string }, churchPlace: Record<string, unknown>) => {
@@ -62,7 +53,7 @@ export async function EventJsonLd({ config, pageData, sdSlug }: Props) {
     const place = churchPlace(church);
 
     const data = occurrences.slice(0, MAX_EVENTS).map((o) => eventData(o, church, place));
-    return jsonLdScript(data.length === 1 ? data[0] : data);
+    return jsonLdScript(data);
   } catch {
     return null;
   }
@@ -102,5 +93,3 @@ const eventData = (o: Occurrence, church: ChurchInterface, place: Record<string,
   if (o.event.description) event.description = o.event.description;
   return event;
 };
-
-const jsonLdScript = (payload: unknown) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(payload).replace(/</g, "\\u003c") }} />;

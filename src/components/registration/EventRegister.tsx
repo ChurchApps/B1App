@@ -1,24 +1,25 @@
 "use client";
-import React, { useContext, useEffect, useState } from "react";
-import dynamic from "next/dynamic";
+import { useContext, useEffect, useState } from "react";
 import {
-  Alert, Box, Button, Card, CardContent, Checkbox, Chip, Divider, FormControlLabel, Icon, IconButton,
-  LinearProgress, MenuItem, Select, Stack, TextField, Typography
+  Alert, Box, Button, Card, CardContent, Chip, Divider, Icon, IconButton,
+  LinearProgress, Stack, TextField, Typography
 } from "@mui/material";
-import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
+import { DateHelper, Locale } from "@churchapps/apphelper";
 import { FormSubmissionEdit } from "@churchapps/apphelper/forms";
-import type { EventInterface, FormSubmissionInterface } from "@churchapps/helpers";
+import type { FormSubmissionInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
-import { formatMoney, useEventRegistration, type RegType, type RegistrationEvent } from "./useEventRegistration";
+import { loadRegistrationCount } from "./registrationApi";
+import { registrationWindow } from "./eventCapacity";
+import { formatMoney } from "./registrationPricing";
+import { RegistrationPaymentForm } from "./LazyRegistrationPaymentForm";
+import { RegistrationHousehold } from "./RegistrationHousehold";
+import { RegistrationTypeSelect } from "./RegistrationTypeSelect";
+import { useEventRegistration, type RegistrationEvent } from "./useEventRegistration";
 import { registrationStatusLabel } from "@/helpers/valueLabels";
-
-// Stripe/donations pull browser-only modules; keep them out of the server render.
-const RegistrationPaymentForm = dynamic(() => import("./RegistrationPaymentForm").then((m) => m.RegistrationPaymentForm), { ssr: false });
-
 interface Props {
   churchId: string;
   eventId: string;
-  event: EventInterface;
+  event: RegistrationEvent;
 }
 
 export function EventRegister({ churchId, eventId, event }: Props) {
@@ -29,7 +30,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => { setHydrated(true); }, []);
 
-  const currency = (event as RegistrationEvent).currency;
+  const currency = event.currency;
   const reg = useEventRegistration({
     churchId,
     eventId,
@@ -46,20 +47,14 @@ export function EventRegister({ churchId, eventId, event }: Props) {
   });
 
   useEffect(() => {
-    ApiHelper.getAnonymous("/registrations/event/" + eventId + "/count?churchId=" + churchId, "ContentApi")
-      .then((data: { count?: number }) => setActiveCount(data?.count || 0));
+    let active = true;
+    loadRegistrationCount(churchId, eventId).then((count) => { if (active) setActiveCount(count); });
+    return () => { active = false; };
   }, [eventId, churchId]);
 
   const { isFull } = reg;
 
-  const isOpen = checkDates();
-
-  function checkDates(): boolean {
-    const now = new Date();
-    if (event.registrationOpenDate && new Date(event.registrationOpenDate) > now) return false;
-    if (event.registrationCloseDate && new Date(event.registrationCloseDate) < now) return false;
-    return true;
-  }
+  const windowStatus = registrationWindow(event);
 
   const getDisplayTime = () => {
     if (!event.start || !hydrated) return "";
@@ -74,26 +69,14 @@ export function EventRegister({ churchId, eventId, event }: Props) {
     return `${start} - ${sameDay ? DateHelper.prettyTime(event.end as Date) : DateHelper.prettyDateTime(event.end as Date)}`;
   };
 
-  const typeLabel = (t: RegType) => {
-    const price = t.price != null && t.price > 0 ? ` (${formatMoney(t.price, currency)})` : "";
-    const soldOut = t.remainingCapacity != null && t.remainingCapacity <= 0 ? ` - ${Locale.label("registration.soldOut")}` : "";
-    return `${t.name}${price}${soldOut}`;
-  };
-
-  const typeDisabled = (t: RegType) => t.remainingCapacity != null && t.remainingCapacity <= 0;
-
-  const withRegisteredNote = (name: string, registered: boolean, testId: string) => (registered
-    ? <>{name} <Typography component="span" variant="caption" color="text.secondary" data-testid={`household-registered-${testId}`}>· {Locale.label("registration.alreadyRegistered")}</Typography></>
-    : name);
-
-  if (!isOpen) {
+  if (windowStatus !== "open") {
     return (
       <Card sx={{ borderRadius: 2 }}>
         <CardContent sx={{ textAlign: "center", py: 4 }}>
           <Icon sx={{ fontSize: 48, color: "grey.400", mb: 1 }}>event_busy</Icon>
           <Typography variant="h6" component="h1">{Locale.label("registration.notOpen")}</Typography>
           <Typography variant="body2" color="text.secondary">
-            {event.registrationOpenDate && new Date(event.registrationOpenDate) > new Date()
+            {windowStatus === "upcoming" && event.registrationOpenDate
               ? Locale.label("registration.opensOn").replace("{}", hydrated ? DateHelper.prettyDate(event.registrationOpenDate) : "")
               : Locale.label("registration.closed")}
           </Typography>
@@ -156,29 +139,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
     return (
       <Card sx={{ borderRadius: 2 }}>
         <CardContent>
-          <RegistrationPaymentForm
-            churchId={churchId}
-            personId={isLoggedIn ? context?.person?.id : undefined}
-            personEmail={isLoggedIn ? context?.person?.contactInfo?.email : reg.guestEmail}
-            personName={`${reg.primaryFirstName} ${reg.primaryLastName}`.trim()}
-            amount={reg.total}
-            currency={currency}
-            summaryLines={reg.summaryLines}
-            subtotal={reg.subtotal}
-            discountAmount={reg.discountAmount}
-            couponCode={reg.couponCode}
-            setCouponCode={reg.setCouponCode}
-            appliedCoupon={reg.appliedCoupon}
-            couponError={reg.couponError}
-            applyCoupon={reg.applyCoupon}
-            removeCoupon={reg.removeCoupon}
-            onPay={(p) => reg.submit(p)}
-            onFinalized={(result) => reg.finishConfirm(result)}
-            onBack={() => reg.setStep(reg.hasSelections ? "selections" : "members")}
-            onPayLater={() => reg.submit({ payLater: true })}
-            allowPayLater={!!(event as RegistrationEvent).allowPayLater}
-            dueNow={reg.dueNow}
-          />
+          <RegistrationPaymentForm {...reg.paymentProps} />
         </CardContent>
       </Card>
     );
@@ -191,26 +152,21 @@ export function EventRegister({ churchId, eventId, event }: Props) {
         <CardContent>
           <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>{Locale.label("registration.selections.title")}</Typography>
           <Stack spacing={2}>
-            {reg.selections.map((s) => {
-              const soldOut = s.remainingCapacity != null && s.remainingCapacity <= 0;
-              const qty = reg.selectionQty[s.id] || 0;
-              const max = s.maxQuantity ?? 99;
-              return (
-                <Box key={s.id} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 1, opacity: soldOut ? 0.6 : 1 }}>
-                  <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{s.name}</Typography>
-                    <Typography variant="subtitle1">{s.price != null && s.price > 0 ? formatMoney(s.price, currency) : Locale.label("registration.free")}</Typography>
-                  </Box>
-                  {s.description && <Typography variant="body2" color="text.secondary">{s.description}</Typography>}
-                  {s.remainingCapacity != null && <Typography variant="caption" color="text.secondary">{Locale.label("registration.remaining").replace("{}", String(s.remainingCapacity))}</Typography>}
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
-                    <IconButton size="small" data-testid={`sel-dec-${s.id}`} disabled={soldOut || qty <= 0} onClick={() => reg.setQuantity(s.id, qty - 1)}><Icon>remove</Icon></IconButton>
-                    <Typography data-testid={`sel-qty-${s.id}`}>{qty}</Typography>
-                    <IconButton size="small" data-testid={`sel-add-${s.id}`} disabled={soldOut || qty >= max} onClick={() => reg.setQuantity(s.id, qty + 1)}><Icon>add</Icon></IconButton>
-                  </Box>
+            {reg.selectionRows().map((item) => (
+              <Box key={item.id} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 1, opacity: item.unavailable ? 0.6 : 1 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{item.name}</Typography>
+                  <Typography variant="subtitle1">{item.price}</Typography>
                 </Box>
-              );
-            })}
+                {item.description && <Typography variant="body2" color="text.secondary">{item.description}</Typography>}
+                {item.remaining && <Typography variant="caption" color="text.secondary">{item.remaining}</Typography>}
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}>
+                  <IconButton size="small" data-testid={`sel-dec-${item.id}`} {...item.decrease}><Icon>remove</Icon></IconButton>
+                  <Typography data-testid={`sel-qty-${item.id}`}>{item.quantity}</Typography>
+                  <IconButton size="small" data-testid={`sel-add-${item.id}`} {...item.increase}><Icon>add</Icon></IconButton>
+                </Box>
+              </Box>
+            ))}
           </Stack>
           {reg.error && <Alert severity="error" sx={{ mt: 2 }}>{reg.error}</Alert>}
           <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
@@ -235,45 +191,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
             ? <Alert severity="warning" sx={{ mb: 2 }} data-testid="spots-notice">{reg.spotsNotice}</Alert>
             : <Typography variant="body2" sx={{ mb: 2 }} data-testid="spots-notice">{reg.spotsNotice}</Typography>)}
 
-          {reg.householdMembers.length > 0 && (
-            <Box sx={{ mb: 2 }} data-testid="household-members">
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{Locale.label("registration.yourHousehold")}</Typography>
-              <FormControlLabel
-                control={<Checkbox checked disabled />}
-                label={withRegisteredNote(`${reg.primaryFirstName} ${reg.primaryLastName} (${Locale.label("registration.you")})`, reg.selfAlreadyRegistered, "self")}
-              />
-              {reg.householdMembers.map((hm) => {
-                const registered = reg.isAlreadyRegistered(hm.id);
-                const checked = reg.isHouseholdMemberSelected(hm.id);
-                const selected = reg.members.find((m) => m.personId === hm.id);
-                return (
-                  <Box key={hm.id} sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
-                    <FormControlLabel
-                      sx={{ flex: 1, minWidth: 180 }}
-                      disabled={registered}
-                      control={<Checkbox checked={checked} onChange={() => reg.toggleHouseholdMember(hm)} data-testid={`household-member-${hm.id}`} />}
-                      label={withRegisteredNote(`${hm.firstName} ${hm.lastName}`.trim(), registered, hm.id)}
-                    />
-                    {checked && reg.hasTypes && (
-                      <Select
-                        size="small"
-                        displayEmpty
-                        value={selected?.registrationTypeId || ""}
-                        onChange={(e) => reg.updateMember(reg.members.indexOf(selected!), "registrationTypeId", e.target.value)}
-                        data-testid={`household-type-${hm.id}`}
-                        sx={{ minWidth: 160 }}
-                      >
-                        <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-                        {reg.types.map((t) => (
-                          <MenuItem key={t.id} value={t.id} disabled={typeDisabled(t)}>{typeLabel(t)}</MenuItem>
-                        ))}
-                      </Select>
-                    )}
-                  </Box>
-                );
-              })}
-            </Box>
-          )}
+          <RegistrationHousehold registration={reg} currency={currency} />
 
           {reg.members.map((member, index) => (member.personId ? null : (
             <Box key={index} sx={{ display: "flex", gap: 1, mb: 1, alignItems: "center", flexWrap: "wrap" }}>
@@ -294,19 +212,14 @@ export function EventRegister({ churchId, eventId, event }: Props) {
                 sx={{ flex: 1, minWidth: 120 }}
               />
               {reg.hasTypes && (
-                <Select
-                  size="small"
-                  displayEmpty
-                  value={member.registrationTypeId || ""}
-                  onChange={(e) => reg.updateMember(index, "registrationTypeId", e.target.value)}
-                  data-testid={`member-type-${index}`}
-                  sx={{ minWidth: 160 }}
-                >
-                  <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-                  {reg.types.map((t) => (
-                    <MenuItem key={t.id} value={t.id} disabled={typeDisabled(t)}>{typeLabel(t)}</MenuItem>
-                  ))}
-                </Select>
+                <RegistrationTypeSelect
+                  size="small" sx={{ minWidth: 160 }}
+                  types={reg.types}
+                  currency={currency}
+                  value={member.registrationTypeId}
+                  onChange={(id) => reg.updateMember(index, "registrationTypeId", id)}
+                  testId={`member-type-${index}`}
+                />
               )}
               <IconButton size="small" onClick={() => reg.removeMember(index)}>
                 <Icon>close</Icon>
@@ -362,7 +275,7 @@ export function EventRegister({ churchId, eventId, event }: Props) {
             formSubmissionId=""
             personId={context?.person?.id}
             updatedFunction={(fs?: FormSubmissionInterface) => reg.handleFormSaved(fs)}
-            cancelFunction={() => reg.setStep(reg.hasSelections ? "selections" : "members")}
+            cancelFunction={reg.backToAttendees}
             showHeader={false}
             noBackground={true}
           />
@@ -420,12 +333,12 @@ export function EventRegister({ churchId, eventId, event }: Props) {
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{Locale.label("registration.yourInformation")}:</Typography>
             <Box sx={{ display: "flex", gap: 2, mb: 1 }}>
-              <TextField label={Locale.label("person.firstName")} value={reg.guestFirstName} onChange={(e) => reg.setGuestFirstName(e.target.value)} size="small" required fullWidth />
-              <TextField label={Locale.label("person.lastName")} value={reg.guestLastName} onChange={(e) => reg.setGuestLastName(e.target.value)} size="small" required fullWidth />
+              <TextField label={Locale.label("person.firstName")} {...reg.guestField("firstName")} size="small" required fullWidth />
+              <TextField label={Locale.label("person.lastName")} {...reg.guestField("lastName")} size="small" required fullWidth />
             </Box>
             <Box sx={{ display: "flex", gap: 2 }}>
-              <TextField label={Locale.label("person.email")} type="email" value={reg.guestEmail} onChange={(e) => reg.setGuestEmail(e.target.value)} size="small" required fullWidth />
-              <TextField label={Locale.label("registration.phone")} type="tel" value={reg.guestPhone} onChange={(e) => reg.setGuestPhone(e.target.value)} size="small" fullWidth />
+              <TextField label={Locale.label("person.email")} type="email" {...reg.guestField("email")} size="small" required fullWidth />
+              <TextField label={Locale.label("registration.phone")} type="tel" {...reg.guestField("phone")} size="small" fullWidth />
             </Box>
           </Box>
         )}
@@ -433,19 +346,14 @@ export function EventRegister({ churchId, eventId, event }: Props) {
         {reg.hasTypes && (
           <Box sx={{ mb: 2 }}>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{Locale.label("registration.yourType")}:</Typography>
-            <Select
-              fullWidth
-              size="small"
-              displayEmpty
+            <RegistrationTypeSelect
+              fullWidth size="small"
+              types={reg.types}
+              currency={currency}
               value={reg.primaryTypeId}
-              onChange={(e) => reg.setPrimaryTypeId(e.target.value)}
-              data-testid="primary-type"
-            >
-              <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-              {reg.types.map((t) => (
-                <MenuItem key={t.id} value={t.id} disabled={typeDisabled(t)}>{typeLabel(t)}</MenuItem>
-              ))}
-            </Select>
+              onChange={reg.setPrimaryTypeId}
+              testId="primary-type"
+            />
           </Box>
         )}
 

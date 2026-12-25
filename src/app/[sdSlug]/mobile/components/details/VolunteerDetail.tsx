@@ -14,6 +14,7 @@ import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
 import { findServingConflicts } from "@/helpers/servingConflicts";
 import { mobileTheme } from "../mobileTheme";
+import { useMyBlockoutDates } from "../plans/BlockoutDatesSection";
 import { useUpcomingServing } from "../HomeTeasers";
 import { PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, Sheet, StatusBadge, TextLink } from "../kit";
 
@@ -96,15 +97,7 @@ export const VolunteerDetail = ({ id, config }: Props) => {
 
   // Same queries (and cache) as Home's upcoming list and the Plans page blockouts.
   const { upcoming: upcomingServing, queryKey: upcomingKey } = useUpcomingServing(signedIn);
-  const { data: blockouts = [] } = useQuery<{ startDate: string; endDate?: string }[]>({
-    queryKey: ["/blockoutdates/my", "DoingApi"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/blockoutdates/my", "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: signedIn,
-    staleTime: 10 * 60 * 1000
-  });
+  const { data: blockouts = [] } = useMyBlockoutDates(signedIn);
 
   // Display only: signup stays allowed on a day the member already serves or has blocked out.
   const conflicts = React.useMemo(() => {

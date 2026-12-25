@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { apiCall, contentUrl, getApi } from "./helpers/api";
 import { DEMO_CHURCH } from "./helpers/fixtures";
 
 test.describe("Public home page", () => {
@@ -87,3 +88,29 @@ test.describe("Public home page", () => {
     expect(bg).toBe("rgb(42, 111, 151)");
   });
 });
+
+for (const layout of ["headerFooter", "cleanCentered", "embed"]) {
+  test(`a public ${layout} page keeps its title and page structure`, async ({ page }) => {
+    const api = await getApi("demo", "ContentApi");
+    const title = `Layout ${layout}`;
+    const url = `/layout-${layout.toLowerCase()}-${Date.now()}`;
+    let id: string | undefined;
+    try {
+      const response = await apiCall(api, "post", contentUrl("/pages"), [{ title, url, layout }]);
+      expect(response.ok()).toBe(true);
+      id = (await response.json())[0]?.id;
+      expect(id).toBeTruthy();
+
+      await page.goto(url);
+      await expect(page).toHaveTitle(title + " - " + DEMO_CHURCH.NAME);
+      await expect(page.locator("main#main-content > .page")).toHaveCount(1);
+      await expect(page.locator("#embeddedLayout > main")).toHaveCount(layout === "embed" ? 1 : 0);
+      await expect(page.locator(".MuiCard-root > main")).toHaveCount(layout === "cleanCentered" ? 1 : 0);
+      await expect(page.locator("#navbar")).toHaveCount(layout === "headerFooter" ? 1 : 0);
+      await expect(page.locator("footer")).toHaveCount(layout === "headerFooter" ? 1 : 0);
+    } finally {
+      if (id) await apiCall(api, "delete", contentUrl("/pages/" + id));
+      await api.request.dispose();
+    }
+  });
+}

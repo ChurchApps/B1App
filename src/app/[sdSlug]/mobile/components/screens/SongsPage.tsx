@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { Box, Skeleton, Typography } from "@mui/material";
-import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { Locale } from "@churchapps/apphelper";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
@@ -51,10 +52,7 @@ export const SongsPage = ({ config: _config }: Props) => {
 
   const { data: rows, isLoading, isError, refetch } = useQuery<SongSearchRow[]>({
     queryKey: ["/songs/search", "ContentApi", query],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/songs/search?q=${encodeURIComponent(query)}&limit=${SEARCH_LIMIT}`, "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/songs/search?q=${encodeURIComponent(query)}&limit=${SEARCH_LIMIT}`, "ContentApi"),
     enabled: loggedIn,
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,

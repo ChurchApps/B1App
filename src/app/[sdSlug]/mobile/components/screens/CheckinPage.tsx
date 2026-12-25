@@ -3,6 +3,7 @@
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
@@ -88,10 +89,7 @@ const ServicesStep = ({ onSelected }: { onSelected: () => void }) => {
 
   const { data: services = [], isLoading, isError, refetch } = useQuery<ServiceInterface[]>({
     queryKey: ["/services", "AttendanceApi"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/services", "AttendanceApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/services", "AttendanceApi"),
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000
   });
@@ -99,10 +97,7 @@ const ServicesStep = ({ onSelected }: { onSelected: () => void }) => {
   // Campuses are mastered in the membership module; resolve the campus name by id.
   const { data: campuses = [] } = useQuery<CampusInterface[]>({
     queryKey: ["/campuses", "MembershipApi"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/campuses", "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/campuses", "MembershipApi"),
     staleTime: 5 * 60 * 1000,
     gcTime: 15 * 60 * 1000
   });

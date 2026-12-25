@@ -12,11 +12,11 @@ import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { WebPushHelper } from "@/helpers";
 import { mobileTheme } from "../mobileTheme";
-import { formatRelative, deriveNotificationUrl } from "../util";
+import { formatRelative } from "../util";
 import { useNotificationDiagnostics } from "../../hooks/useNotificationDiagnostics";
-import { openExternal } from "../../helpers/dashboardLinks";
-import { BackVerb, FilterPills, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, SignInPrompt, StatusBadge, TextLink, useSliceView } from "../kit";
-import { ConversationAvatar, conversationHref, fetchConversations, type Conversation, type NotificationItem } from "../NotificationBellMenu";
+import { BackVerb, FilterPills, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, SignInPrompt, TextLink, useSliceView } from "../kit";
+import { conversationHref, conversationQuery, notificationsQuery, type NotificationItem } from "../../helpers/inbox";
+import { ConversationAvatar, NotificationRow } from "../InboxRows";
 
 interface Props {
   config?: ConfigurationInterface;
@@ -62,40 +62,18 @@ export const NotificationsPage = ({ config: _config }: Props) => {
     }
   };
 
-  const { data: serverNotifications = null } = useQuery<NotificationItem[]>({
-    queryKey: ["notifications", context?.user?.id],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/notifications/my", "MessagingApi");
-      return Array.isArray(data) ? (data as NotificationItem[]) : [];
-    },
-    enabled: loggedIn
-  });
-
-  const { data: conversationsData, isError: conversationsFailed } = useQuery<Conversation[]>({
-    queryKey: ["conversations", myPersonId],
-    queryFn: () => fetchConversations(myPersonId),
+  const notificationOptions = notificationsQuery(context?.user?.id);
+  const { data: notifications = null } = useQuery({ ...notificationOptions, enabled: loggedIn });
+  const { data: conversationsData, isError: conversationsFailed } = useQuery({
+    ...conversationQuery(myPersonId),
     enabled: loggedIn,
     staleTime: 0
   });
-  const conversations = !loggedIn ? [] : conversationsData ?? (conversationsFailed ? [] : null);
 
-  const notifications = React.useMemo<NotificationItem[] | null>(() => {
-    if (!loggedIn) return [];
-    if (serverNotifications == null) return null;
-    return serverNotifications;
-  }, [loggedIn, serverNotifications]);
+  if (!loggedIn) return <SignInPrompt title={Locale.label("mobile.inbox.signedOutTitle")} lede={Locale.label("mobile.inbox.signedOutBody")} />;
 
-  const handleClick = (n: NotificationItem) => {
-    const href = deriveNotificationUrl(n);
-    if (!href) return;
-    if (/^https?:/.test(href)) {
-      openExternal(href);
-    } else {
-      router.push(href);
-    }
-  };
-
-  const queryKey = React.useMemo(() => ["notifications", context?.user?.id], [context?.user?.id]);
+  const { queryKey } = notificationOptions;
+  const conversations = conversationsData ?? (conversationsFailed ? [] : null);
 
   const handleDelete = async (n: NotificationItem, e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation();
@@ -127,16 +105,9 @@ export const NotificationsPage = ({ config: _config }: Props) => {
 
   const skeletons = [0, 1, 2].map((k) => <Skeleton key={k} variant="text" height={44} />);
 
-  const newBadge = (n: NotificationItem) => n.isNew ? <StatusBadge tone="pri">{Locale.label("mobile.inbox.new")}</StatusBadge> : undefined;
-
-  const notificationRow = (n: NotificationItem, idx: number) => {
-    const href = deriveNotificationUrl(n);
-    return <Row key={n.id || `n-${idx}`} onClick={href ? () => handleClick(n) : undefined} title={n.message || ""} subtitle={formatRelative(n.timeSent)} trailing={newBadge(n)} />;
-  };
-
   const deletableRow = (n: NotificationItem, idx: number) => (
     <Box key={n.id || `n-${idx}`} className="kit-row" sx={{ display: "flex", alignItems: "center", gap: "4px" }}>
-      {notificationRow(n, idx)}
+      <NotificationRow notification={n} />
       <IconButton
         aria-label={Locale.label("mobile.screens.deleteNotification")}
         data-testid={`notification-delete-${n.id || idx}`}
@@ -154,7 +125,7 @@ export const NotificationsPage = ({ config: _config }: Props) => {
     : null;
 
   const renderPushSection = () => {
-    if (!loggedIn || diagnostics.permission === "unsupported") return null;
+    if (diagnostics.permission === "unsupported") return null;
     if (diagnostics.serverPushDisabled) {
       return (
         <PlateSection title={Locale.label("mobile.screens.pushNotifications")}>
@@ -200,7 +171,7 @@ export const NotificationsPage = ({ config: _config }: Props) => {
               <Row
                 key={c.id}
                 href={conversationHref(c)}
-                leading={<ConversationAvatar c={c} />}
+                leading={<ConversationAvatar conversation={c} />}
                 title={<Box component="span" sx={{ fontWeight: c.unread ? 650 : 500 }}>{c.personName}</Box>}
                 subtitle={c.preview || undefined}
                 trailing={c.lastTime ? <Typography component="span" sx={{ fontSize: 13, color: tc.textSecondary, flex: "none" }}>{formatRelative(c.lastTime)}</Typography> : undefined}
@@ -220,7 +191,7 @@ export const NotificationsPage = ({ config: _config }: Props) => {
       >
         {notifications === null && skeletons}
         {notifications !== null && notifications.length === 0 && <QuietEmpty>{Locale.label("mobile.components.noNotifications")}</QuietEmpty>}
-        {notifications !== null && notifications.length > 0 && <RowList>{notifications.slice(0, TEASER_COUNT).map(notificationRow)}</RowList>}
+        {notifications !== null && notifications.length > 0 && <RowList>{notifications.slice(0, TEASER_COUNT).map((n, idx) => <NotificationRow key={n.id || `n-${idx}`} notification={n} />)}</RowList>}
       </PlateSection>
       {renderPushSection()}
     </Plate>
@@ -278,8 +249,6 @@ export const NotificationsPage = ({ config: _config }: Props) => {
     unreadNotifications > 0 ? Locale.label("mobile.inbox.newNotifications").replace("{}", String(unreadNotifications)) : ""
   ].filter(Boolean).join(" · ");
 
-  if (!loggedIn) return <SignInPrompt title={Locale.label("mobile.inbox.signedOutTitle")} lede={Locale.label("mobile.inbox.signedOutBody")} />;
-
   return (
     <Box sx={{ pb: "24px" }}>
       {view === "notifications"
@@ -287,11 +256,9 @@ export const NotificationsPage = ({ config: _config }: Props) => {
         : (
           <>
             <PageHead title={Locale.label("mobile.inbox.title")} lede={summary || undefined}>
-              {loggedIn && (
-                <Button variant="outlined" component={Link} href="/mobile/notificationPrefs" startIcon={<SettingsOutlinedIcon />}>
-                  {Locale.label("mobile.screenTitles.notificationPrefs")}
-                </Button>
-              )}
+              <Button variant="outlined" component={Link} href="/mobile/notificationPrefs" startIcon={<SettingsOutlinedIcon />}>
+                {Locale.label("mobile.screenTitles.notificationPrefs")}
+              </Button>
             </PageHead>
             {renderInbox()}
           </>

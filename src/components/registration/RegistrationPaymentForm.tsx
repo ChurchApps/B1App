@@ -5,7 +5,8 @@ import { Alert, Box, Button, CircularProgress, Divider, Icon, MenuItem, Select, 
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { getPaymentProvider, GuestCaptcha } from "@churchapps/apphelper/donations";
 import type { ChargeContext, MemberEntryHandle, PaymentGateway, PaymentProvider } from "@churchapps/apphelper/donations";
-import { formatMoney, type RegistrationPayment, type RegistrationResult } from "./useEventRegistration";
+import type { RegistrationPayment, RegistrationResult } from "./registrationApi";
+import { formatMoney, type AppliedCoupon } from "./registrationPricing";
 
 interface SavedMethod {
   id: string;
@@ -16,7 +17,7 @@ interface SavedMethod {
   customerId?: string;
 }
 
-interface Props {
+export interface RegistrationPaymentProps {
   churchId: string;
   personId?: string;
   personEmail?: string;
@@ -25,17 +26,18 @@ interface Props {
   currency?: string;
   summaryLines: { label: string; amount: number }[];
   subtotal: number;
-  discountAmount: number;
-  couponCode: string;
-  setCouponCode: (v: string) => void;
-  appliedCoupon: { code: string; discountType: string; value: number } | null;
-  couponError: string;
-  applyCoupon: () => void;
-  removeCoupon: () => void;
+  coupon?: {
+    code: string;
+    setCode: (value: string) => void;
+    applied: AppliedCoupon | null;
+    discount: number;
+    error: string;
+    apply: () => void;
+    remove: () => void;
+  };
   onPay: (payment: RegistrationPayment) => Promise<RegistrationResult | null>;
   onFinalized: (result: RegistrationResult | null) => void;
   onBack: () => void;
-  hideCoupon?: boolean;
   // Churches with no online giving: register now with a balance due, paid to the church later.
   onPayLater?: () => Promise<RegistrationResult | null>;
   // The event also offers pay later beside online payment.
@@ -204,8 +206,8 @@ const PaymentEntry: React.FC<{
   );
 };
 
-export const RegistrationPaymentForm: React.FC<Props> = (props) => {
-  const { churchId, personId, amount, summaryLines, subtotal, discountAmount, appliedCoupon } = props;
+export const RegistrationPaymentForm: React.FC<RegistrationPaymentProps> = (props) => {
+  const { churchId, personId, amount, summaryLines, subtotal, coupon } = props;
   const chargeAmount = props.dueNow ?? amount;
   const [gateway, setGateway] = useState<PaymentGateway | null>(null);
   const [savedMethods, setSavedMethods] = useState<SavedMethod[]>([]);
@@ -257,6 +259,22 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
 
   const provider = useMemo(() => (gateway ? getPaymentProvider(gateway.provider) : null), [gateway]);
 
+  const paymentEntry = !loading && !loadError && gateway && provider && (
+    <PaymentEntry
+      provider={provider}
+      gateway={gateway}
+      churchId={churchId}
+      personId={personId}
+      personEmail={props.personEmail}
+      personName={props.personName}
+      amount={chargeAmount}
+      currency={props.currency}
+      savedMethods={savedMethods}
+      onPay={props.onPay}
+      onFinalized={props.onFinalized}
+    />
+  );
+
   const summary = (
     <Box sx={{ mb: 2 }}>
       <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>{Locale.label("registration.payment.orderSummary")}</Typography>
@@ -267,10 +285,10 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
             <Typography variant="body2">{formatMoney(l.amount, displayCurrency)}</Typography>
           </Box>
         ))}
-        {appliedCoupon && (
+        {coupon?.applied && (
           <Box sx={{ display: "flex", justifyContent: "space-between", color: "success.main" }}>
-            <Typography variant="body2">{Locale.label("registration.payment.discount")} ({appliedCoupon.code})</Typography>
-            <Typography variant="body2">-{formatMoney(discountAmount, displayCurrency)}</Typography>
+            <Typography variant="body2">{Locale.label("registration.payment.discount")} ({coupon.applied.code})</Typography>
+            <Typography variant="body2">-{formatMoney(coupon.discount, displayCurrency)}</Typography>
           </Box>
         )}
         <Divider sx={{ my: 0.5 }} />
@@ -294,29 +312,29 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
     </Box>
   );
 
-  const couponField = (
+  const couponField = coupon && (
     <Box sx={{ mb: 2 }}>
-      {appliedCoupon ? (
+      {coupon.applied ? (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Typography variant="body2" sx={{ color: "success.main" }}>
-            {Locale.label("registration.coupon.applied").replace("{}", appliedCoupon.code)}
+            {Locale.label("registration.coupon.applied").replace("{}", coupon.applied.code)}
           </Typography>
-          <Button size="small" onClick={props.removeCoupon}>{Locale.label("registration.coupon.remove")}</Button>
+          <Button size="small" onClick={coupon.remove}>{Locale.label("registration.coupon.remove")}</Button>
         </Box>
       ) : (
         <Box sx={{ display: "flex", gap: 1 }}>
           <TextField
             size="small"
             label={Locale.label("registration.coupon.label")}
-            value={props.couponCode}
-            onChange={(e) => props.setCouponCode(e.target.value)}
+            value={coupon.code}
+            onChange={(e) => coupon.setCode(e.target.value)}
             data-testid="reg-coupon-input"
             fullWidth
           />
-          <Button variant="outlined" onClick={props.applyCoupon} data-testid="reg-coupon-apply">{Locale.label("registration.coupon.apply")}</Button>
+          <Button variant="outlined" onClick={coupon.apply} data-testid="reg-coupon-apply">{Locale.label("registration.coupon.apply")}</Button>
         </Box>
       )}
-      {props.couponError && <Typography variant="caption" sx={{ color: "error.main" }}>{props.couponError}</Typography>}
+      {coupon.error && <Typography variant="caption" sx={{ color: "error.main" }}>{coupon.error}</Typography>}
     </Box>
   );
 
@@ -324,7 +342,7 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
     <Box>
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 2 }}>{Locale.label("registration.payment.title")}</Typography>
       {summary}
-      {!props.hideCoupon && couponField}
+      {couponField}
       {loading && <Box sx={{ textAlign: "center", py: 3 }}><CircularProgress size={28} /></Box>}
       {!loading && loadError && <Alert severity="error">{loadError}</Alert>}
       {!loading && !loadError && !gateway && (
@@ -346,39 +364,9 @@ export const RegistrationPaymentForm: React.FC<Props> = (props) => {
           )}
         </Box>
       )}
-      {!loading && !loadError && gateway && provider && (
-        provider.MemberWrapper ? (
-          <provider.MemberWrapper gateway={gateway}>
-            <PaymentEntry
-              provider={provider}
-              gateway={gateway}
-              churchId={churchId}
-              personId={personId}
-              personEmail={props.personEmail}
-              personName={props.personName}
-              amount={chargeAmount}
-              currency={props.currency}
-              savedMethods={savedMethods}
-              onPay={props.onPay}
-              onFinalized={props.onFinalized}
-            />
-          </provider.MemberWrapper>
-        ) : (
-          <PaymentEntry
-            provider={provider}
-            gateway={gateway}
-            churchId={churchId}
-            personId={personId}
-            personEmail={props.personEmail}
-            personName={props.personName}
-            amount={chargeAmount}
-            currency={props.currency}
-            savedMethods={savedMethods}
-            onPay={props.onPay}
-            onFinalized={props.onFinalized}
-          />
-        )
-      )}
+      {paymentEntry && provider?.MemberWrapper && gateway
+        ? <provider.MemberWrapper gateway={gateway}>{paymentEntry}</provider.MemberWrapper>
+        : paymentEntry}
       {!loading && !loadError && gateway && props.allowPayLater && props.onPayLater && (
         <Box sx={{ mt: 2 }}>
           <Divider sx={{ mb: 2 }} />

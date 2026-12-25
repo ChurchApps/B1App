@@ -1,20 +1,16 @@
 "use client";
 
-import React, { useContext, useEffect, useRef, useState } from "react";
-import UserContext from "@/context/UserContext";
+import { useEffect, useState } from "react";
 import { Box, Icon } from "@mui/material";
 import { Locale, ConversationStore } from "@churchapps/apphelper";
 import { DateHelper, type ConversationInterface, type MessageInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
-import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
-import { ChatHelper } from "@/helpers/ChatHelper";
-import { ChatConfigHelper } from "@/helpers/ChatConfigHelper";
-import { StreamingServiceHelper } from "@/helpers/StreamingServiceHelper";
-import { StreamChatManager } from "@/helpers/StreamChatManager";
-import type { ChatStateInterface, StreamConfigInterface, StreamingServiceExtendedInterface, StreamingTabInterface } from "@/helpers";
+import { streamTabUrl, TAB_SANDBOX } from "@/components/video/streamTabs";
+import type { StreamingTabInterface } from "@/helpers/interfaces";
+import { useLiveStream } from "@/components/video/useLiveStream";
+import { useCountdown } from "@/components/video/useCountdown";
 import { VideoContainer } from "@/components/video/VideoContainer";
 import { Chat } from "@/components/video/chat/Chat";
-import { HostChat } from "@/components/video/chat/host";
 import { mobileTheme } from "../mobileTheme";
 import { BackVerb, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, StatusBadge, TextLink, useSliceView } from "../kit";
 
@@ -23,13 +19,6 @@ interface Props {
 }
 
 const tc = mobileTheme.colors;
-const TAB_SANDBOX = "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox";
-
-const tabUrl = (tab: StreamingTabInterface) => {
-  let url = tab.url || "";
-  if (tab.type === "page" && !url.startsWith("http") && !url.startsWith("/stream")) url = EnvironmentHelper.Common.ContentRoot + "/" + url;
-  return /^https?:\/\//i.test(url) || url.startsWith("/stream") ? url : "";
-};
 
 const formatStart = (date: Date) => {
   const d = date.toLocaleDateString(DateHelper.locale, { weekday: "long", month: "short", day: "numeric" });
@@ -37,7 +26,8 @@ const formatStart = (date: Date) => {
   return `${d}, ${t}`;
 };
 
-const startsIn = (ms: number) => {
+const StartsIn = ({ target }: { target: Date }) => {
+  const ms = useCountdown(target, 30000);
   const days = Math.floor(ms / 86400000);
   const hours = Math.floor((ms % 86400000) / 3600000);
   const minutes = Math.max(1, Math.floor((ms % 3600000) / 60000));
@@ -60,84 +50,15 @@ const ChatTeaser = ({ conversationId }: { conversationId: string }) => {
 };
 
 export const StreamPage = ({ config }: Props) => {
-  const keyName = config?.church?.subDomain;
   const [view, setView] = useSliceView();
-  const [streamConfig, setStreamConfig] = useState<StreamConfigInterface | null>(null);
-  const [chatState, setChatState] = useState<ChatStateInterface | null>(null);
-  const [currentService, setCurrentService] = useState<StreamingServiceExtendedInterface | null>(null);
-  const [chatReady, setChatReady] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
-  const joinedServiceIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!keyName) return;
-    StreamChatManager.initUser();
-    setChatState({ ...ChatHelper.current });
-    const stopTimer = StreamingServiceHelper.initTimer((cs) => { setCurrentService(cs); });
-    const loadData = async () => {
-      const response = await fetch(`${EnvironmentHelper.Common.ContentApi}/preview/data/${keyName}`);
-      if (!response.ok) throw new Error("Stream config request failed: " + response.status);
-      const result: StreamConfigInterface = await response.json();
-      StreamingServiceHelper.updateServiceTimes(result);
-      result.keyName = keyName;
-      ChatConfigHelper.current = result;
-      setStreamConfig(result);
-      await StreamChatManager.initStream();
-      setChatReady(true);
-    };
-    loadData().catch((error) => console.error("Failed to load stream config:", error));
-    return () => {
-      stopTimer();
-      const main = ChatHelper.current.mainConversation;
-      const host = ChatHelper.current.hostConversation;
-      if (main) StreamChatManager.leaveRoom(main);
-      if (host) StreamChatManager.leaveRoom(host);
-      ChatHelper.current.mainConversation = null;
-      ChatHelper.current.hostConversation = null;
-      joinedServiceIdRef.current = null;
-    };
-  }, [keyName]);
-
-  useEffect(() => {
-    if (!(currentService && streamConfig && chatReady)) return;
-    if (joinedServiceIdRef.current === currentService.id) return;
-    joinedServiceIdRef.current = currentService.id || null;
-    (async () => {
-      await StreamChatManager.joinMainRoom(ChatConfigHelper.current.churchId || "", currentService);
-      await StreamChatManager.checkHost(streamConfig, currentService.id || "");
-      setChatState({ ...ChatHelper.current });
-    })().catch((error) => console.error("Failed to join stream chat:", error));
-  }, [currentService, chatReady, streamConfig]);
-
-  const context = useContext(UserContext);
-  useEffect(() => {
-    if (!context?.user || !StreamChatManager.syncSignedInUser()) return;
-    setChatState({ ...ChatHelper.current });
-    // Rooms joined before the session loaded skipped host chat.
-    if (streamConfig && currentService && joinedServiceIdRef.current === currentService.id && !ChatHelper.current.hostConversation) {
-      StreamChatManager.checkHost(streamConfig, currentService.id || "")
-        .then(() => setChatState({ ...ChatHelper.current }))
-        .catch((error) => console.error("Failed to join host chat:", error));
-    }
-  }, [context?.user, context?.userChurch]);
-
-  useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 30 * 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const start = currentService?.localStartTime;
-  const end = currentService?.localEndTime;
-  const isLive = !!(now && start && end && now >= start.getTime() && now <= end.getTime());
-  const countdownMs = currentService?.localCountdownTime && now ? currentService.localCountdownTime.getTime() - now : null;
-  // Same rule as the website player: the video frame appears an hour before the service.
-  const showPlayer = !!currentService && (countdownMs === null || countdownMs <= 3600 * 1000);
+  const { streamConfig, timing, chatState } = useLiveStream(config?.church?.subDomain, true);
+  const { currentService, showPlayer, phase } = timing;
+  const isLive = phase === "playing";
+  const countdown = currentService?.localCountdownTime;
   const serviceTitle = currentService?.label || currentService?.sermon?.title || "";
 
   const title = Locale.label("mobile.screenTitles.stream");
   const tabs = streamConfig?.tabs || [];
-  const user = chatState?.user ?? ChatHelper.current.user;
 
   const media = (
     <Box sx={{ px: { xs: "12px", md: 0 }, pb: "16px" }}>
@@ -156,11 +77,11 @@ export const StreamPage = ({ config }: Props) => {
         "& #noVideoContent > h3:only-child": { p: "16px 18px", fontSize: 18, lineHeight: "24px" }
       }}>
         {showPlayer
-          ? <VideoContainer overlayContent={false} currentService={currentService} embedded={true} />
+          ? <VideoContainer timing={timing} embedded logo={config.appearance?.logoDark} />
           : (
             <Box sx={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: "4px", p: "16px 18px" }}>
               <Box component="span" sx={{ fontSize: 11, lineHeight: "16px", fontWeight: 650, letterSpacing: "0.09em", textTransform: "uppercase", opacity: 0.8 }}>
-                {countdownMs !== null && countdownMs > 0 ? startsIn(countdownMs) : Locale.label("mobile.stream.offlineBody")}
+                {countdown ? <StartsIn target={countdown} /> : Locale.label("mobile.stream.offlineBody")}
               </Box>
               <Box component="span" sx={{ fontSize: 22, lineHeight: "27px", fontWeight: 650, letterSpacing: "-0.01em" }}>
                 {serviceTitle || Locale.label("mobile.stream.offlineTitle")}
@@ -181,24 +102,21 @@ export const StreamPage = ({ config }: Props) => {
             : <StatusBadge tone="neu">{Locale.label("mobile.stream.offline")}</StatusBadge>}
         </Box>
       )}
-      lede={!isLive && currentService?.localCountdownTime && countdownMs !== null && countdownMs > 0
-        ? Locale.label("mobile.stream.nextStream").replace("{}", formatStart(currentService.localCountdownTime))
+      lede={phase === "countdown" && countdown
+        ? Locale.label("mobile.stream.nextStream").replace("{}", formatStart(countdown))
         : undefined}
     />
   );
 
   const renderFull = (tab: StreamingTabInterface) => {
-    if (tab.type === "chat") {
-      return chatState?.mainConversation
-        ? <Chat conversation={chatState.mainConversation} user={user} visible={true} enableAttendance={true} embedded={true} />
+    if (tab.type === "chat" || tab.type === "hostchat") {
+      const host = tab.type === "hostchat";
+      const conversation = host ? chatState.hostConversation : chatState.mainConversation;
+      return conversation
+        ? <Chat chatState={chatState} visible embedded host={host} />
         : <QuietEmpty>{Locale.label("mobile.stream.chatClosed")}</QuietEmpty>;
     }
-    if (tab.type === "hostchat") {
-      return chatState?.hostConversation
-        ? <HostChat conversation={chatState.hostConversation} user={user} visible={true} />
-        : <QuietEmpty>{Locale.label("mobile.stream.chatClosed")}</QuietEmpty>;
-    }
-    const src = tabUrl(tab);
+    const src = streamTabUrl(tab, true);
     return src
       ? <Box component="iframe" src={src} title={tab.text} sandbox={TAB_SANDBOX} sx={{ display: "block", width: "100%", height: "70vh", border: 0, borderRadius: "6px" }} />
       : null;
@@ -228,7 +146,7 @@ export const StreamPage = ({ config }: Props) => {
   }
 
   const chatTabs = tabs.map((t, i) => ({ t, i })).filter(({ t }) => t.type === "chat" || t.type === "hostchat");
-  const otherTabs = tabs.map((t, i) => ({ t, i })).filter(({ t }) => t.type !== "chat" && t.type !== "hostchat" && tabUrl(t));
+  const otherTabs = tabs.map((t, i) => ({ t, i })).filter(({ t }) => t.type !== "chat" && t.type !== "hostchat" && streamTabUrl(t, true));
 
   return (
     <Box>
@@ -237,7 +155,7 @@ export const StreamPage = ({ config }: Props) => {
       {(chatTabs.length > 0 || otherTabs.length > 0) && (
         <Plate>
           {chatTabs.map(({ t, i }) => {
-            const conversation = t.type === "chat" ? chatState?.mainConversation : chatState?.hostConversation;
+            const conversation = t.type === "chat" ? chatState.mainConversation : chatState.hostConversation;
             return (
               <PlateSection
                 key={i}

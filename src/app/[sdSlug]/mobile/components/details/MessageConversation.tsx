@@ -3,17 +3,15 @@
 import React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Menu, MenuItem, Popover, Snackbar, TextField, Typography } from "@mui/material";
+import { Box, CircularProgress, IconButton, Popover, Snackbar, TextField, Typography } from "@mui/material";
 import SendIcon from "@mui/icons-material/Send";
 import PersonAddAlt1Icon from "@mui/icons-material/PersonAddAlt1";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
-import EditIcon from "@mui/icons-material/Edit";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import EmojiEmotionsOutlinedIcon from "@mui/icons-material/EmojiEmotionsOutlined";
 import { Emojis } from "@/components/video/chat";
-import { ApiHelper, Locale, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, SocketHelper, UserHelper } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ConversationInterface, type MessageInterface, type PersonInterface } from "@churchapps/helpers";
+import type { ConversationInterface, MessageInterface, PersonInterface, PrivateMessageInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
 import { mobileTheme } from "../mobileTheme";
@@ -21,18 +19,14 @@ import { PersonAvatar, QuietEmpty, TextLink } from "../kit";
 import { enterSends, formatMessageTime } from "../util";
 import { useKeyboardViewport } from "../../hooks/useKeyboardViewport";
 import { useFormattingShortcuts } from "../FormattingPopup";
-import { MarkdownMessage } from "../MarkdownMessage";
+import { ChatMessageContent } from "../MarkdownMessage";
+import { useMessageActions } from "../useMessageActions";
+import { useConversationRoom } from "../../hooks/useConversationRoom";
+import { apiGetList } from "@/helpers/apiGetList";
 
 interface Props {
   id: string;
   config: ConfigurationInterface;
-}
-
-interface PrivateMessageRow {
-  id?: string;
-  conversationId?: string;
-  fromPersonId?: string;
-  toPersonId?: string;
 }
 
 interface PersonWithDM extends PersonInterface {
@@ -52,9 +46,6 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
   const [sending, setSending] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [snack, setSnack] = React.useState<string | null>(null);
-  const [editingId, setEditingId] = React.useState<string | null>(null);
-  const [menuAnchor, setMenuAnchor] = React.useState<{ el: HTMLElement; message: MessageInterface } | null>(null);
-  const [confirmDelete, setConfirmDelete] = React.useState<MessageInterface | null>(null);
   const [emojiAnchor, setEmojiAnchor] = React.useState<HTMLElement | null>(null);
   const keyboardViewport = useKeyboardViewport();
   const keyboardHeight = keyboardViewport?.height;
@@ -69,19 +60,10 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
   const { data: personData } = useQuery<PersonWithDM | null>({
     queryKey: ["community-person", id],
     queryFn: async () => {
-      try {
-        const p = await ApiHelper.get("/people/" + id, "MembershipApi");
-        if (p) return p as PersonWithDM;
-      } catch {
-
-      }
-      try {
-        const people = await ApiHelper.get("/people/basic?ids=" + id, "MembershipApi");
-        if (Array.isArray(people) && people.length > 0) return people[0] as PersonWithDM;
-      } catch {
-
-      }
-      return null;
+      const person = await ApiHelper.get("/people/" + id, "MembershipApi").catch(() => null);
+      if (person) return person;
+      const people = await apiGetList<PersonWithDM>("/people/basic?ids=" + id, "MembershipApi").catch(() => []);
+      return people[0] ?? null;
     },
     enabled: !!id
   });
@@ -93,7 +75,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
   const { data: existingConvId } = useQuery<string | null>({
     queryKey: ["private-message-conv", myPersonId, id],
     queryFn: async () => {
-      const match: PrivateMessageRow = await ApiHelper.get(`/privateMessages/existing/${id}`, "MessagingApi");
+      const match: PrivateMessageInterface = await ApiHelper.get(`/privateMessages/existing/${id}`, "MessagingApi");
       return match?.conversationId ?? null;
     },
     enabled: !!id && !!myPersonId,
@@ -111,8 +93,6 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     if (keyboardHeight) scrollToBottom();
   }, [keyboardHeight, scrollToBottom]);
 
-  const peopleCache = React.useRef<Map<string, PersonInterface>>(new Map());
-
   React.useEffect(() => {
     if (existingConvId && !conversationId) setConversationId(existingConvId);
   }, [existingConvId, conversationId]);
@@ -120,42 +100,22 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
   // Realtime split: always listen for alerts-room events; conditionally join conversation room once known.
   const queryClient = useQueryClient();
 
+  const refreshThread = React.useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: ["private-message-conv", myPersonId, id] });
+    if (conversationId) queryClient.invalidateQueries({ queryKey: ["mobile-message-conversation", conversationId] });
+  }, [queryClient, myPersonId, id, conversationId]);
+
   React.useEffect(() => {
     const handlerId = "MessageConversation-alerts";
-    const refreshExisting = () => {
-      queryClient.invalidateQueries({ queryKey: ["private-message-conv", myPersonId, id] });
-      if (conversationId) {
-        queryClient.invalidateQueries({ queryKey: ["mobile-message-conversation", conversationId] });
-      }
-    };
-    SocketHelper.addHandler("privateMessage", handlerId + "-pm", refreshExisting);
-    SocketHelper.addHandler("privateRoomAdded", handlerId + "-room", refreshExisting);
+    SocketHelper.addHandler("privateMessage", handlerId + "-pm", refreshThread);
+    SocketHelper.addHandler("privateRoomAdded", handlerId + "-room", refreshThread);
     return () => {
       SocketHelper.removeHandler(handlerId + "-pm");
       SocketHelper.removeHandler(handlerId + "-room");
     };
-  }, [queryClient, myPersonId, id, conversationId]);
+  }, [refreshThread]);
 
-  React.useEffect(() => {
-    if (!conversationId) return;
-    const churchId = UserHelper.currentUserChurch?.church?.id;
-    if (churchId) SubscriptionManager.joinRoom(conversationId, churchId, myPersonId).catch(() => { /* ignore */ });
-
-    const handlerId = `MessageConversation-${conversationId}`;
-    const onEvent = () => {
-      queryClient.invalidateQueries({ queryKey: ["mobile-message-conversation", conversationId] });
-      // Re-hit existing/:personId so a message arriving while the thread is open is marked read.
-      queryClient.invalidateQueries({ queryKey: ["private-message-conv", myPersonId, id] });
-    };
-    SocketHelper.addHandler("message", handlerId + "-msg", onEvent);
-    SocketHelper.addHandler("deleteMessage", handlerId + "-del", onEvent);
-
-    return () => {
-      SocketHelper.removeHandler(handlerId + "-msg");
-      SocketHelper.removeHandler(handlerId + "-del");
-      if (churchId) SubscriptionManager.leaveRoom(conversationId, churchId).catch(() => { /* ignore */ });
-    };
-  }, [conversationId, myPersonId, id, queryClient]);
+  useConversationRoom(conversationId, myPersonId, refreshThread);
 
   const {
     data: serverMessages,
@@ -163,39 +123,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     refetch: refetchMessages
   } = useQuery<MessageInterface[]>({
     queryKey: ["mobile-message-conversation", conversationId],
-    queryFn: async () => {
-      if (!conversationId) return [];
-      const data: MessageInterface[] = await ApiHelper.get(
-        "/messages/conversation/" + conversationId,
-        "MessagingApi"
-      );
-      if (!Array.isArray(data) || data.length === 0) return [];
-      try {
-        const personIds = Array.from(
-          new Set(
-            data
-              .map((m) => m.personId)
-              .filter((pid): pid is string => !!pid)
-          )
-        );
-        const missing = personIds.filter((pid) => !peopleCache.current.has(pid));
-        if (missing.length > 0) {
-          const people: PersonInterface[] = await ApiHelper.get(
-            "/people/basic?ids=" + missing.join(","),
-            "MembershipApi"
-          );
-          if (Array.isArray(people)) {
-            people.forEach((p) => { if (p.id) peopleCache.current.set(p.id, p); });
-          }
-        }
-        data.forEach((m) => {
-          if (m.personId) m.person = peopleCache.current.get(m.personId);
-        });
-      } catch {
-
-      }
-      return data;
-    },
+    queryFn: () => conversationId ? apiGetList<MessageInterface>("/messages/conversation/" + conversationId, "MessagingApi") : [],
     enabled: !!conversationId,
 
     refetchInterval: () =>
@@ -219,20 +147,19 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     return [...serverMessages, ...pending];
   }, [conversationId, myPersonId, serverMessages, pending]);
 
-  const loadMessages = React.useCallback(async () => {
-    await refetchMessages();
-  }, [refetchMessages]);
+  const { editingId, editMessage, cancelEdit, actionHandlers, actions } = useMessageActions({
+    scope: "details",
+    personId: myPersonId,
+    setDraft: setText,
+    refresh: refetchMessages,
+    setError
+  });
 
   React.useEffect(() => {
-    if (messages && messages.length > 0) {
-
-      requestAnimationFrame(() => scrollToBottom());
-    }
+    if (messages?.length) requestAnimationFrame(scrollToBottom);
   }, [messages, scrollToBottom]);
 
-  const createConversationAndSend = async (content: string) => {
-    if (!myPersonId) return;
-
+  const createConversation = async () => {
     const convParams = [
       {
         allowAnonymousPosts: false,
@@ -246,7 +173,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     const newConvId: string | undefined = convData?.[0]?.id;
     if (!newConvId) throw new Error(Locale.label("mobile.details.couldNotCreateConversation"));
 
-    const pmData: PrivateMessageRow[] = await ApiHelper.post(
+    const pmData: PrivateMessageInterface[] = await ApiHelper.post(
       "/privateMessages",
       [{ fromPersonId: myPersonId, toPersonId: id, conversationId: newConvId }],
       "MessagingApi"
@@ -255,13 +182,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     const convId: string = pmData?.[0]?.conversationId || newConvId;
 
     setConversationId(convId);
-
-    await ApiHelper.post(
-      "/messages",
-      [{ conversationId: convId, content, displayName: myDisplayName }],
-      "MessagingApi"
-    );
-    await loadMessages();
+    return convId;
   };
 
   const handleSend = async () => {
@@ -275,20 +196,13 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     setError(null);
 
     if (editingId) {
-      const idToEdit = editingId;
-      setText("");
-      setEditingId(null);
+      cancelEdit();
       try {
-        await ApiHelper.post(
-          "/messages",
-          [{ id: idToEdit, conversationId, content, displayName: myDisplayName }],
-          "MessagingApi"
-        );
-        await loadMessages();
+        await ApiHelper.post("/messages", [{ id: editingId, conversationId, content, displayName: myDisplayName }], "MessagingApi");
+        await refetchMessages();
       } catch {
         setError(Locale.label("mobile.details.messageFailed"));
-        setEditingId(idToEdit);
-        setText(content);
+        editMessage({ id: editingId, content });
       } finally {
         setSending(false);
       }
@@ -302,21 +216,14 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
       displayName: myDisplayName,
       personId: myPersonId,
       timeSent: new Date()
-    } as MessageInterface;
+    };
     setPending((prev) => [...prev, optimistic]);
     setText("");
 
     try {
-      if (conversationId) {
-        await ApiHelper.post(
-          "/messages",
-          [{ conversationId, content, displayName: myDisplayName }],
-          "MessagingApi"
-        );
-        await loadMessages();
-      } else {
-        await createConversationAndSend(content);
-      }
+      const thread = conversationId || await createConversation();
+      await ApiHelper.post("/messages", [{ conversationId: thread, content, displayName: myDisplayName }], "MessagingApi");
+      await refetchMessages();
     } catch (e) {
       const reason = (e as Error)?.message;
       if (reason === "ageRestricted") setError(Locale.label("mobile.details.messageBlockedAge"));
@@ -336,54 +243,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     requestAnimationFrame(() => inputRef.current?.focus());
   };
 
-  const handleStartEdit = (m: MessageInterface) => {
-    setEditingId(m.id || null);
-    setText(m.content || "");
-    setMenuAnchor(null);
-  };
-
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setText("");
-  };
-
-  const handleRequestDelete = (m: MessageInterface) => {
-    setConfirmDelete(m);
-    setMenuAnchor(null);
-  };
-
-  const handleConfirmDelete = async () => {
-    const m = confirmDelete;
-    setConfirmDelete(null);
-    if (!m?.id) return;
-    try {
-      await ApiHelper.delete("/messages/" + m.id, "MessagingApi");
-      if (editingId === m.id) {
-        setEditingId(null);
-        setText("");
-      }
-      await loadMessages();
-    } catch {
-      setError(Locale.label("mobile.details.deleteFailed"));
-    }
-  };
-
   const name = person?.name?.display || Locale.label("mobile.details.conversation");
-
-  // Image links show as images under the text; other URLs stay inline and autolink.
-  const renderMessageContent = (content: string) => {
-    const imageRegex = /https?:\/\/\S+\.(jpg|jpeg|png|gif|webp|svg)(\?\S*)?/gi;
-    const imageMatches = content.match(imageRegex);
-    const textWithoutImages = content.replace(imageRegex, "").trim();
-    return (
-      <>
-        {textWithoutImages && <MarkdownMessage text={textWithoutImages} />}
-        {imageMatches?.map((url, i) => (
-          <Box key={i} component="img" src={url} alt="" sx={{ maxWidth: "100%", borderRadius: "8px", mt: textWithoutImages || i > 0 ? 0.5 : 0, display: "block" }} />
-        ))}
-      </>
-    );
-  };
 
   const renderBubble = (m: MessageInterface, index: number) => {
     const mine = m.personId === myPersonId;
@@ -399,7 +259,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
           <IconButton
             size="small"
             aria-label={Locale.label("mobile.details.messageActions")}
-            onClick={(e) => setMenuAnchor({ el: e.currentTarget, message: m })}
+            {...actionHandlers(m)}
             sx={{ color: tc.textSecondary, p: "4px" }}
           >
             <MoreVertIcon sx={{ fontSize: 18 }} />
@@ -422,7 +282,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
               "& a": { color: "inherit", textDecoration: "underline", wordBreak: "break-all", overflowWrap: "anywhere" }
             }}
           >
-            {renderMessageContent(m.content || "")}
+            <ChatMessageContent text={m.content || ""} />
           </Box>
           <Typography data-testid="message-time" sx={{ fontSize: 12, color: tc.textSecondary, mt: "2px" }}>{formatMessageTime(m.timeSent)}</Typography>
         </Box>
@@ -484,7 +344,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
       {editingId && (
         <Box sx={{ flexShrink: 0, bgcolor: tc.surface, borderTop: `1px solid ${tc.border}`, px: "16px", py: "8px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
           <Typography sx={{ fontSize: 13.5, color: tc.textSecondary, fontWeight: 600 }}>{Locale.label("mobile.details.editingMessage")}</Typography>
-          <TextLink onClick={handleCancelEdit}>{Locale.label("mobile.details.cancel")}</TextLink>
+          <TextLink onClick={cancelEdit}>{Locale.label("mobile.details.cancel")}</TextLink>
         </Box>
       )}
 
@@ -578,39 +438,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
         <Emojis selectedFunction={handleInsertEmoji} />
       </Popover>
 
-      <Menu
-        anchorEl={menuAnchor?.el || null}
-        open={!!menuAnchor}
-        onClose={() => setMenuAnchor(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-        transformOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MenuItem onClick={() => menuAnchor && handleStartEdit(menuAnchor.message)}>
-          <EditIcon sx={{ fontSize: 18, mr: 1, color: tc.textSecondary }} />
-          {Locale.label("mobile.details.edit")}
-        </MenuItem>
-        <MenuItem onClick={() => menuAnchor && handleRequestDelete(menuAnchor.message)}>
-          <DeleteOutlineIcon sx={{ fontSize: 18, mr: 1, color: tc.textSecondary }} />
-          {Locale.label("mobile.details.delete")}
-        </MenuItem>
-      </Menu>
-
-      <Dialog open={!!confirmDelete} onClose={() => setConfirmDelete(null)}>
-        <DialogTitle>{Locale.label("mobile.details.confirmDeleteTitle")}</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            {Locale.label("mobile.details.confirmDeleteMessage")}
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmDelete(null)}>
-            {Locale.label("mobile.details.cancel")}
-          </Button>
-          <Button onClick={handleConfirmDelete} color="error" autoFocus>
-            {Locale.label("mobile.details.delete")}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      {actions}
 
       <Snackbar
         open={!!error}

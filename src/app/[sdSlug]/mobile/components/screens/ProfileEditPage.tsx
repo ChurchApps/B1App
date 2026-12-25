@@ -19,7 +19,6 @@ import {
   MenuItem,
   Select,
   Snackbar,
-  Switch,
   TextField,
   Typography
 } from "@mui/material";
@@ -27,61 +26,29 @@ import type { SelectChangeEvent } from "@mui/material";
 import PhotoCameraOutlinedIcon from "@mui/icons-material/PhotoCameraOutlined";
 import { ApiHelper, Locale, PersonHelper, UserHelper } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { GroupInterface, PersonInterface, TaskInterface, VisibilityPreferenceInterface } from "@churchapps/helpers";
+import type { GroupInterface, PersonInterface, TaskInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { parseTitleOptions } from "@/helpers/TitleOptions";
+import { useMyProfile } from "../../helpers/myRecords";
 import { canEditHouseholdMember } from "@/helpers/HouseholdEdit";
 import UserContext from "@/context/UserContext";
 import { mobileTheme } from "../mobileTheme";
 import { Eyebrow, KeyValues, PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, Sheet, SignInPrompt, StatusBadge, TextLink } from "../kit";
+import { ProfileAccount } from "../profile/ProfileAccount";
+import { ProfilePrivacy } from "../profile/ProfilePrivacy";
+import { fieldLabelKeys, fieldStack, readField, writeField, type ProfileField, type Notify } from "../profile/profileFields";
 import { householdRoleLabel } from "@/helpers/valueLabels";
 
 interface Props {
   config?: ConfigurationInterface;
 }
 
-type SheetKey = "name" | "contact" | "household" | "account" | "privacy";
-type VisibilityScope = "everyone" | "members" | "groups" | "leaders" | "staff";
-
-const scopeLabelKeys: Record<VisibilityScope, string> = {
-  everyone: "mobile.screens.everyone",
-  members: "mobile.screens.membersOnly",
-  groups: "mobile.screens.myGroupsOnly",
-  leaders: "mobile.screens.leadersOnly",
-  staff: "mobile.screens.staffOnly"
-};
-
-const scopeDescKeys: Record<VisibilityScope, string> = {
-  everyone: "mobile.profileEdit.everyoneDesc",
-  members: "mobile.profileEdit.membersDesc",
-  groups: "mobile.profileEdit.groupsDesc",
-  leaders: "mobile.profileEdit.leadersDesc",
-  staff: "mobile.profileEdit.staffDesc"
-};
+type SheetKey = "name" | "contact" | "household";
 
 // PersonHelper only recognizes PNG data URLs; the cropper produces JPEG.
 const photoSrc = (p: PersonInterface) => (p.photo ? (p.photo.startsWith("data:") ? p.photo : PersonHelper.getPhotoUrl(p)) : undefined);
 
 const HOUSEHOLD_ROLES = ["Head", "Spouse", "Child", "Other"];
-
-const fieldLabelKeys: Record<string, string> = {
-  "name.prefix": "checkin.guestRegister.personTitle",
-  "name.first": "person.firstName",
-  "name.middle": "mobile.profileEdit.middleName",
-  "name.last": "person.lastName",
-  photo: "mobile.profileEdit.photo",
-  birthDate: "mobile.profileEdit.birthDate",
-  anniversary: "mobile.profileEdit.anniversary",
-  "contactInfo.email": "person.email",
-  "contactInfo.address1": "mobile.profileEdit.address1",
-  "contactInfo.address2": "mobile.profileEdit.address2",
-  "contactInfo.city": "mobile.profileEdit.city",
-  "contactInfo.state": "mobile.profileEdit.state",
-  "contactInfo.zip": "mobile.profileEdit.zip",
-  "contactInfo.homePhone": "mobile.profileEdit.homePhone",
-  "contactInfo.mobilePhone": "mobile.details.mobilePhone",
-  "contactInfo.workPhone": "mobile.profileEdit.workPhone"
-};
 
 const emptyPerson: PersonInterface = {
   name: { first: "", middle: "", last: "", display: "" },
@@ -101,43 +68,6 @@ const emptyPerson: PersonInterface = {
 // Sent as JSON in the familyMember requested change; staff approval reads the same shape.
 interface PendingFamilyMember { first: string; last: string; prefix: string; mobilePhone: string; email: string; photo: string; householdRole: string }
 const blankFamilyMember = (last = ""): PendingFamilyMember => ({ first: "", last, prefix: "", mobilePhone: "", email: "", photo: "", householdRole: "Other" });
-
-interface HouseholdMember extends PersonInterface {
-  householdRole?: string;
-}
-
-interface PersonWithPrivacy extends PersonInterface {
-  optedOut?: boolean;
-}
-
-const readField = (obj: unknown, key: string): string => {
-  if (!obj) return "";
-  const parts = key.split(".");
-  let v: unknown = obj;
-  for (const p of parts) v = (v as Record<string, unknown> | null | undefined)?.[p];
-  if ((key === "birthDate" || key === "anniversary") && v) {
-    try {
-      return new Date(v as string | Date).toISOString().split("T")[0];
-    } catch {
-      return "";
-    }
-  }
-  return v == null ? "" : String(v);
-};
-
-function writeField<T>(obj: T, key: string, value: string): T {
-  const parts = key.split(".");
-  const clone = (src: Record<string, unknown> | undefined, depth: number): Record<string, unknown> => {
-    const copy = { ...(src || {}) };
-    if (depth === parts.length - 1) {
-      copy[parts[depth]] = value;
-    } else {
-      copy[parts[depth]] = clone(src?.[parts[depth]] as Record<string, unknown> | undefined, depth + 1);
-    }
-    return copy;
-  };
-  return clone(obj as Record<string, unknown>, 0) as T;
-}
 
 const resizePhotoToDataUrl = async (file: File): Promise<string> => new Promise((resolve, reject) => {
   const reader = new FileReader();
@@ -177,8 +107,6 @@ const resizePhotoToDataUrl = async (file: File): Promise<string> => new Promise(
   reader.readAsDataURL(file);
 });
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export const ProfileEditPage = ({ config }: Props) => {
   const tc = mobileTheme.colors;
   const router = useRouter();
@@ -190,11 +118,11 @@ export const ProfileEditPage = ({ config }: Props) => {
   const editingMember = !!requestedMemberId && requestedMemberId !== personId;
 
   const [sheet, setSheet] = useState<SheetKey | null>(null);
-  const [person, setPerson] = useState<PersonWithPrivacy | null>(null);
-  const [initial, setInitial] = useState<PersonWithPrivacy | null>(null);
-  const [modifiedFields, setModifiedFields] = useState<Set<string>>(new Set());
+  const [person, setPerson] = useState<PersonInterface | null>(null);
+  const [initial, setInitial] = useState<PersonInterface | null>(null);
+  const [modifiedFields, setModifiedFields] = useState<Set<ProfileField>>(() => new Set());
   const [pendingFamilyMembers, setPendingFamilyMembers] = useState<PendingFamilyMember[]>([]);
-  const [newMember, setNewMember] = useState<PendingFamilyMember>(blankFamilyMember());
+  const [newMember, setNewMember] = useState<PendingFamilyMember>(() => blankFamilyMember());
   const [saving, setSaving] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [snack, setSnack] = useState<{ open: boolean; msg: string; severity: "success" | "error" | "info" }>({
@@ -202,59 +130,16 @@ export const ProfileEditPage = ({ config }: Props) => {
     msg: "",
     severity: "success"
   });
+  const closeSnack = () => setSnack((previous) => ({ ...previous, open: false }));
+  const notify: Notify = (msg, severity) => setSnack({ open: true, msg, severity });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const familyPhotoInputRef = useRef<HTMLInputElement | null>(null);
-  const [savingPrivacy, setSavingPrivacy] = useState(false);
 
-  const accountUser = UserHelper.user;
-  const [acctFirstName, setAcctFirstName] = useState<string>(accountUser?.firstName || "");
-  const [acctLastName, setAcctLastName] = useState<string>(accountUser?.lastName || "");
-  const [acctNameError, setAcctNameError] = useState<string | null>(null);
-  const [savingAcctName, setSavingAcctName] = useState(false);
-  const [newEmail, setNewEmail] = useState("");
-  const [emailError, setEmailError] = useState<string | null>(null);
-  const [savingEmail, setSavingEmail] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [savingPassword, setSavingPassword] = useState(false);
-
-  const [addressVis, setAddressVis] = useState<VisibilityScope>("members");
-  const [phoneVis, setPhoneVis] = useState<VisibilityScope>("members");
-  const [emailVis, setEmailVis] = useState<VisibilityScope>("members");
-  const [initialVis, setInitialVis] = useState<{ address: VisibilityScope; phone: VisibilityScope; email: VisibilityScope } | null>(null);
-
-  const { data: serverPerson, isLoading: personLoading } = useQuery<PersonWithPrivacy>({
-    queryKey: ["person", personId],
-    queryFn: () => ApiHelper.get("/people/" + personId, "MembershipApi"),
-    enabled: !!personId
-  });
-
-  const householdId = serverPerson?.householdId;
-
-  const {
-    data: household = [],
-    isLoading: householdLoading,
-    isError: householdIsError
-  } = useQuery<HouseholdMember[]>({
-    queryKey: ["household", householdId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/people/household/${householdId}`, "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: !!householdId
-  });
+  const { serverPerson, personLoading, householdId, household, householdLoading, householdIsError } = useMyProfile(personId);
 
   const member = editingMember ? household.find((h) => h.id === requestedMemberId) : undefined;
   const memberEditable = editingMember && canEditHouseholdMember(serverPerson, member);
   const subject = editingMember ? (memberEditable ? member : undefined) : serverPerson;
-
-  const { data: visibilityPrefs } = useQuery<VisibilityPreferenceInterface>({
-    queryKey: ["visibilityPreferences", "my"],
-    queryFn: () => ApiHelper.get("/visibilityPreferences/my", "MembershipApi"),
-    enabled: !!personId
-  });
 
   const churchId = UserHelper.currentUserChurch?.church?.id || config?.church?.id;
 
@@ -282,60 +167,35 @@ export const ProfileEditPage = ({ config }: Props) => {
       setInitial(null);
       return;
     }
-    const merged: PersonWithPrivacy = {
+    const merged: PersonInterface = {
       ...emptyPerson,
       ...subject,
       name: { ...emptyPerson.name, ...(subject.name || {}) },
       contactInfo: { ...emptyPerson.contactInfo, ...(subject.contactInfo || {}) }
     };
     setPerson(merged);
-    setInitial(JSON.parse(JSON.stringify(merged)));
+    setInitial(merged);
     setModifiedFields(new Set());
   }, [personId, subject]);
 
-  useEffect(() => {
-    if (!visibilityPrefs) return;
-    const a = (visibilityPrefs.address as VisibilityScope) || "members";
-    const p = (visibilityPrefs.phoneNumber as VisibilityScope) || "members";
-    const e = (visibilityPrefs.email as VisibilityScope) || "members";
-    setAddressVis(a);
-    setPhoneVis(p);
-    setEmailVis(e);
-    setInitialVis({ address: a, phone: p, email: e });
-  }, [visibilityPrefs]);
-
   const loading = (personLoading || (editingMember && householdLoading)) && !person;
 
-  const setField = useCallback((key: string, value: string) => {
+  const setField = useCallback((key: ProfileField, value: string) => {
     setPerson((prev) => (prev ? writeField(prev, key, value) : prev));
-    setModifiedFields((prev) => {
-      const next = new Set(prev);
-      next.add(key);
-      return next;
-    });
+    setModifiedFields((prev) => new Set(prev).add(key));
   }, []);
 
-  const handlePhotoClick = () => {
-    setPhotoError(null);
-    fileInputRef.current?.click();
-  };
-
-  const handleFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const selectPhoto = async (e: React.ChangeEvent<HTMLInputElement>, apply: (photo: string) => void) => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file || !person) return;
+    if (!file) return;
     if (!file.type.startsWith("image/")) {
       setPhotoError(Locale.label("mobile.profileEdit.selectImageFile"));
       return;
     }
+    setPhotoError(null);
     try {
-      const dataUrl = await resizePhotoToDataUrl(file);
-      setPerson((p) => (p ? { ...p, photo: dataUrl } : p));
-      setModifiedFields((prev) => {
-        const next = new Set(prev);
-        next.add("photo");
-        return next;
-      });
+      apply(await resizePhotoToDataUrl(file));
     } catch (err) {
       setPhotoError((err as Error | undefined)?.message || Locale.label("mobile.screens.couldNotProcessImage"));
     }
@@ -354,31 +214,11 @@ export const ProfileEditPage = ({ config }: Props) => {
     });
   };
 
-  const handleFamilyPhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setPhotoError(Locale.label("mobile.profileEdit.selectImageFile"));
-      return;
-    }
-    try {
-      setPhotoError(null);
-      const photo = await resizePhotoToDataUrl(file);
-      setNewMember((m) => ({ ...m, photo }));
-    } catch (err) {
-      setPhotoError((err as Error | undefined)?.message || Locale.label("mobile.screens.couldNotProcessImage"));
-    }
-  };
-
   const profileChanges = useMemo(() => {
     if (!person) return [];
     const changes: { field: string; label: string; value: string }[] = [];
     modifiedFields.forEach((key) => {
-      const labelKey = fieldLabelKeys[key];
-      if (!labelKey) return;
-      const value = key === "photo" ? person.photo || "" : readField(person, key);
-      changes.push({ field: key, label: Locale.label(labelKey), value });
+      changes.push({ field: key, label: Locale.label(fieldLabelKeys[key]), value: readField(person, key) });
     });
     pendingFamilyMembers.forEach((m) => {
       changes.push({ field: "familyMember", label: Locale.label("mobile.profileEdit.addFamilyMember"), value: JSON.stringify(m) });
@@ -391,7 +231,7 @@ export const ProfileEditPage = ({ config }: Props) => {
   const handleSave = async (): Promise<boolean> => {
     if (!person || !initial) return false;
     if (profileChanges.length === 0) {
-      setSnack({ open: true, msg: Locale.label("mobile.screens.noChangesToSubmit"), severity: "info" });
+      notify(Locale.label("mobile.screens.noChangesToSubmit"), "info");
       return false;
     }
     setSaving(true);
@@ -456,14 +296,10 @@ export const ProfileEditPage = ({ config }: Props) => {
         }
       }
 
-      setInitial(JSON.parse(JSON.stringify(person)));
+      setInitial(person);
       setModifiedFields(new Set());
       setPendingFamilyMembers([]);
-      setSnack({
-        open: true,
-        msg: saveWithApproval ? Locale.label("mobile.screens.changesSubmittedForApproval") : Locale.label("mobile.screens.changesSaved"),
-        severity: "success"
-      });
+      notify(Locale.label(saveWithApproval ? "mobile.screens.changesSubmittedForApproval" : "mobile.screens.changesSaved"), "success");
 
       setTimeout(() => {
         try { router.back(); } catch { }
@@ -471,11 +307,8 @@ export const ProfileEditPage = ({ config }: Props) => {
       return true;
     } catch (err) {
       console.error("Profile save error", err);
-      setSnack({
-        open: true,
-        msg: (err as Error | undefined)?.message || (saveWithApproval ? Locale.label("mobile.screens.unableToSubmitChanges") : Locale.label("mobile.screens.unableToSaveChanges")),
-        severity: "error"
-      });
+      const message = saveWithApproval ? "mobile.screens.unableToSubmitChanges" : "mobile.screens.unableToSaveChanges";
+      notify((err as Error | undefined)?.message || Locale.label(message), "error");
       return false;
     } finally {
       setSaving(false);
@@ -485,7 +318,7 @@ export const ProfileEditPage = ({ config }: Props) => {
   const handleCancel = () => {
     setDiscardOpen(false);
     setSheet(null);
-    if (initial) setPerson(JSON.parse(JSON.stringify(initial)));
+    if (initial) setPerson(initial);
     setModifiedFields(new Set());
     setPendingFamilyMembers([]);
   };
@@ -509,139 +342,6 @@ export const ProfileEditPage = ({ config }: Props) => {
   };
 
   const [discardOpen, setDiscardOpen] = useState(false);
-  const [optedOutLocal, setOptedOutLocal] = useState<boolean>(false);
-  const [initialOptedOut, setInitialOptedOut] = useState<boolean>(false);
-  useEffect(() => {
-    if (person) {
-      setOptedOutLocal(!!person.optedOut);
-      setInitialOptedOut(!!person.optedOut);
-    }
-  }, [person?.optedOut]);
-
-  const handleSaveDisplayName = async () => {
-    setAcctNameError(null);
-    if (!acctFirstName.trim() || !acctLastName.trim()) {
-      setAcctNameError(Locale.label("mobile.profileEdit.nameRequired"));
-      return;
-    }
-    setSavingAcctName(true);
-    try {
-      await ApiHelper.post(
-        "/users/setDisplayName",
-        { firstName: acctFirstName.trim(), lastName: acctLastName.trim() },
-        "MembershipApi"
-      );
-      if (UserHelper.user) {
-        UserHelper.user.firstName = acctFirstName.trim();
-        UserHelper.user.lastName = acctLastName.trim();
-      }
-      setSnack({ open: true, msg: Locale.label("mobile.screens.displayNameUpdated"), severity: "success" });
-    } catch (err) {
-      setSnack({ open: true, msg: (err as Error | undefined)?.message || Locale.label("mobile.screens.couldNotUpdateDisplayName"), severity: "error" });
-    } finally {
-      setSavingAcctName(false);
-    }
-  };
-
-  const handleSaveEmail = async () => {
-    setEmailError(null);
-    const trimmed = newEmail.trim();
-    if (!trimmed) { setEmailError(Locale.label("mobile.profileEdit.enterNewEmail")); return; }
-    if (!emailRegex.test(trimmed)) { setEmailError(Locale.label("mobile.profileEdit.invalidEmail")); return; }
-    setSavingEmail(true);
-    try {
-      const resp: { jwt?: string } = await ApiHelper.post("/users/updateEmail", { email: trimmed }, "MembershipApi");
-      if (UserHelper.user) UserHelper.user.email = trimmed;
-
-      if (resp?.jwt && UserHelper.currentUserChurch) {
-        try { UserHelper.currentUserChurch.jwt = resp.jwt; } catch { }
-      }
-      setNewEmail("");
-      setSnack({ open: true, msg: Locale.label("mobile.screens.emailUpdated"), severity: "success" });
-    } catch (err) {
-      setSnack({ open: true, msg: (err as Error | undefined)?.message || Locale.label("mobile.screens.couldNotUpdateEmail"), severity: "error" });
-    } finally {
-      setSavingEmail(false);
-    }
-  };
-
-  const handleSavePassword = async () => {
-    setPasswordError(null);
-    if (!currentPassword) {
-      setPasswordError(Locale.label("mobile.profileEdit.currentPasswordRequired"));
-      return;
-    }
-    if (!newPassword || newPassword.length < 8) {
-      setPasswordError(Locale.label("mobile.profileEdit.passwordMinLength"));
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordError(Locale.label("mobile.profileEdit.passwordsDoNotMatch"));
-      return;
-    }
-    setSavingPassword(true);
-    try {
-      await ApiHelper.post("/users/updatePassword", { currentPassword, newPassword }, "MembershipApi");
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setSnack({ open: true, msg: Locale.label("mobile.screens.passwordUpdated"), severity: "success" });
-    } catch (err) {
-      setSnack({ open: true, msg: (err as Error | undefined)?.message || Locale.label("mobile.screens.couldNotUpdatePassword"), severity: "error" });
-    } finally {
-      setSavingPassword(false);
-    }
-  };
-
-  const prefsChanged = initialVis
-    ? addressVis !== initialVis.address || phoneVis !== initialVis.phone || emailVis !== initialVis.email
-    : false;
-  const optedOutChanged = optedOutLocal !== initialOptedOut;
-  const visChanged = prefsChanged || optedOutChanged;
-
-  const handleSaveVisibility = async (): Promise<boolean> => {
-    setSavingPrivacy(true);
-    try {
-      const tasks: Promise<unknown>[] = [];
-      if (prefsChanged) {
-        const payload: VisibilityPreferenceInterface = {
-          ...(visibilityPrefs || {}),
-          address: addressVis,
-          phoneNumber: phoneVis,
-          email: emailVis
-        };
-        tasks.push(ApiHelper.post("/visibilityPreferences", [payload], "MembershipApi"));
-      }
-      if (optedOutChanged && person?.id) {
-        tasks.push(
-          ApiHelper.post(
-            "/users/updateOptedOut",
-            { personId: person.id, optedOut: optedOutLocal },
-            "MembershipApi"
-          )
-        );
-      }
-      await Promise.all(tasks);
-      if (prefsChanged) {
-        setInitialVis({ address: addressVis, phone: phoneVis, email: emailVis });
-        // The mobile query cache is persisted; refresh it so a reload shows the saved levels, not the stale copy.
-        queryClient.invalidateQueries({ queryKey: ["visibilityPreferences", "my"] });
-      }
-      if (optedOutChanged) {
-        setInitialOptedOut(optedOutLocal);
-        setPerson((p) => (p ? { ...p, optedOut: optedOutLocal } : p));
-      }
-      setSnack({ open: true, msg: Locale.label("mobile.screens.visibilityPreferencesSaved"), severity: "success" });
-      return true;
-    } catch (err) {
-      setSnack({ open: true, msg: (err as Error | undefined)?.message || Locale.label("mobile.screens.couldNotSaveVisibility"), severity: "error" });
-      return false;
-    } finally {
-      setSavingPrivacy(false);
-    }
-  };
-
-  const profileSheetOpen = sheet === "name" || sheet === "contact" || sheet === "household";
 
   const closeProfileSheet = () => {
     if (hasChanges) setDiscardOpen(true);
@@ -650,20 +350,6 @@ export const ProfileEditPage = ({ config }: Props) => {
 
   const saveProfileSheet = async () => {
     if (await handleSave()) setSheet(null);
-  };
-
-  const closePrivacySheet = () => {
-    if (initialVis) {
-      setAddressVis(initialVis.address);
-      setPhoneVis(initialVis.phone);
-      setEmailVis(initialVis.email);
-    }
-    setOptedOutLocal(initialOptedOut);
-    setSheet(null);
-  };
-
-  const savePrivacySheet = async () => {
-    if (await handleSaveVisibility()) setSheet(null);
   };
 
   if (!userContext?.user?.firstName) return <SignInPrompt title={Locale.label("mobile.profileEdit.signedOutTitle")} lede={Locale.label("mobile.profileEdit.signedOutBody")} />;
@@ -712,16 +398,14 @@ export const ProfileEditPage = ({ config }: Props) => {
   const editLink = (key: SheetKey, label = Locale.label("mobile.details.edit")) => (
     <TextLink data-testid={`profile-edit-${key}`} onClick={() => setSheet(key)}>{label}</TextLink>
   );
-  const fieldStack = { display: "flex", flexDirection: "column", gap: "14px", pt: "6px" } as const;
-  const errorText = (msg: string | null) => msg ? <Typography sx={{ fontSize: 13, color: tc.error }}>{msg}</Typography> : null;
+  const photoErrorMessage = photoError && <Typography sx={{ fontSize: 13, color: tc.error }}>{photoError}</Typography>;
 
   const renderField = (
-    key: string,
-    label: string,
+    key: ProfileField,
     opts?: { type?: string; inputMode?: "text" | "tel" | "email" | "numeric" | "url" | "search"; autoComplete?: string }
   ) => (
     <TextField
-      label={label}
+      label={Locale.label(fieldLabelKeys[key])}
       value={readField(person, key)}
       onChange={(e) => setField(key, e.target.value)}
       type={opts?.type || "text"}
@@ -739,14 +423,14 @@ export const ProfileEditPage = ({ config }: Props) => {
         </Avatar>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>
-            <Button variant="outlined" onClick={handlePhotoClick} startIcon={<PhotoCameraOutlinedIcon />}>
+            <Button variant="outlined" onClick={() => { setPhotoError(null); fileInputRef.current?.click(); }} startIcon={<PhotoCameraOutlinedIcon />}>
               {Locale.label("mobile.profileEdit.changePhoto")}
             </Button>
             {person.photo && <TextLink danger onClick={handleRemovePhoto} data-testid="profile-remove-photo">{Locale.label("mobile.profileEdit.removePhoto")}</TextLink>}
           </Box>
           <Typography sx={{ fontSize: 12.5, color: tc.textSecondary, mt: "6px" }}>{Locale.label("mobile.profileEdit.photoHint")}</Typography>
-          {errorText(photoError)}
-          <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleFileSelected} />
+          {photoErrorMessage}
+          <input ref={fileInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={(e) => selectPhoto(e, (photo) => setField("photo", photo))} />
         </Box>
       </Box>
       <Autocomplete
@@ -756,27 +440,27 @@ export const ProfileEditPage = ({ config }: Props) => {
         onInputChange={(_, val) => { if (val !== readField(person, "name.prefix")) setField("name.prefix", val); }}
         renderInput={(params) => <TextField {...params} fullWidth label={Locale.label("checkin.guestRegister.personTitle")} inputProps={{ ...params.inputProps, maxLength: 10, "data-testid": "profile-title" } as React.InputHTMLAttributes<HTMLInputElement>} />}
       />
-      {renderField("name.first", Locale.label("person.firstName"), { autoComplete: "given-name" })}
-      {renderField("name.middle", Locale.label("mobile.profileEdit.middleName"), { autoComplete: "additional-name" })}
-      {renderField("name.last", Locale.label("person.lastName"), { autoComplete: "family-name" })}
+      {renderField("name.first", { autoComplete: "given-name" })}
+      {renderField("name.middle", { autoComplete: "additional-name" })}
+      {renderField("name.last", { autoComplete: "family-name" })}
     </Box>
   );
 
   const renderContactSheet = () => (
     <Box sx={fieldStack}>
-      {renderField("contactInfo.email", Locale.label("person.email"), { type: "email", inputMode: "email", autoComplete: "email" })}
-      {renderField("contactInfo.mobilePhone", Locale.label("mobile.details.mobilePhone"), { type: "tel", inputMode: "tel", autoComplete: "tel" })}
-      {renderField("contactInfo.homePhone", Locale.label("mobile.profileEdit.homePhone"), { type: "tel", inputMode: "tel" })}
-      {renderField("contactInfo.workPhone", Locale.label("mobile.profileEdit.workPhone"), { type: "tel", inputMode: "tel" })}
-      {renderField("birthDate", Locale.label("mobile.profileEdit.birthDate"), { type: "date" })}
-      {renderField("anniversary", Locale.label("mobile.profileEdit.anniversary"), { type: "date" })}
+      {renderField("contactInfo.email", { type: "email", inputMode: "email", autoComplete: "email" })}
+      {renderField("contactInfo.mobilePhone", { type: "tel", inputMode: "tel", autoComplete: "tel" })}
+      {renderField("contactInfo.homePhone", { type: "tel", inputMode: "tel" })}
+      {renderField("contactInfo.workPhone", { type: "tel", inputMode: "tel" })}
+      {renderField("birthDate", { type: "date" })}
+      {renderField("anniversary", { type: "date" })}
       <Eyebrow component="h3">{Locale.label("mobile.profileEdit.sectionAddress")}</Eyebrow>
-      {renderField("contactInfo.address1", Locale.label("mobile.profileEdit.address1"), { autoComplete: "address-line1" })}
-      {renderField("contactInfo.address2", Locale.label("mobile.profileEdit.address2"), { autoComplete: "address-line2" })}
-      {renderField("contactInfo.city", Locale.label("mobile.profileEdit.city"), { autoComplete: "address-level2" })}
+      {renderField("contactInfo.address1", { autoComplete: "address-line1" })}
+      {renderField("contactInfo.address2", { autoComplete: "address-line2" })}
+      {renderField("contactInfo.city", { autoComplete: "address-level2" })}
       <Box sx={{ display: "flex", gap: "12px" }}>
-        <Box sx={{ flex: 1 }}>{renderField("contactInfo.state", Locale.label("mobile.profileEdit.state"), { autoComplete: "address-level1" })}</Box>
-        <Box sx={{ flex: 1 }}>{renderField("contactInfo.zip", Locale.label("mobile.profileEdit.zip"), { inputMode: "numeric", autoComplete: "postal-code" })}</Box>
+        <Box sx={{ flex: 1 }}>{renderField("contactInfo.state", { autoComplete: "address-level1" })}</Box>
+        <Box sx={{ flex: 1 }}>{renderField("contactInfo.zip", { inputMode: "numeric", autoComplete: "postal-code" })}</Box>
       </Box>
     </Box>
   );
@@ -813,9 +497,9 @@ export const ProfileEditPage = ({ config }: Props) => {
         <Button variant="outlined" onClick={() => familyPhotoInputRef.current?.click()} startIcon={<PhotoCameraOutlinedIcon />} data-testid="family-member-photo">
           {Locale.label(newMember.photo ? "mobile.profileEdit.changePhoto" : "mobile.profileEdit.addPhoto")}
         </Button>
-        <input ref={familyPhotoInputRef} type="file" accept="image/*" hidden onChange={handleFamilyPhotoSelected} data-testid="family-member-photo-input" />
+        <input ref={familyPhotoInputRef} type="file" accept="image/*" hidden onChange={(e) => selectPhoto(e, (photo) => setNewMember((current) => ({ ...current, photo })))} data-testid="family-member-photo-input" />
       </Box>
-      {errorText(photoError)}
+      {photoErrorMessage}
       <Button variant="outlined" onClick={handleAddFamilyMember} disabled={!newMember.first.trim()} data-testid="family-member-add">
         {Locale.label("mobile.group.add")}
       </Button>
@@ -845,87 +529,6 @@ export const ProfileEditPage = ({ config }: Props) => {
       ? Locale.label("mobile.profileEdit.sectionContact")
       : Locale.label("mobile.profileEdit.addFamilyMember");
 
-  const renderAccountSheet = () => (
-    <Box sx={{ display: "flex", flexDirection: "column", "& > section + section": { borderTop: `1px solid ${tc.border}` }, "& > section": { py: "16px" }, "& > section:first-of-type": { pt: "6px" } }}>
-      <Box component="section" sx={fieldStack}>
-        <Eyebrow component="h3">{Locale.label("mobile.profileEdit.displayName")}</Eyebrow>
-        <TextField label={Locale.label("person.firstName")} value={acctFirstName} onChange={(e) => { setAcctFirstName(e.target.value); setAcctNameError(null); }} fullWidth />
-        <TextField label={Locale.label("person.lastName")} value={acctLastName} onChange={(e) => { setAcctLastName(e.target.value); setAcctNameError(null); }} fullWidth />
-        {errorText(acctNameError)}
-        {(acctFirstName !== (accountUser?.firstName || "") || acctLastName !== (accountUser?.lastName || "")) && (
-          <Button variant="contained" onClick={handleSaveDisplayName} disabled={savingAcctName} sx={{ alignSelf: "flex-start" }}>
-            {savingAcctName ? <CircularProgress size={20} sx={{ color: "inherit" }} /> : Locale.label("common.save")}
-          </Button>
-        )}
-      </Box>
-      <Box component="section" sx={fieldStack}>
-        <Eyebrow component="h3">{Locale.label("mobile.profileEdit.changeEmail")}</Eyebrow>
-        <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("person.email")}: {accountUser?.email || "—"}</Typography>
-        <TextField
-          label={Locale.label("mobile.screens.newEmail")}
-          value={newEmail}
-          onChange={(e) => { setNewEmail(e.target.value); setEmailError(null); }}
-          type="email"
-          inputProps={{ inputMode: "email", autoComplete: "email" }}
-          fullWidth
-        />
-        {errorText(emailError)}
-        <Button variant="contained" onClick={handleSaveEmail} disabled={savingEmail || !newEmail.trim()} sx={{ alignSelf: "flex-start" }}>
-          {savingEmail ? <CircularProgress size={20} sx={{ color: "inherit" }} /> : Locale.label("common.save")}
-        </Button>
-      </Box>
-      <Box component="section" sx={fieldStack}>
-        <Eyebrow component="h3">{Locale.label("mobile.profileEdit.changePassword")}</Eyebrow>
-        <TextField label={Locale.label("mobile.screens.currentPassword")} value={currentPassword} onChange={(e) => { setCurrentPassword(e.target.value); setPasswordError(null); }} type="password" inputProps={{ autoComplete: "current-password" }} fullWidth />
-        <TextField label={Locale.label("mobile.screens.newPassword")} value={newPassword} onChange={(e) => { setNewPassword(e.target.value); setPasswordError(null); }} type="password" inputProps={{ autoComplete: "new-password" }} fullWidth />
-        <TextField label={Locale.label("mobile.screens.confirmPassword")} value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); setPasswordError(null); }} type="password" inputProps={{ autoComplete: "new-password" }} fullWidth />
-        <Typography sx={{ fontSize: 12.5, color: tc.textSecondary }}>{Locale.label("mobile.profileEdit.passwordMinLength")}</Typography>
-        {errorText(passwordError)}
-        <Button variant="contained" onClick={handleSavePassword} disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword} sx={{ alignSelf: "flex-start" }}>
-          {savingPassword ? <CircularProgress size={20} sx={{ color: "inherit" }} /> : Locale.label("common.save")}
-        </Button>
-      </Box>
-    </Box>
-  );
-
-  const renderVisDropdown = (
-    label: string,
-    value: VisibilityScope,
-    onChange: (v: VisibilityScope) => void,
-    id: string
-  ) => (
-    <FormControl fullWidth>
-      <InputLabel id={`${id}-label`}>{label}</InputLabel>
-      <Select
-        labelId={`${id}-label`}
-        label={label}
-        value={value}
-        onChange={(e: SelectChangeEvent<string>) => onChange(e.target.value as VisibilityScope)}
-      >
-        {(Object.keys(scopeLabelKeys) as VisibilityScope[]).map((s) => <MenuItem key={s} value={s}>{Locale.label(scopeLabelKeys[s])}</MenuItem>)}
-      </Select>
-    </FormControl>
-  );
-
-  const renderPrivacySheet = () => (
-    <Box sx={fieldStack}>
-      <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("mobile.profileEdit.visibilityIntro")}</Typography>
-      <Row
-        title={Locale.label("mobile.profileEdit.hideFromDirectory")}
-        trailing={<Switch checked={optedOutLocal} onChange={(e) => setOptedOutLocal(e.target.checked)} slotProps={{ input: { "aria-label": Locale.label("mobile.profileEdit.hideFromDirectory") } }} />}
-        sx={{ minHeight: 48, py: 0 }}
-      />
-      {renderVisDropdown(Locale.label("mobile.profileEdit.addressVisibility"), addressVis, setAddressVis, "vis-address")}
-      {renderVisDropdown(Locale.label("mobile.profileEdit.phoneVisibility"), phoneVis, setPhoneVis, "vis-phone")}
-      {renderVisDropdown(Locale.label("mobile.profileEdit.emailVisibility"), emailVis, setEmailVis, "vis-email")}
-      <Box>
-        <Eyebrow component="h3">{Locale.label("mobile.profileEdit.visibilityLevels")}</Eyebrow>
-        <Box sx={{ mt: "8px" }}>
-          <KeyValues items={(Object.keys(scopeLabelKeys) as VisibilityScope[]).map((s) => ({ label: Locale.label(scopeLabelKeys[s]), value: Locale.label(scopeDescKeys[s]) }))} />
-        </Box>
-      </Box>
-    </Box>
-  );
 
   return (
     <Box sx={{ pb: "24px" }}>
@@ -977,31 +580,21 @@ export const ProfileEditPage = ({ config }: Props) => {
             )}
           </PlateSection>
 
-          <PlateSection title={Locale.label("mobile.screens.tabAccount")} action={editLink("account")}>
-            <KeyValues
-              items={[
-                { label: Locale.label("mobile.profileEdit.signIn"), value: accountUser?.email || "—" },
-                { label: Locale.label("mobile.screens.passwordLabel"), value: "••••••••" },
-                { label: Locale.label("mobile.profileEdit.displayName"), value: [accountUser?.firstName, accountUser?.lastName].filter(Boolean).join(" ") }
-              ]}
-            />
-          </PlateSection>
-
-          <PlateSection title={Locale.label("mobile.screens.tabPrivacy")} action={editLink("privacy", Locale.label("mobile.screens.change"))}>
-            <KeyValues
-              items={[
-                { label: Locale.label("mobile.profileEdit.directory"), value: Locale.label(optedOutLocal ? "mobile.profileEdit.hiddenFromDirectory" : "mobile.profileEdit.shownInDirectory") },
-                { label: Locale.label("mobile.profileEdit.addressVisibility"), value: Locale.label(scopeLabelKeys[addressVis]) },
-                { label: Locale.label("mobile.profileEdit.phoneVisibility"), value: Locale.label(scopeLabelKeys[phoneVis]) },
-                { label: Locale.label("mobile.profileEdit.emailVisibility"), value: Locale.label(scopeLabelKeys[emailVis]) }
-              ]}
-            />
-          </PlateSection>
+          <ProfileAccount notify={notify} />
+          <ProfilePrivacy
+            personId={person.id}
+            optedOut={!!person.optedOut}
+            onOptOut={(optedOut) => {
+              setPerson((current) => current && { ...current, optedOut });
+              setInitial((current) => current && { ...current, optedOut });
+            }}
+            notify={notify}
+          />
         </>}
       </Plate>
 
       <Sheet
-        open={profileSheetOpen}
+        open={sheet !== null}
         onClose={closeProfileSheet}
         title={profileSheetTitle}
         actions={(
@@ -1024,26 +617,6 @@ export const ProfileEditPage = ({ config }: Props) => {
         )}
       </Sheet>
 
-      <Sheet open={sheet === "account"} onClose={() => setSheet(null)} title={Locale.label("mobile.screens.tabAccount")}>
-        {renderAccountSheet()}
-      </Sheet>
-
-      <Sheet
-        open={sheet === "privacy"}
-        onClose={closePrivacySheet}
-        title={Locale.label("mobile.profileEdit.visibilityPreferences")}
-        actions={(
-          <>
-            <Button variant="contained" onClick={savePrivacySheet} disabled={savingPrivacy || !visChanged} sx={{ flex: { xs: 1, sm: "none" } }}>
-              {savingPrivacy ? <CircularProgress size={20} sx={{ color: "inherit" }} /> : Locale.label("mobile.screens.save")}
-            </Button>
-            <Button variant="outlined" onClick={closePrivacySheet} disabled={savingPrivacy}>{Locale.label("common.cancel")}</Button>
-          </>
-        )}
-      >
-        {renderPrivacySheet()}
-      </Sheet>
-
       <Dialog open={discardOpen} onClose={() => setDiscardOpen(false)}>
         <DialogTitle>{Locale.label("mobile.profileEdit.discardChangesTitle")}</DialogTitle>
         <DialogContent>
@@ -1058,10 +631,10 @@ export const ProfileEditPage = ({ config }: Props) => {
       <Snackbar
         open={snack.open}
         autoHideDuration={4000}
-        onClose={() => setSnack({ ...snack, open: false })}
+        onClose={closeSnack}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
-        <Alert severity={snack.severity} onClose={() => setSnack({ ...snack, open: false })} sx={{ width: "100%" }}>
+        <Alert severity={snack.severity} onClose={closeSnack} sx={{ width: "100%" }}>
           {snack.msg}
         </Alert>
       </Snackbar>

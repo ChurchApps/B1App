@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Box } from "@mui/material";
 import { DateHelper } from "@churchapps/helpers";
 import { rotateWeekdays, weekdayColumn } from "@/helpers/firstDayOfWeek";

@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { getApi, apiCall, doingUrl, type ApiHandle } from "./helpers/api";
 
-const MAIN_API = process.env.API_BASE || "http://localhost:8084";
-
 // Sign up to serve flags an open position when the member already serves that day or has
 // blocked it out. Display only: Sign Up stays enabled.
 test.describe.configure({ mode: "serial" });
@@ -15,7 +13,6 @@ const ymd = (daysAhead: number) => {
 
 test.describe("Sign up to serve conflicts", () => {
   let demo: ApiHandle;
-  let personId = "";
   const planIds: string[] = [];
   const blockoutIds: string[] = [];
 
@@ -34,9 +31,7 @@ test.describe("Sign up to serve conflicts", () => {
 
   test.beforeAll(async () => {
     demo = await getApi("demo");
-    const login = await (await demo.request.post(MAIN_API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } })).json();
-    personId = (login.userChurches || []).find((c: any) => c.church?.id === "CHU00000001")?.person?.id;
-    expect(personId, "demo personId").toBeTruthy();
+    expect(demo.personId, "demo personId").toBeTruthy();
   });
 
   test.afterAll(async () => {
@@ -50,7 +45,7 @@ test.describe("Sign up to serve conflicts", () => {
     const day = "2031-03-19";
     const busyPlan = await createPlan("Busy", day);
     const [position] = await (await apiCall(demo, "post", doingUrl("/positions"), [{ planId: busyPlan, categoryName: "Conflict Team", name: "E2E Conflict Usher", count: 1 }])).json();
-    await apiCall(demo, "post", doingUrl("/assignments"), [{ positionId: position.id, personId, status: "Accepted" }]);
+    await apiCall(demo, "post", doingUrl("/assignments"), [{ positionId: position.id, personId: demo.personId, status: "Accepted" }]);
     const signup = await createSignupPlan("SameDay", day);
 
     await page.goto(`/mobile/volunteer/${signup.planId}`);

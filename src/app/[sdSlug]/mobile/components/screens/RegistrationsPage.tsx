@@ -1,9 +1,10 @@
 "use client";
 
-import React, { Suspense, useContext, useEffect, useState } from "react";
+import { Suspense, useContext, useEffect, useState } from "react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Icon, IconButton, MenuItem, Select, Skeleton, TextField, Typography } from "@mui/material";
 import { ApiHelper, DateHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { FormSubmissionEdit } from "@churchapps/apphelper/forms";
 import type { FormSubmissionInterface, RegistrationInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
@@ -11,16 +12,17 @@ import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { LoadErrorAlert } from "../LoadErrorAlert";
 import { mobileTheme } from "../mobileTheme";
 import { BackVerb, PageHead, Plate, PlateSection, QuietEmpty, Row, Sheet, StatusBadge, TextLink, useSliceView, type BadgeTone } from "../kit";
-import { apiPut, formatMoney, type RegType, type RegSelection, type RegistrationEvent, type RegistrationResult } from "@/components/registration/useEventRegistration";
-import { RegistrationPaymentForm } from "@/components/registration/RegistrationPaymentForm";
+import { loadRegistrationTypes, loadRegistrationSelections, updateRegistration } from "@/components/registration/registrationApi";
+import { amountOf, roundAmount, formatMoney, selectionChoices, type RegType, type RegSelection } from "@/components/registration/registrationPricing";
+import type { RegistrationEvent } from "@/components/registration/useEventRegistration";
+import { RegistrationPaymentForm } from "@/components/registration/LazyRegistrationPaymentForm";
 
 interface Props {
   config: ConfigurationInterface;
 }
 
 const tc = mobileTheme.colors;
-const num = (v: number | string | null | undefined): number => (v == null || isNaN(Number(v)) ? 0 : Number(v));
-const balanceOf = (reg: RegistrationInterface) => Math.round((num(reg.totalAmount) - num(reg.amountPaid)) * 100) / 100;
+const balanceOf = (reg: RegistrationInterface) => roundAmount(amountOf(reg.totalAmount) - amountOf(reg.amountPaid));
 
 // The edit sheet reads only the member names/types and selection quantities of the full registration.
 interface EditableRegistration {
@@ -51,10 +53,7 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
 
   const { data: registrations = null, isError: loadFailed, refetch: retryLoad } = useQuery<RegistrationInterface[]>({
     queryKey: ["registrations", personId],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/registrations/person/" + personId, "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/registrations/person/" + personId, "ContentApi"),
     enabled: !!personId,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: true
@@ -78,8 +77,8 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
     const isCancelled = reg.status === "cancelled";
     const eventStart = reg.event?.start;
     const eventTitle = reg.event?.title || Locale.label("mobile.group.event");
-    const total = num(reg.totalAmount);
-    const paid = num(reg.amountPaid);
+    const total = amountOf(reg.totalAmount);
+    const paid = amountOf(reg.amountPaid);
     const balance = balanceOf(reg);
     const currency = (reg.event as RegistrationEvent | undefined)?.currency;
     const hasBalance = !isCancelled && reg.status !== "waitlisted" && balance > 0;
@@ -158,14 +157,6 @@ const RegistrationsPageInner = ({ config: _config }: Props) => {
             currency={(payReg.event as RegistrationEvent | undefined)?.currency}
             summaryLines={[{ label: Locale.label("registration.mine.balanceLabel"), amount: balanceOf(payReg) }]}
             subtotal={balanceOf(payReg)}
-            discountAmount={0}
-            couponCode=""
-            setCouponCode={() => { /* n/a */ }}
-            appliedCoupon={null}
-            couponError=""
-            applyCoupon={() => { /* n/a */ }}
-            removeCoupon={() => { /* n/a */ }}
-            hideCoupon
             onPay={(p) => ApiHelper.post("/registrations/" + payReg.id + "/pay", p, "ContentApi")}
             onFinalized={() => { setPayReg(null); refetch(); }}
             onBack={() => setPayReg(null)}
@@ -254,7 +245,7 @@ interface EditProps {
 }
 
 const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: EditProps) => {
-  const eventId = registration.eventId;
+  const eventId = registration.eventId || registration.event?.id;
   const currency = (registration.event as RegistrationEvent | undefined)?.currency;
   const [members, setMembers] = useState<{ firstName: string; lastName: string; registrationTypeId?: string }[]>([]);
   const [types, setTypes] = useState<RegType[]>([]);
@@ -264,27 +255,35 @@ const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: Ed
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      const [full, t, s]: [EditableRegistration, RegType[], RegSelection[]] = await Promise.all([
+    if (!registration.id || !eventId) {
+      setError(Locale.label("registration.errors.registrationFailed"));
+      return;
+    }
+    let active = true;
+    const load = async () => {
+      const [full, types, selections]: [EditableRegistration, RegType[], RegSelection[]] = await Promise.all([
         ApiHelper.get("/registrations/" + registration.id, "ContentApi"),
-        ApiHelper.getAnonymous("/registrations/types/event/" + eventId + "?churchId=" + churchId, "ContentApi"),
-        ApiHelper.getAnonymous("/registrations/selections/event/" + eventId + "?churchId=" + churchId, "ContentApi")
+        loadRegistrationTypes(churchId, eventId),
+        loadRegistrationSelections(churchId, eventId)
       ]);
-      setTypes(Array.isArray(t) ? t : []);
-      setSelections(Array.isArray(s) ? s : []);
+      if (!active) return;
+      setTypes(types);
+      setSelections(selections);
       setMembers((full?.members || []).map((m) => ({ firstName: m.firstName, lastName: m.lastName, registrationTypeId: m.registrationTypeId || "" })));
-      const q: Record<string, number> = {};
-      for (const c of (full?.selectionChoices || [])) q[c.selectionId] = (q[c.selectionId] || 0) + num(c.quantity);
-      setQty(q);
-    })().catch(() => setError(Locale.label("registration.errors.registrationFailed")));
+      const quantities: Record<string, number> = {};
+      for (const { selectionId, quantity } of full?.selectionChoices || []) {
+        quantities[selectionId] = (quantities[selectionId] || 0) + amountOf(quantity);
+      }
+      setQty(quantities);
+    };
+    load().catch(() => { if (active) setError(Locale.label("registration.errors.registrationFailed")); });
+    return () => { active = false; };
   }, [registration.id, eventId, churchId]);
 
   const hasTypes = types.length > 0;
 
   const updateMember = (i: number, field: "firstName" | "lastName" | "registrationTypeId", value: string) => {
-    const next = [...members];
-    next[i][field] = value;
-    setMembers(next);
+    setMembers((current) => current.map((member, index) => index === i ? { ...member, [field]: value } : member));
   };
 
   const save = async () => {
@@ -293,9 +292,9 @@ const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: Ed
     try {
       const body = {
         members: members.map((m) => ({ firstName: m.firstName.trim(), lastName: m.lastName.trim(), registrationTypeId: m.registrationTypeId || undefined })),
-        selections: Object.entries(qty).filter(([, q]) => q > 0).map(([selectionId, quantity]) => ({ selectionId, quantity }))
+        selections: selectionChoices(qty)
       };
-      const result = await apiPut("/registrations/" + registration.id, body, "ContentApi") as RegistrationResult | null;
+      const result = await updateRegistration(registration.id, body);
       if (result?.error) {
         setError(result.status === "type-full" ? Locale.label("registration.errors.typeFull") : result.status === "selection-full" ? Locale.label("registration.errors.selectionFull") : result.error);
         return;
@@ -316,7 +315,7 @@ const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: Ed
       actions={(
         <>
           <Button variant="outlined" onClick={onClose}>{Locale.label("registration.back")}</Button>
-          <Button variant="contained" onClick={save} disabled={saving} data-testid="edit-save">{Locale.label("common.save")}</Button>
+          <Button variant="contained" onClick={save} disabled={saving || !eventId} data-testid="edit-save">{Locale.label("common.save")}</Button>
         </>
       )}
     >
@@ -361,12 +360,8 @@ const EditRegistrationDialog = ({ registration, churchId, onClose, onSaved }: Ed
   );
 };
 
-interface AnswerProps {
-  registration: RegistrationInterface;
-  churchId: string;
+interface AnswerProps extends EditProps {
   personId?: string;
-  onClose: () => void;
-  onSaved: () => void;
 }
 
 const AnswerQuestionsSheet = ({ registration, churchId, personId, onClose, onSaved }: AnswerProps) => {
@@ -385,7 +380,7 @@ const AnswerQuestionsSheet = ({ registration, churchId, personId, onClose, onSav
     if (!fs?.id) return;
     setError("");
     try {
-      const result = await apiPut("/registrations/" + registration.id, { formSubmissionId: fs.id }, "ContentApi") as RegistrationResult | null;
+      const result = await updateRegistration(registration.id, { formSubmissionId: fs.id });
       if (result?.error) {
         setError(result.error);
         return;

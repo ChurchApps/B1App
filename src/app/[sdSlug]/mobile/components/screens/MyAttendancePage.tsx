@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useMemo } from "react";
+import { useContext, useMemo } from "react";
 import { Box, Skeleton } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import UserContext from "@/context/UserContext";

@@ -3,8 +3,9 @@
 import React from "react";
 import { Box, Button, Skeleton, Typography } from "@mui/material";
 import PrintIcon from "@mui/icons-material/PrintOutlined";
-import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
+import { DateHelper, Locale } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { mobileTheme } from "../mobileTheme";
 import { PlateSection, QuietEmpty, Row, RowList, Sheet, TextLink } from "../kit";
 
@@ -25,19 +26,13 @@ export interface GroupFormAnswers {
 
 export const useLinkedForms = (groupId: string, enabled: boolean) => useQuery<LinkedForm[]>({
   queryKey: ["group-forms", groupId],
-  queryFn: async () => {
-    const data = await ApiHelper.get(`/forms/group/${groupId}`, "MembershipApi");
-    return Array.isArray(data) ? data : [];
-  },
+  queryFn: () => apiGetList(`/forms/group/${groupId}`, "MembershipApi"),
   enabled: !!groupId && enabled
 });
 
 export const useGroupFormAnswers = (groupId: string, isLeader: boolean) => useQuery<GroupFormAnswers[]>({
   queryKey: ["group-form-answers", groupId],
-  queryFn: async () => {
-    const data = await ApiHelper.get(`/formsubmissions/group/${groupId}`, "MembershipApi");
-    return Array.isArray(data) ? data : [];
-  },
+  queryFn: () => apiGetList(`/formsubmissions/group/${groupId}`, "MembershipApi"),
   enabled: !!groupId && isLeader
 });
 

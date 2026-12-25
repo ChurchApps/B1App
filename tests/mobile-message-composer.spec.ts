@@ -54,6 +54,40 @@ test.describe("Message composer on a phone", () => {
     await expect(dialog.getByTestId("message-time").last()).toHaveText(/^(now|\d{1,2}:\d{2}.*)$/i);
   });
 
+  test("a direct message keeps its image, can be edited, and requires confirmation to delete", async ({ page }) => {
+    const image = "https://images.example.org/attachment.jpg?size=small";
+    await page.route("https://images.example.org/**", route => route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>' }));
+    const composer = await openFirstConversation(page);
+    const text = `attachment-${Date.now()}`;
+    const send = page.getByRole("button", { name: /^Send$/i });
+    await composer.fill(`${text} ${image}`);
+    await send.click();
+
+    const row = page.locator('div:has(> button[aria-label="Message actions"])', { hasText: text });
+    const actions = row.getByRole("button", { name: "Message actions" });
+    await expect(row.getByTestId("message-text")).toHaveText(text);
+    await expect(row.locator("img")).toHaveAttribute("src", image);
+    await actions.click();
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await expect(composer).toHaveValue(`${text} ${image}`);
+    await composer.fill(`${text} updated`);
+    await send.click();
+    await expect(row.getByTestId("message-text")).toHaveText(`${text} updated`);
+    await expect(row.locator("img")).toHaveCount(0);
+
+    const dialog = page.getByRole("dialog", { name: "Delete message?" });
+    for (const choice of ["Cancel", "Delete"]) {
+      await actions.click();
+      await page.getByRole("menuitem", { name: "Delete" }).click();
+      await dialog.getByRole("button", { name: choice, exact: true }).click();
+      await expect(dialog).toBeHidden();
+    }
+    await expect(row).toHaveCount(0);
+    await page.reload();
+    await expect(composer).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(text);
+  });
+
   test("Enter starts a new line in a direct message and each bubble shows when it was sent", async ({ page }) => {
     const composer = await openFirstConversation(page);
     const stamp = Date.now();

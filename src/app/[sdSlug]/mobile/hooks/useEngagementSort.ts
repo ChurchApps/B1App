@@ -23,17 +23,7 @@ const writeViewCounts = (storageKey: string, counts: Record<string, number>) => 
   }
 };
 
-export interface UseEngagementSortResult<T> {
-  sorted: T[];
-  increment: (id: string) => void;
-  viewCounts: Record<string, number>;
-}
-
-export function useEngagementSort<T>(
-  items: T[] | null | undefined,
-  storageKey: string,
-  getId: (item: T) => string
-): UseEngagementSortResult<T> {
+export function useViewCounts(storageKey: string) {
   const [viewCounts, setViewCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -49,6 +39,11 @@ export function useEngagementSort<T>(
     });
   }, [storageKey]);
 
+  return { viewCounts, increment };
+}
+
+export function useEngagementSort<T>(items: T[] | null | undefined, storageKey: string, getId: (item: T) => string) {
+  const { viewCounts, increment } = useViewCounts(storageKey);
   const sorted = useMemo(() => {
     if (!Array.isArray(items) || items.length === 0) return [];
     return items
@@ -57,5 +52,5 @@ export function useEngagementSort<T>(
       .map((entry) => entry.item);
   }, [items, viewCounts, getId]);
 
-  return { sorted, increment, viewCounts };
+  return { sorted, increment };
 }

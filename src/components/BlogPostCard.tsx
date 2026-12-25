@@ -1,4 +1,3 @@
-import React from "react";
 import Link from "next/link";
 import { Box, Chip, Typography } from "@mui/material";
 import LockIcon from "@mui/icons-material/Lock";
