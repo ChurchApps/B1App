@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
-import { Theme } from "@/components";
+import { Theme } from "@/components/Theme";
 import { BrandedNotFound } from "@/components/seo/BrandedNotFound";
 
 const deriveSubdomain = (host: string | null, xSite: string | null): string | null => {
