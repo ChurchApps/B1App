@@ -34,6 +34,8 @@ test("a saved Prayer tab is not shown, since it has nothing to open", async ({ p
   await page.route("**/preview/data/**", async (route) => {
     const res = await route.fetch();
     const data = await res.json();
+    // With no service coming up, the signed-in demo host gets no Host Chat tab.
+    data.services = [];
     data.tabs = [
       { type: "prayer", text: "Prayer", icon: "favorite", url: "", data: "" },
       { type: "url", text: "Notes", icon: "link", url: "https://example.com/notes", data: "" }
