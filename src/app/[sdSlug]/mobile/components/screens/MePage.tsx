@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Avatar, Box, Button, IconButton, Skeleton, Typography } from "@mui/material";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
@@ -8,9 +8,10 @@ import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import ViewListIcon from "@mui/icons-material/ViewList";
-import { ApiHelper, ArrayHelper, CurrencyHelper, DateHelper, Locale, PersonHelper } from "@churchapps/apphelper";
+import { ApiHelper, CurrencyHelper, DateHelper, Locale, PersonHelper } from "@churchapps/apphelper";
 import { useQuery } from "@tanstack/react-query";
-import type { AssignmentInterface, DonationInterface, PersonInterface, PlanInterface, PositionInterface, TaskInterface } from "@churchapps/helpers";
+import { apiGetList } from "@/helpers/apiGetList";
+import type { TaskInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
@@ -18,10 +19,11 @@ import { getFirstDayOfWeek } from "@/helpers/firstDayOfWeek";
 import { mobileTheme } from "../mobileTheme";
 import { expandMonthEvents, expandUpcomingEvents, upcomingKindMeta, type UpcomingKind } from "../HomeTeasers";
 import { MonthGrid, eventDayKeys, isoDate, startOfMonth } from "../MonthGrid";
+import { notificationsQuery } from "../../helpers/inbox";
 import { memberGivingYearLimit } from "../../helpers/givingYears";
-import { attendanceSubtitle, attendanceTitle, useMyAttendance, useMyCards, useMyFormSubmissions, useMyGroups, useMyRegistrations, useMyTasks } from "../../helpers/myRecords";
+import { attendanceSubtitle, attendanceTitle, useMyAttendance, useMyCards, useMyDonations, useMyFormSubmissions, useMyGroups, useMyProfile, useMyRegistrations, useMyTasks, useMyTimeline } from "../../helpers/myRecords";
 import { formatRelative, deriveNotificationUrl, getInitials } from "../util";
-import type { EventRow } from "../group/GroupCalendarTab";
+import { useServingSchedule } from "../../hooks/useServingSchedule";
 import { MyTaskSheet, TaskRow } from "./CardSheet";
 import { BackVerb, BigNumber, Eyebrow, PageHead, Pill, PillRow, Plate, PlateSection, QuietEmpty, RecordLayout, Row, RowList, StatusBadge, TextLink, useSliceView, ViewToggle } from "../kit";
 import { householdRoleLabel, membershipStatusLabel } from "@/helpers/valueLabels";
@@ -46,19 +48,6 @@ interface PlanTime {
   planId?: string;
   startTime?: string | Date;
   teams?: string;
-}
-
-interface NotificationItem {
-  id?: string;
-  message?: string;
-  timeSent?: string | Date;
-  contentType?: string;
-  contentId?: string;
-  triggeredByPersonId?: string;
-}
-
-interface HouseholdMember extends PersonInterface {
-  householdRole?: string;
 }
 
 const TEASER_COUNT = 3;
@@ -89,106 +78,42 @@ export const MePage = ({ config }: Props) => {
     try { localStorage.setItem(UPCOMING_MODE_KEY, mode); } catch { /* storage blocked */ }
   };
 
-  const { data: assignments = [], isLoading: assignmentsLoading } = useQuery<AssignmentInterface[]>({
-    queryKey: ["/assignments/my", "DoingApi", context?.user?.id],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/assignments/my", "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn,
-    staleTime: 5 * 60 * 1000
-  });
-
-  const positionIds = useMemo(() => [...ArrayHelper.getUniqueValues(assignments, "positionId")].sort(), [assignments]);
-  const positionIdsKey = positionIds.join(",");
-
-  const { data: positions = [] } = useQuery<PositionInterface[]>({
-    queryKey: ["/positions/ids", "DoingApi", positionIdsKey],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/positions/ids?ids=" + positionIdsKey, "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn && positionIds.length > 0,
-    staleTime: 10 * 60 * 1000
-  });
-
-  const planIds = useMemo(() => [...ArrayHelper.getUniqueValues(positions, "planId")].sort(), [positions]);
+  const { schedule, planIds, assignmentsLoading } = useServingSchedule(loggedIn, context?.user?.id);
   const planIdsKey = planIds.join(",");
-
-  const { data: plans = [] } = useQuery<PlanInterface[]>({
-    queryKey: ["/plans/ids", "DoingApi", planIdsKey],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/plans/ids?ids=" + planIdsKey, "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn && planIds.length > 0,
-    staleTime: 10 * 60 * 1000
-  });
 
   // Plans store only a date; the service times carry the hour.
   const { data: planTimes = [] } = useQuery<PlanTime[]>({
     queryKey: ["/times/plans", "DoingApi", planIdsKey],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/times/plans?planIds=" + planIdsKey, "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/times/plans?planIds=" + planIdsKey, "DoingApi"),
     enabled: loggedIn && planIds.length > 0,
     staleTime: 10 * 60 * 1000
   });
 
   const { data: registrations = [], isLoading: registrationsLoading } = useMyRegistrations(personId, loggedIn);
 
-  const { data: timeline = [], isLoading: timelineLoading } = useQuery<EventRow[]>({
-    queryKey: ["/events/timeline"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/events/timeline", "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn,
-    staleTime: 60 * 1000
-  });
+  const { data: timeline = [], isLoading: timelineLoading } = useMyTimeline(loggedIn);
 
   const { data: bookingCatalog = { rooms: [], resources: [] } } = useQuery<{ rooms: unknown[]; resources: unknown[] }>({
     queryKey: ["me-booking-catalog"],
     queryFn: async () => {
       const [rooms, resources] = await Promise.all([
-        ApiHelper.get("/rooms", "ContentApi").catch((): unknown[] => []),
-        ApiHelper.get("/resources", "ContentApi").catch((): unknown[] => [])
+        apiGetList("/rooms", "ContentApi").catch(() => []),
+        apiGetList("/resources", "ContentApi").catch(() => [])
       ]);
-      return { rooms: Array.isArray(rooms) ? rooms : [], resources: Array.isArray(resources) ? resources : [] };
+      return { rooms, resources };
     },
     enabled: loggedIn,
     staleTime: 5 * 60 * 1000
   });
   const hasBookingCatalog = (bookingCatalog.rooms.length + bookingCatalog.resources.length) > 0;
 
-  const { data: notifications = [] } = useQuery<NotificationItem[]>({
-    queryKey: ["notifications", context?.user?.id],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/notifications/my", "MessagingApi");
-      return Array.isArray(data) ? data : [];
-    },
+  const { data: notifications = [] } = useQuery({
+    ...notificationsQuery(context?.user?.id),
     enabled: loggedIn,
     staleTime: 60 * 1000
   });
 
-  // Same keys and fetchers as ProfileEditPage / GroupsPage / DonatePage so the caches are shared.
-  const { data: serverPerson } = useQuery<PersonInterface>({
-    queryKey: ["person", personId],
-    queryFn: () => ApiHelper.get("/people/" + personId, "MembershipApi"),
-    enabled: loggedIn && !!personId
-  });
-  const householdId = serverPerson?.householdId;
-
-  const { data: household = [] } = useQuery<HouseholdMember[]>({
-    queryKey: ["household", householdId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/people/household/${householdId}`, "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn && !!householdId
-  });
-
+  const { serverPerson, household } = useMyProfile(personId, loggedIn);
   const { data: groups = [] } = useMyGroups(loggedIn, context?.user?.id);
   const { data: myCards = [] } = useMyCards(loggedIn);
   const { data: myTasks = [] } = useMyTasks(personId, loggedIn);
@@ -196,34 +121,22 @@ export const MePage = ({ config }: Props) => {
   const { data: formSubmissions = [], isLoading: formsLoading } = useMyFormSubmissions(loggedIn);
   const { data: attendance = [], isLoading: attendanceLoading } = useMyAttendance(loggedIn);
 
-  const { data: donations = [] } = useQuery<DonationInterface[]>({
-    queryKey: ["donations", personId],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/donations/my", "GivingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn && givingEnabled
-  });
+  const { data: donations = [] } = useMyDonations(personId, loggedIn && givingEnabled);
 
   // Serving and registrations on any date; the list and the month grid each cut what they need.
   const fixedItems = useMemo<UpcomingItem[]>(() => {
     const items: UpcomingItem[] = [];
 
-    assignments.forEach((a) => {
-      if ((a.status || "").toLowerCase() === "declined") return;
-      const position = positions.find((p) => p.id === a.positionId);
-      if (!position) return;
-      const plan = plans.find((p) => p.id === position.planId);
-      if (!plan?.serviceDate) return;
-      const serviceDate = DateHelper.toDate(plan.serviceDate);
+    schedule.forEach(({ assignment, position, plan, serviceDate }) => {
+      if ((assignment.status || "").toLowerCase() === "declined") return;
       const category = position.categoryName || "";
       const times = planTimes
         .filter((t) => t.planId === plan.id && t.startTime)
         .map((t) => ({ start: new Date(t.startTime as string | Date), teams: (t.teams || "").split(",").map((s) => s.trim()) }))
         .sort((x, y) => x.start.getTime() - y.start.getTime());
       const time = times.find((t) => category && t.teams.includes(category)) || times[0];
-      const date = time ? time.start : serviceDate;
-      items.push({ kind: "serving", date, allDay: !time, title: plan.name || Locale.label("mobile.me.serving"), subtitle: position.name, href: `/mobile/plans/${plan.id}`, key: `serv-${a.id}` });
+      const date = time ? time.start : DateHelper.toDate(serviceDate);
+      items.push({ kind: "serving", date, allDay: !time, title: plan.name || Locale.label("mobile.me.serving"), subtitle: position.name, href: `/mobile/plans/${plan.id}`, key: `serv-${assignment.id}` });
     });
 
     registrations.forEach((r) => {
@@ -234,7 +147,7 @@ export const MePage = ({ config }: Props) => {
       items.push({ kind: "registration", date, title: r.event?.title || Locale.label("mobile.me.registration"), href: "/mobile/registrations", key: `reg-${r.id}`, photoUrl: r.event?.photoUrl || undefined });
     });
     return items;
-  }, [assignments, positions, plans, planTimes, registrations]);
+  }, [schedule, planTimes, registrations]);
 
   const upcoming = useMemo<UpcomingItem[]>(() => {
     const now = new Date();

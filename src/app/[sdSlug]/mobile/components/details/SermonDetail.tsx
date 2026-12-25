@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useCallback } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { Box, Button, Skeleton, Snackbar, Typography } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
@@ -15,7 +15,7 @@ import { PageHead, Plate, PlateSection, QuietEmpty, RowList, TextLink } from "..
 import { MediaFrame, SermonRow, sermonHref, sermonMeta, useChurchPlaylists, useChurchSermons } from "../SermonCard";
 import { sermonThumbnail } from "@/helpers/sermonList";
 import { shareLink } from "@/helpers/shareLink";
-import { buildEmbedUrl, buildExternalUrl, sermonAudioUrl, sermonDownloadHref } from "../sermonAudio";
+import { getSermonEmbed, sermonAudioUrl, sermonDownloadHref } from "@/helpers/sermonEmbed";
 
 interface Props {
   id: string;
@@ -85,9 +85,8 @@ export const SermonDetail = ({ id, config }: Props) => {
   const { data: playlists = [] } = useChurchPlaylists(playlistId ? churchId : undefined);
   const inSeries = useMemo(() => churchSermons.filter((s) => s.playlistId === playlistId && s.id !== id).slice(0, 3), [churchSermons, playlistId, id]);
 
-  const embedUrl = useMemo(() => buildEmbedUrl(sermon), [sermon]);
-  const externalUrl = useMemo(() => buildExternalUrl(sermon), [sermon]);
-  const audioUrl = useMemo(() => sermonAudioUrl(sermon), [sermon]);
+  const { embedUrl, contentUrl: externalUrl } = getSermonEmbed(sermon, "mobile");
+  const audioUrl = sermonAudioUrl(sermon);
 
   const handleShare = useCallback(async () => {
     if (!sermon) return;

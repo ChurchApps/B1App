@@ -1,8 +1,6 @@
-import { ChatStateInterface, ChatUserInterface } from ".";
+import type { ChatUserInterface } from "./interfaces";
 
 export class ChatHelper {
-
-  static current: ChatStateInterface = { mainConversation: null, hostConversation: null, user: { firstName: "", lastName: "", isHost: false } };
 
   static getDisplayNameCookie(): string | undefined {
     const entry = document.cookie.split("; ").find((c) => c.startsWith("displayName="));
@@ -25,10 +23,16 @@ export class ChatHelper {
       name = `Anonymous${1000 + Math.floor(Math.random() * 9000)}`;
       ChatHelper.setDisplayNameCookie(name);
     }
+    return ChatHelper.userFromName(name);
+  }
+
+  static userFromName(name: string, isHost = false): ChatUserInterface {
     const [firstName, ...rest] = name.split(" ");
-    const user: ChatUserInterface = { firstName, lastName: rest.join(" "), isHost: false };
-    ChatHelper.current.user = user;
-    return user;
+    return { firstName, lastName: rest.join(" "), isHost };
+  }
+
+  static displayName(user: ChatUserInterface) {
+    return user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName;
   }
 
   static insertLinks(text: string) {

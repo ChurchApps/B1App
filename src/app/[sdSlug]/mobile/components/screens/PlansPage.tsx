@@ -1,17 +1,12 @@
 "use client";
 
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Box, Button, Skeleton, Typography } from "@mui/material";
-import { ApiHelper, ArrayHelper, DateHelper, Locale } from "@churchapps/apphelper";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  AssignmentInterface,
-  PlanInterface,
-  TimeInterface,
-  BlockoutDateInterface,
-  PositionInterface
-} from "@churchapps/helpers";
+import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
+import { useQueryClient } from "@tanstack/react-query";
+import type { TimeInterface, BlockoutDateInterface } from "@churchapps/helpers";
+import { useServingSchedule } from "../../hooks/useServingSchedule";
 import { includesTeam, replyConflict } from "@/helpers/serviceOrder";
 import { findServingConflicts } from "@/helpers/servingConflicts";
 import UserContext from "@/context/UserContext";
@@ -70,62 +65,10 @@ export const PlansPage = ({ config: _config }: Props) => {
   const [respondError, setRespondError] = useState("");
   const [declineRow, setDeclineRow] = useState<AssignmentRow | null>(null);
 
-  const assignmentsKey = ["/assignments/my", "DoingApi", context?.user?.id];
-  const { data: assignments = [], isLoading: assignmentsLoading, isLoadingError: assignmentsFailed, refetch: refetchAssignments } = useQuery<AssignmentInterface[]>({
-    queryKey: assignmentsKey,
-    queryFn: async () => {
-      const data = await ApiHelper.get("/assignments/my", "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000
+  const { assignmentsKey, schedule, isLoading, loadFailed, retryLoad } = useServingSchedule(loggedIn, context?.user?.id, {
+    assignments: 15 * 60 * 1000,
+    details: 30 * 60 * 1000
   });
-
-  const positionIds = useMemo(
-    () => [...ArrayHelper.getUniqueValues(assignments, "positionId")].sort(),
-    [assignments]
-  );
-
-  const positionIdsKey = positionIds.join(",");
-
-  const { data: positions = [], isLoading: positionsLoading, isLoadingError: positionsFailed, refetch: refetchPositions } = useQuery<PositionInterface[]>({
-    queryKey: ["/positions/ids", "DoingApi", positionIdsKey],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/positions/ids?ids=" + positionIdsKey, "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn && assignments.length > 0 && positionIds.length > 0,
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000
-  });
-
-  const planIds = useMemo(
-    () => [...ArrayHelper.getUniqueValues(positions, "planId")].sort(),
-    [positions]
-  );
-
-  const planIdsKey = planIds.join(",");
-
-  const { data: plans = [], isLoading: plansLoading, isLoadingError: plansFailed, refetch: refetchPlans } = useQuery<PlanInterface[]>({
-    queryKey: ["/plans/ids", "DoingApi", planIdsKey],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/plans/ids?ids=" + planIdsKey, "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn && positions.length > 0 && planIds.length > 0,
-    staleTime: 10 * 60 * 1000,
-    gcTime: 30 * 60 * 1000
-  });
-
-  const isLoading = loggedIn && (assignmentsLoading || positionsLoading || plansLoading);
-  // Rows need all three, so any one failing would otherwise read as "nothing scheduled".
-  const loadFailed = loggedIn && !isLoading && (assignmentsFailed || positionsFailed || plansFailed);
-  const retryLoad = () => {
-    if (assignmentsFailed) void refetchAssignments();
-    if (positionsFailed) void refetchPositions();
-    if (plansFailed) void refetchPlans();
-  };
 
   const [startOfToday, setStartOfToday] = useState(getStartOfToday);
 
@@ -143,21 +86,17 @@ export const PlansPage = ({ config: _config }: Props) => {
     const upcomingRows: AssignmentRow[] = [];
     const pastRows: AssignmentRow[] = [];
 
-    assignments.forEach((a) => {
-      const position = positions.find((p) => p.id === a.positionId);
-      if (!position) return;
-      const plan = plans.find((p) => p.id === position.planId);
-      if (!plan || !plan.serviceDate) return;
-      const serviceDate = DateHelper.toDate(plan.serviceDate);
+    schedule.forEach(({ assignment, position, plan, serviceDate: date }) => {
+      const serviceDate = DateHelper.toDate(date);
       const row: AssignmentRow = {
-        assignmentId: a.id || "",
+        assignmentId: assignment.id || "",
         planId: plan.id as string,
         planName: plan.name || Locale.label("mobile.plans.untitledPlan"),
         serviceDate,
         team: position.categoryName,
         deadlineHours: plan.signupDeadlineHours,
         position: position.name || Locale.label("mobile.details.position"),
-        status: a.status || ""
+        status: assignment.status || ""
       };
       if (serviceDate >= startOfToday) upcomingRows.push(row);
       else pastRows.push(row);
@@ -167,7 +106,7 @@ export const PlansPage = ({ config: _config }: Props) => {
     pastRows.sort((a, b) => b.serviceDate.getTime() - a.serviceDate.getTime());
 
     return { upcomingRows, pastRows };
-  }, [assignments, positions, plans, startOfToday]);
+  }, [schedule, startOfToday]);
 
   const needsReply = upcomingRows.filter((r) => normalizeStatus(r.status) === "unconfirmed");
   const acceptable = needsReply.filter((r) => !!r.assignmentId);

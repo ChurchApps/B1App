@@ -5,9 +5,8 @@ import Link from "next/link";
 import { Box, Button, Typography, useMediaQuery } from "@mui/material";
 import type { Theme } from "@mui/material/styles";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
-import { useQuery } from "@tanstack/react-query";
-import { type LinkInterface, type SermonInterface, DateHelper } from "@churchapps/helpers";
-import { ApiHelper, Locale } from "@churchapps/apphelper";
+import { type LinkInterface, DateHelper } from "@churchapps/helpers";
+import { Locale } from "@churchapps/apphelper";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "./mobileTheme";
@@ -18,18 +17,21 @@ import { MAX_HEADER_LINKS, navLinks } from "./MobileAppBar";
 import { MAX_LINK_TABS } from "./MobileTabBar";
 import { PageHead, Pill, PillRow, Plate, PlateSection, Row, RowList, TextLink, Thumb } from "./kit";
 import { ScreenSkeleton } from "./ScreenSkeleton";
-import { filterVisibleLinks, folderChildren, topLevelLinks, useChurchLinks } from "../hooks/useConfig";
+import { useNavigationLinks } from "../hooks/useConfig";
 import { useEngagementSort } from "../hooks/useEngagementSort";
 import { EmptyDashboardPlaceholder } from "./EmptyDashboardPlaceholder";
 import { memberGivingYearLimit } from "../helpers/givingYears";
 import { dailyPictureUrls, loadDailyVerse, type DailyVerse } from "../helpers/dailyVerses";
 import { AutoScrollStrip } from "@/components/elements/AutoScrollStrip";
 import { LINK_VIEW_COUNTS_KEY, linkId, linkTarget, openExternal } from "../helpers/dashboardLinks";
-import { useMyAttendance, useMyCards, useMyFormSubmissions, useMyTasks } from "../helpers/myRecords";
-import { AttendanceTeaser, EventsTeaser, FormsTeaser, GivingTeaser, GroupsTeaser, ServingTeaser, TasksTeaser, useGivingSummary, useLatestPosts, parseNewsCategories, useMyGroups, usePublicRegisterableEvents, useUpcomingEvents, useUpcomingServing } from "./HomeTeasers";
+import { useMyAttendance, useMyCards, useMyFormSubmissions, useMyGroups, useMyTasks } from "../helpers/myRecords";
+import {
+  AttendanceTeaser, EventsTeaser, FormsTeaser, GivingTeaser, GroupsTeaser, ServingTeaser, TasksTeaser,
+  useGivingSummary, useLatestPosts, parseNewsCategories, usePublicRegisterableEvents, useUpcomingEvents, useUpcomingServing
+} from "./HomeTeasers";
 import { NewsCard, PostSheet } from "./NewsCard";
-import { useChurchPlaylists } from "./SermonCard";
-import { newestSermonsFirst, sermonThumbnail } from "@/helpers/sermonList";
+import { useChurchPlaylists, useChurchSermons } from "./SermonCard";
+import { sermonThumbnail } from "@/helpers/sermonList";
 import type { PostInterface } from "@/helpers/interfaces";
 
 interface Props {
@@ -110,14 +112,8 @@ export const DashboardPage = ({ config }: Props) => {
     else setGreetingWord(Locale.label("mobile.dashboard.goodEvening"));
   }, [context?.person, context?.user]);
 
-  const { data: rawLinks, isLoading } = useChurchLinks(churchId, jwt);
-
-  const allLinks = useMemo<LinkInterface[]>(
-    () => filterVisibleLinks(rawLinks, context?.userChurch).filter((l) => l.linkType !== "separator"),
-    [rawLinks, context?.userChurch]
-  );
-  // Tiles and pills show the top level; a tab inside a folder still turns on its Home section.
-  const links = useMemo(() => topLevelLinks(allLinks), [allLinks]);
+  const { allLinks, topLevel, folderChildren, isLoading } = useNavigationLinks(churchId, context?.userChurch);
+  const links = useMemo(() => topLevel.filter((link) => link.linkType !== "separator"), [topLevel]);
 
   // The verse is the church's VOTD feature on the dashboard — hidden when the church removed the link.
   const hasVotdLink = allLinks.some((l) => l.linkType === "votd");
@@ -158,17 +154,7 @@ export const DashboardPage = ({ config }: Props) => {
     };
   }, [showVerseImage]);
 
-  // Same query (key + shape) as SermonsPage, so the two share one cache entry.
-  const { data: sermons = [] } = useQuery<SermonInterface[]>({
-    queryKey: ["sermons", churchId],
-    queryFn: async () => {
-      const result = await ApiHelper.getAnonymous(`/sermons/public/${churchId}`, "ContentApi");
-      return newestSermonsFirst(result);
-    },
-    enabled: !!churchId && hasSermonsLink,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000
-  });
+  const { data: sermons = [] } = useChurchSermons(churchId, hasSermonsLink);
   const latest = hasSermonsLink ? sermons[0] : undefined;
   const { data: playlists = [] } = useChurchPlaylists(latest?.playlistId && !latest.thumbnail?.trim() ? churchId : undefined);
 
@@ -184,7 +170,7 @@ export const DashboardPage = ({ config }: Props) => {
   const { posts: newsPosts } = useLatestPosts(churchId, NEWS_POSTS, newsCategories, homeNews);
   const serving = useUpcomingServing(has("plans"));
   // Attendance rows are titled by group, so its groups load even when the church has no Groups link.
-  const groups = useMyGroups(has("groups") || homeAttendance);
+  const { data: groups = [] } = useMyGroups(has("groups") || homeAttendance, context?.user?.id);
   const { data: attendance = [] } = useMyAttendance(homeAttendance);
   const { data: formSubmissions = [] } = useMyFormSubmissions(homeForms);
   const memberEvents = useUpcomingEvents(signedIn);
@@ -215,16 +201,16 @@ export const DashboardPage = ({ config }: Props) => {
   }), [links, latest, showServing, showGroups, showGiving, menuRoutes]);
   const { sorted: sortedPills, increment: incrementViewCount } = useEngagementSort(pillLinks, LINK_VIEW_COUNTS_KEY, linkId);
   // A folder below the menu lists its tabs as pills under its name (in admin order); one in the menu keeps them on its own screen.
-  const footerFolders = useMemo(() => links
-    .filter((l) => l.linkType === "folder" && linkTarget(l) && !menuRoutes.has(linkTarget(l)!.href))
-    .map((folder) => ({
-      folder,
-      children: folderChildren(allLinks, folder.id).filter((c) => {
-        const target = linkTarget(c);
-        return !!target && !menuRoutes.has(target.href);
-      })
-    }))
-    .filter((g) => g.children.length > 0), [links, allLinks, menuRoutes]);
+  const footerFolders = useMemo(() => {
+    const outsideMenu = (link: LinkInterface) => {
+      const target = linkTarget(link);
+      return !!target && !menuRoutes.has(target.href);
+    };
+    return links
+      .filter((link) => link.linkType === "folder" && outsideMenu(link))
+      .map((folder) => ({ folder, children: folderChildren(folder.id).filter(outsideMenu) }))
+      .filter((group) => group.children.length > 0);
+  }, [links, folderChildren, menuRoutes]);
 
   const hideSignInPrompt = appearance?.mobileHideSignInPrompt === "true";
   const tileLayout = ["scroll", "autoscroll", "list", "gridlist", "autoscrolllist"].includes(appearance?.mobileTileLayout || "") ? appearance!.mobileTileLayout : "grid";

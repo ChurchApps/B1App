@@ -126,6 +126,29 @@ async function mockPrivateMessagesApi(page: Page, pms: typeof fakePrivateMessage
   return { deleteCalls };
 }
 
+test("the phone and desktop bells show one preview per conversation and open the same inbox", async ({ page }) => {
+  await mockNotificationsApi(page, fakeNotifications);
+  await mockPrivateMessagesApi(page, [...fakePrivateMessages, { ...fakePrivateMessages[0], id: "OLDER_PM" }]);
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto("/mobile/more");
+
+  const bell = page.getByRole("button", { name: "Notifications and messages" });
+  const menu = page.locator(".MuiPopover-root");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 840 });
+    await bell.click();
+    await expect(menu.getByText("Hello there")).toHaveCount(1);
+    await expect(menu.getByText(fakeNotifications[0].message)).toBeVisible();
+    if (width === 390) {
+      await page.keyboard.press("Escape");
+      await expect(menu).toHaveCount(0);
+    }
+  }
+  await menu.getByText(fakeNotifications[0].message).click();
+  await expect(page).toHaveURL(/\/mobile\/myTasks\?task=TSK00000001/);
+  await expect(menu).toHaveCount(0);
+});
+
 test.describe("Issue #837 — mobile delete UI", () => {
   test("notifications page shows delete buttons + Clear All", async ({ page }) => {
     page.on("dialog", (d) => d.accept());

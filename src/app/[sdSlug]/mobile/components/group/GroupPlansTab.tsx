@@ -2,9 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Box, Skeleton } from "@mui/material";
-import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
+import { DateHelper, Locale } from "@churchapps/apphelper";
 import type { PlanInterface } from "@churchapps/helpers";
 import { useQuery } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { FilterPills, PlateSection, QuietEmpty, Row, RowList, ViewToggle } from "../kit";
 
 interface Props {
@@ -18,19 +19,18 @@ interface PlanTypeRef {
 
 type PlanWithType = PlanInterface & { planTypeId?: string };
 
+export const useGroupPlans = (groupId?: string) => useQuery<PlanWithType[]>({
+  queryKey: ["group-plans", groupId],
+  queryFn: () => apiGetList(`/groups/${groupId}/plans`, "MembershipApi"),
+  enabled: !!groupId,
+  placeholderData: []
+});
+
 export const GroupPlansTab: React.FC<Props> = ({ groupId }) => {
   const [selectedPlanTypeId, setSelectedPlanTypeId] = useState<string>("");
   const [view, setView] = useState<"upcoming" | "past">("upcoming");
 
-  const { data: plans = [], isLoading } = useQuery<PlanWithType[]>({
-    queryKey: ["group-plans", groupId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/groups/${groupId}/plans`, "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: !!groupId,
-    placeholderData: []
-  });
+  const { data: plans = [], isLoading } = useGroupPlans(groupId);
 
   const planTypeIds = useMemo(() => {
     const ids = Array.from(new Set(plans.map((p) => p.planTypeId).filter(Boolean) as string[]));
@@ -43,8 +43,7 @@ export const GroupPlansTab: React.FC<Props> = ({ groupId }) => {
     queryKey: ["plan-types", planTypeIdsKey],
     queryFn: async () => {
       if (!planTypeIdsKey) return [];
-      const data = await ApiHelper.get(`/planTypes/ids?ids=${encodeURIComponent(planTypeIdsKey)}`, "DoingApi");
-      return Array.isArray(data) ? data : [];
+      return apiGetList<PlanTypeRef>(`/planTypes/ids?ids=${encodeURIComponent(planTypeIdsKey)}`, "DoingApi");
     },
     enabled: planTypeIds.length > 0,
     placeholderData: []

@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { Card, CardContent, Typography, Stack, Button, LinearProgress, Box, Chip } from "@mui/material";
 import { DateHelper } from "@churchapps/apphelper";

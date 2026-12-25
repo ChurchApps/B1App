@@ -1,4 +1,3 @@
-import React from "react";
 import { headers } from "next/headers";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 import { Theme } from "@/components";

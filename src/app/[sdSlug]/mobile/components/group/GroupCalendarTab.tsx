@@ -2,6 +2,7 @@
 
 import React, { useContext } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { Box, Button, CircularProgress, IconButton, Skeleton, Snackbar, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
@@ -101,10 +102,7 @@ const rsvpOptions = (): { value: RsvpResponse; label: string; tone: BadgeTone }[
 
 const useGroupEvents = (groupId: string) => useQuery<EventRow[]>({
   queryKey: ["group-events", groupId],
-  queryFn: async () => {
-    const data = await ApiHelper.get(`/events/group/${groupId}`, "ContentApi");
-    return Array.isArray(data) ? data : [];
-  },
+  queryFn: () => apiGetList(`/events/group/${groupId}`, "ContentApi"),
   enabled: !!groupId,
   placeholderData: []
 });
@@ -117,10 +115,7 @@ const useGroupRsvps = (groupId: string, isMember: boolean, from: Date, to: Date)
 
   const { data: batch = [] } = useQuery<RsvpBatchEntry[]>({
     queryKey: ["group-rsvps", groupId, fromIso, toIso],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/events/rsvps/group/${groupId}?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`, "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/events/rsvps/group/${groupId}?from=${encodeURIComponent(fromIso)}&to=${encodeURIComponent(toIso)}`, "ContentApi"),
     enabled: !!groupId && isMember,
     placeholderData: []
   });
@@ -522,10 +517,7 @@ interface RosterTarget { eventId: string; occurrenceStart: string; title: string
 const RsvpRosterSheet = ({ target, onClose }: { target: RosterTarget | null; onClose: () => void }) => {
   const { data: roster = [], isLoading } = useQuery<{ personId: string; response: RsvpResponse }[]>({
     queryKey: ["rsvp-roster", target?.eventId, target?.occurrenceStart],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/events/${target!.eventId}/rsvps?occurrenceStart=${encodeURIComponent(target!.occurrenceStart)}`, "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/events/${target!.eventId}/rsvps?occurrenceStart=${encodeURIComponent(target!.occurrenceStart)}`, "ContentApi"),
     enabled: !!target
   });
 

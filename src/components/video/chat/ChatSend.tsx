@@ -1,73 +1,76 @@
 "use client";
-import { ChatConfigHelper } from "@/helpers/ChatConfigHelper";
-import { ChatHelper } from "@/helpers/ChatHelper";
+
+import { useState } from "react";
 import { Button, FormControl, InputLabel, OutlinedInput } from "@mui/material";
-import React, { KeyboardEvent } from "react";
-import { Emojis } from ".";
-import { UserHelper, Locale } from "@churchapps/apphelper";
-import { ApiHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";
 import type { ConversationInterface, MessageInterface } from "@churchapps/helpers";
+import type { ChatUserInterface } from "@/helpers/interfaces";
+import { Emojis } from "./Emojis";
 
-interface Props { conversation: ConversationInterface }
-
-export const ChatSend: React.FC<Props> = (props) => {
-  const [message, setMessage] = React.useState("");
-  const [showEmojis, setShowEmojis] = React.useState(false);
-
-  const handleSendMessage = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (!message.trim()) {
-      setMessage("");
-      return;
-    }
-    sendMessage();
-  };
+export const ChatSend = ({ conversation, user }: { conversation: ConversationInterface, user: ChatUserInterface }) => {
+  const [message, setMessage] = useState("");
+  const [showEmojis, setShowEmojis] = useState(false);
+  const label = Locale.label("video.chat.message");
 
   const sendMessage = () => {
-    if (!message.trim()) {
-      setMessage("");
-      return;
-    }
-    const { firstName, lastName } = ChatHelper.current.user;
-    const msg: MessageInterface = { churchId: ChatConfigHelper.current.churchId, content: message.trim(), conversationId: props.conversation.id, displayName: `${firstName} ${lastName}`, messageType: "message" };
-    const send = (ApiHelper.isAuthenticated && UserHelper.user) ? ApiHelper.post("/messages", [msg], "MessagingApi") : ApiHelper.postAnonymous("/messages/send", [msg], "MessagingApi");
-    Promise.resolve(send).catch((error) => console.error("Failed to send chat message:", error));
+    const content = message.trim();
     setMessage("");
+    if (!content) return;
+
+    const { firstName, lastName } = user;
+    const msg: MessageInterface = {
+      churchId: conversation.churchId,
+      content,
+      conversationId: conversation.id,
+      displayName: `${firstName} ${lastName}`,
+      messageType: "message"
+    };
+    const send = ApiHelper.isAuthenticated && UserHelper.user
+      ? ApiHelper.post("/messages", [msg], "MessagingApi")
+      : ApiHelper.postAnonymous("/messages/send", [msg], "MessagingApi");
+    Promise.resolve(send).catch(error => console.error("Failed to send chat message:", error));
   };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setMessage(e.currentTarget.value);
-  };
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => { if (e.keyCode === 13) sendMessage(); };
-  const toggleEmojis = (e: React.MouseEvent) => { e.preventDefault(); setShowEmojis(!showEmojis); };
-  const insertEmoji = (emoji: string) => { setMessage(message + emoji); };
-
-  const emojiContent = (showEmojis) ? <Emojis selectedFunction={insertEmoji} /> : null;
-
-  let size:"medium" | "small" = "medium";
-  if (1 === 1) size = "small"; //temp.  Need to figure out a way to determine if this is full screen or windowed and adjust accordingly.
 
   return (
     <div id="chatSend">
-      {emojiContent}
-      <div id="sendPublic" style={(size === "medium") ? { marginLeft: 5, marginRight: 5 } : {} }>
-
-        <FormControl fullWidth variant="outlined" size={size} sx={{ marginTop: "2px", marginBottom: "1px" }}>
-          <InputLabel htmlFor="searchText">{(size === "medium") ? Locale.label("video.chat.sendMessage") : Locale.label("video.chat.message")}</InputLabel>
-          <OutlinedInput id="sendChatText" name="sendChatText" type="text" label={(size === "medium") ? Locale.label("video.chat.sendMessage") : Locale.label("video.chat.message")} value={message} onChange={handleChange}
-            onKeyDown={handleKeyDown} autoComplete="off"
-            style={(size === "small") ? { paddingRight: 4 } : {} }
+      {showEmojis && <Emojis selectedFunction={emoji => setMessage(previous => previous + emoji)} />}
+      <div id="sendPublic">
+        <FormControl fullWidth variant="outlined" size="small" sx={{ marginTop: "2px", marginBottom: "1px" }}>
+          <InputLabel htmlFor="sendChatText">{label}</InputLabel>
+          <OutlinedInput
+            id="sendChatText"
+            name="sendChatText"
+            type="text"
+            label={label}
+            value={message}
+            onChange={event => setMessage(event.target.value)}
+            onKeyDown={event => { if (event.key === "Enter") sendMessage(); }}
+            autoComplete="off"
+            style={{ paddingRight: 4 }}
             data-testid="chat-message-input"
             aria-label={Locale.label("video.chat.typeMessage")}
-            endAdornment={<>
-              <Button variant="outlined" size="small" style={{ paddingRight: 8, paddingLeft: 8, minWidth: 0, marginRight: 5 }} onClick={toggleEmojis} data-field="sendText" className="emojiButton" data-testid="emoji-button" aria-label={Locale.label("video.chat.openEmojiPicker")}><span role="img" aria-label={Locale.label("video.chat.emoji")}>😀</span></Button>
-              <Button variant="contained" onClick={handleSendMessage} size="small" data-testid="send-message-button" aria-label={Locale.label("video.chat.sendMessageAria")}>{Locale.label("video.chat.send")}</Button>
-            </>}
+            endAdornment={(
+              <>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  style={{ paddingRight: 8, paddingLeft: 8, minWidth: 0, marginRight: 5 }}
+                  onClick={() => setShowEmojis(previous => !previous)}
+                  data-field="sendText"
+                  className="emojiButton"
+                  data-testid="emoji-button"
+                  aria-label={Locale.label("video.chat.openEmojiPicker")}
+                >
+                  <span role="img" aria-label={Locale.label("video.chat.emoji")}>😀</span>
+                </Button>
+                <Button variant="contained" onClick={sendMessage} size="small" data-testid="send-message-button" aria-label={Locale.label("video.chat.sendMessageAria")}>
+                  {Locale.label("video.chat.send")}
+                </Button>
+              </>
+            )}
           />
         </FormControl>
-
       </div>
     </div>
   );
 };
-

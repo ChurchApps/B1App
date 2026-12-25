@@ -1,6 +1,6 @@
 import { ChatHelper } from "./ChatHelper";
-import { ChatUserInterface, StreamConfigInterface, StreamingServiceExtendedInterface } from "./interfaces";
-import { ApiHelper, ConversationStore, Locale, PresenceStore, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
+import type { ChatUserInterface } from "./interfaces";
+import { ApiHelper, ConversationStore, PresenceStore, SocketHelper, SubscriptionManager, UserHelper } from "@churchapps/apphelper";
 import { Permissions } from "@churchapps/helpers";
 import type { ConversationInterface } from "@churchapps/helpers";
 
@@ -15,33 +15,21 @@ export class StreamChatManager {
     SubscriptionManager.setupRejoin();
   }
 
-  static async joinMainRoom(churchId: string, currentService: StreamingServiceExtendedInterface): Promise<ConversationInterface | null> {
-    if (!currentService) return null;
-    const conversation: ConversationInterface = await ApiHelper.getAnonymous(`/conversations/current/${churchId}/streamingLive/${currentService.id}`, "MessagingApi");
-    conversation.title = "Chat";
-    ChatHelper.current.mainConversation = conversation;
-    await StreamChatManager.joinRoom(conversation);
-    return conversation;
-  }
-
-  static async checkHost(d: StreamConfigInterface, currentServiceId: string): Promise<ConversationInterface | null> {
-    if (!ChatHelper.current.user.isHost) return null;
-    const hostChatDetails = await ApiHelper.get(`/streamingServices/${currentServiceId}/hostChat`, "ContentApi");
-    if (!hostChatDetails?.room) return null;
-    if (!d.tabs?.some(t => t.type === "hostchat")) {
-      d.tabs?.push({ type: "hostchat", text: Locale.label("video.chat.hostChat"), icon: "group", data: "", url: "" });
+  static async loadRoom(churchId: string, serviceId: string, room: "chat" | "hostchat"): Promise<ConversationInterface | null> {
+    if (room === "chat") {
+      const conversation: ConversationInterface = await ApiHelper.getAnonymous(`/conversations/current/${churchId}/streamingLive/${serviceId}`, "MessagingApi");
+      return { ...conversation, churchId, title: "Chat" };
     }
-    const conversation: ConversationInterface = await ApiHelper.get(`/conversations/current/${d.churchId}/streamingLiveHost/${encodeURIComponent(hostChatDetails.room)}`, "MessagingApi");
-    conversation.title = "Host Chat";
-    ChatHelper.current.hostConversation = conversation;
-    await StreamChatManager.joinRoom(conversation);
-    return conversation;
+    if (!UserHelper.checkAccess(Permissions.contentApi.chat.host)) return null;
+    const details = await ApiHelper.get(`/streamingServices/${serviceId}/hostChat`, "ContentApi");
+    if (!details?.room) return null;
+    const conversation: ConversationInterface = await ApiHelper.get(`/conversations/current/${churchId}/streamingLiveHost/${encodeURIComponent(details.room)}`, "MessagingApi");
+    return { ...conversation, churchId, title: "Host Chat" };
   }
 
-  static async joinRoom(conversation: ConversationInterface): Promise<void> {
+  static async joinRoom(conversation: ConversationInterface, user: ChatUserInterface): Promise<void> {
     if (!conversation?.id || !conversation.churchId) return;
-    const { firstName, lastName } = ChatHelper.current.user;
-    const displayName = `${firstName}${lastName ? " " + lastName : ""}`;
+    const displayName = ChatHelper.displayName(user);
     await Promise.all([
       SubscriptionManager.joinRoom(conversation.id, conversation.churchId, undefined, displayName),
       ConversationStore.loadByConversationId(conversation.id, conversation.churchId)
@@ -55,36 +43,19 @@ export class StreamChatManager {
     PresenceStore.forget(conversation.id);
   }
 
-  static updateName(displayName: string): ChatUserInterface {
+  static setConnectionName(displayName: string) {
     if (SocketHelper.socketId) {
       ApiHelper.postAnonymous("/connections/setName", { socketId: SocketHelper.socketId, name: displayName }, "MessagingApi");
     }
-    ChatHelper.setDisplayNameCookie(displayName);
-    const [firstName, ...rest] = displayName.split(" ");
-    ChatHelper.current.user = { ...ChatHelper.current.user, firstName, lastName: rest.join(" ") };
-    return ChatHelper.current.user;
   }
 
-  // The signed-in session can load after the stream mounted as an anonymous viewer; switch the chat name over to the account.
-  static syncSignedInUser(): boolean {
-    if (!(ApiHelper.isAuthenticated && UserHelper.user)) return false;
-    const nameOf = (u: ChatUserInterface) => `${u.firstName}${u.lastName ? " " + u.lastName : ""}`;
-    const before = nameOf(ChatHelper.current.user);
-    const user = StreamChatManager.initUser();
-    if (SocketHelper.socketId && nameOf(user) !== before) {
-      ApiHelper.postAnonymous("/connections/setName", { socketId: SocketHelper.socketId, name: nameOf(user) }, "MessagingApi");
-    }
-    return true;
-  }
-
-  static initUser(): ChatUserInterface {
+  static getUser(): ChatUserInterface {
     const user = ChatHelper.getUser();
     if (ApiHelper.isAuthenticated && UserHelper.user) {
       const { firstName, lastName } = UserHelper.user;
       user.firstName = firstName || user.firstName;
       user.lastName = lastName || "";
       user.isHost = UserHelper.checkAccess(Permissions.contentApi.chat.host);
-      ChatHelper.current.user = user;
     }
     return user;
   }

@@ -4,6 +4,7 @@ import React, { useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { Box, Button, Typography } from "@mui/material";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import type { GroupInterface, TaskInterface } from "@churchapps/helpers";
 import { ApiHelper, CurrencyHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import UserContext from "@/context/UserContext";
@@ -12,7 +13,7 @@ import { mobileTheme } from "./mobileTheme";
 import { ConfirmDeclineSheet } from "./ConfirmDeclineSheet";
 import { EventProcessor } from "../helpers/eventProcessor";
 import { isoDate } from "./MonthGrid";
-import { attendanceSubtitle, attendanceTitle, useMyRegistrations, type MyAttendanceRecord, type MyFormSubmission } from "../helpers/myRecords";
+import { attendanceSubtitle, attendanceTitle, useMyRegistrations, useMyTimeline, type MyAttendanceRecord, type MyFormSubmission } from "../helpers/myRecords";
 import { MyTaskSheet, TaskRow } from "./screens/CardSheet";
 import type { EventRow } from "./group/GroupCalendarTab";
 import { BigNumber, PersonAvatar, PlateSection, Row, RowList, StatusBadge, TextLink, type BadgeTone } from "./kit";
@@ -48,32 +49,13 @@ export const useUpcomingServing = (enabled: boolean) => {
   const queryKey = ["/assignments/my/upcoming", "DoingApi", userId];
   const query = useQuery<UpcomingAssignment[]>({
     queryKey,
-    queryFn: async () => {
-      const data = await ApiHelper.get("/assignments/my/upcoming", "DoingApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/assignments/my/upcoming", "DoingApi"),
     enabled,
     staleTime: 5 * 60 * 1000
   });
   const today = startOfToday();
   const upcoming = (query.data || []).filter((a) => !isStatus(a, "declined") && DateHelper.toDate(a.serviceDate) >= today);
   return { upcoming, queryKey };
-};
-
-export const useMyGroups = (enabled: boolean) => {
-  const userId = useContext(UserContext)?.user?.id;
-  // Same key and shape as GroupsPage, so both screens share one cache entry.
-  const { data = [] } = useQuery<GroupInterface[]>({
-    queryKey: ["my-groups", userId],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/groups/my", "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000
-  });
-  return data;
 };
 
 // Expands recurring timeline events across this month and the next two, keeping future occurrences in date order.
@@ -104,16 +86,7 @@ export const expandUpcomingEvents = (timeline: EventRow[], now: Date = new Date(
 export const expandMonthEvents = (timeline: EventRow[], month: Date): UpcomingEvent[] => expandMonth(EventProcessor.updateTime(timeline), month, new Set<string>());
 
 export const useUpcomingEvents = (enabled: boolean) => {
-  // Same key as MePage, so both screens share one cache entry.
-  const { data } = useQuery<EventRow[]>({
-    queryKey: ["/events/timeline"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/events/timeline", "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled,
-    staleTime: 60 * 1000
-  });
+  const { data } = useMyTimeline(enabled);
   const context = useContext(UserContext);
   const personId = context?.person?.id || context?.userChurch?.person?.id;
   const { data: registrations } = useMyRegistrations(personId, enabled);

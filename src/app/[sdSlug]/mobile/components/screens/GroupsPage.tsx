@@ -6,10 +6,12 @@ import { Box, Button, Skeleton, Typography, useMediaQuery } from "@mui/material"
 import SearchIcon from "@mui/icons-material/Search";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import type { EventInterface, GroupInterface, GroupJoinRequestInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
+import { useMyGroups } from "../../helpers/myRecords";
 import { useEngagementSort } from "../../hooks/useEngagementSort";
 import { LoadErrorAlert } from "../LoadErrorAlert";
 import { DateHelper } from "@churchapps/helpers";
@@ -35,22 +37,13 @@ export const GroupsPage = ({ config: _config }: Props) => {
   const desktop = useMediaQuery("(min-width:900px)");
   const [search, setSearch] = React.useState("");
 
-  const { data: groups = null, isError: groupsError, refetch: refetchGroups } = useQuery<GroupInterface[]>({
-    queryKey: ["my-groups", context?.user?.id],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/groups/my", "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: loggedIn,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 15 * 60 * 1000
-  });
+  const { data: groups = null, isError: groupsError, refetch: refetchGroups } = useMyGroups(loggedIn, context?.user?.id);
 
   const { data: pendingRequests = [], refetch: refetchPending } = useQuery<PendingJoinRequest[]>({
     queryKey: ["my-pending-requests", context?.user?.id],
     queryFn: async () => {
-      const data = await ApiHelper.get("/groupjoinrequests/my", "MembershipApi");
-      return Array.isArray(data) ? data.filter((r: PendingJoinRequest) => r.status === "pending") : [];
+      const requests = await apiGetList<PendingJoinRequest>("/groupjoinrequests/my", "MembershipApi");
+      return requests.filter((r) => r.status === "pending");
     },
     enabled: loggedIn,
     staleTime: 5 * 60 * 1000,

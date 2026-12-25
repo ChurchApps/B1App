@@ -1,12 +1,11 @@
 import { test, expect } from "@playwright/test";
-import { getApi, apiCall, doingUrl, membershipUrl } from "./helpers/api";
+import { getApi, apiCall, doingUrl } from "./helpers/api";
 
 // A volunteer can say why they are declining; the reason is optional, one line, and saved on the assignment.
 test.describe("Mobile plans decline reason", () => {
   test("Decline sends the typed reason and it is saved on the assignment", async ({ page }) => {
     const demo = await getApi("demo");
-    const login = await (await demo.request.post(membershipUrl("/users/login"), { data: { email: "demo@b1.church", password: "password" } })).json();
-    const personId = (login.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001")?.person?.id;
+    const { personId } = demo;
     expect(personId, "demo personId").toBeTruthy();
     let planId = "";
     try {

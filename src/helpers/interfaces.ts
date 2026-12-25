@@ -99,7 +99,14 @@ export interface StreamingServiceExtendedInterface {
 }
 export interface StreamConfigInterface { keyName?: string, churchId?: string, buttons?: StreamingButtonInterface[], tabs?: StreamingTabInterface[], services?: StreamingServiceExtendedInterface[] }
 
-export interface ChatStateInterface { mainConversation: ConversationInterface | null, hostConversation: ConversationInterface | null, user: ChatUserInterface }
+export interface ChatStateInterface {
+  mainConversation: ConversationInterface | null;
+  hostConversation: ConversationInterface | null;
+  user: ChatUserInterface;
+  updateName: (name: string) => void;
+  chatOpen: boolean;
+  chatStart?: Date;
+}
 export interface ChatUserInterface { firstName: string, lastName: string, isHost: boolean }
 
 export type { FileInterface } from "@churchapps/helpers";

@@ -1,13 +1,11 @@
 import { ChatHelper } from "@/helpers/ChatHelper";
 import React from "react";
-import { ChatUserInterface } from "../../../helpers";
 import { Permissions } from "@churchapps/helpers";
-import { ApiHelper } from "@churchapps/apphelper";
-import { UserHelper } from "@churchapps/apphelper";
+import { ApiHelper, UserHelper } from "@churchapps/apphelper";
 import type { MessageInterface } from "@churchapps/helpers";
 import { Icon } from "@mui/material";
 
-interface Props { message: MessageInterface, conversationId: string, user: ChatUserInterface }
+interface Props { message: MessageInterface }
 
 export const ChatMessage: React.FC<Props> = (props) => {
 
@@ -16,18 +14,11 @@ export const ChatMessage: React.FC<Props> = (props) => {
     ApiHelper.delete("/messages/" + props.message.id, "MessagingApi");
   };
 
-  const getDeleteLink = () => {
-    if (!UserHelper.checkAccess(Permissions.contentApi.chat.host)) return null;
-    else {
-      return <span className="delete"><a href="about:blank" onClick={handleDelete} data-testid="chat-delete-message-link"><Icon>delete</Icon></a></span>;
-    }
-
-  };
-
-  const className = ((props.message.displayName || "").indexOf("Facebook") > -1) ? "message understate" : "message";
+  const canDelete = UserHelper.checkAccess(Permissions.contentApi.chat.host);
+  const className = props.message.displayName?.includes("Facebook") ? "message understate" : "message";
   return (
     <div className={className}>
-      {getDeleteLink()}
+      {canDelete && <span className="delete"><a href="about:blank" onClick={handleDelete} data-testid="chat-delete-message-link"><Icon>delete</Icon></a></span>}
       <b>{props.message.displayName}:</b> <span dangerouslySetInnerHTML={{ __html: ChatHelper.insertLinks(props.message.content || "") }}></span>
     </div>
   );

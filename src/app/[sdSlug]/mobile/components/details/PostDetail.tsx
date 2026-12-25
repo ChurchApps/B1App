@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { usePathname } from "next/navigation";
 import { Box, Button, Skeleton } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";

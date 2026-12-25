@@ -5,12 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   Box,
   Button,
-  Checkbox,
   CircularProgress,
-  FormControlLabel,
   IconButton,
-  MenuItem,
-  Select,
   TextField,
   Typography
 } from "@mui/material";
@@ -26,8 +22,13 @@ import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
 import { navigateBack } from "../util";
-import { formatMoney, useEventRegistration, type RegType, type RegistrationEvent } from "@/components/registration/useEventRegistration";
-import { RegistrationPaymentForm } from "@/components/registration/RegistrationPaymentForm";
+import { loadRegistrationCount } from "@/components/registration/registrationApi";
+import { registrationWindow } from "@/components/registration/eventCapacity";
+import { formatMoney } from "@/components/registration/registrationPricing";
+import { RegistrationHousehold } from "@/components/registration/RegistrationHousehold";
+import { RegistrationTypeSelect } from "@/components/registration/RegistrationTypeSelect";
+import { useEventRegistration, type RegistrationEvent } from "@/components/registration/useEventRegistration";
+import { RegistrationPaymentForm } from "@/components/registration/LazyRegistrationPaymentForm";
 import { PageHead, Plate, PlateSection, QuietEmpty, Row, RowList, StatusBadge, TextLink } from "../kit";
 
 interface Props {
@@ -80,11 +81,11 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
   const { data: eventData, isLoading: loading, isError: loadError } = useQuery<{ event: RegistrationEvent | null; activeCount: number }>({
     queryKey: ["event-register", churchId, eventId],
     queryFn: async () => {
-      const [eventResp, countResp] = await Promise.all([
+      const [eventResp, activeCount] = await Promise.all([
         ApiHelper.getAnonymous(`/events/public/${churchId}/${eventId}`, "ContentApi"),
-        ApiHelper.getAnonymous(`/registrations/event/${eventId}/count?churchId=${churchId}`, "ContentApi")
+        loadRegistrationCount(churchId, eventId)
       ]);
-      return { event: (eventResp as RegistrationEvent) || null, activeCount: (countResp as { count?: number } | null)?.count || 0 };
+      return { event: (eventResp as RegistrationEvent) || null, activeCount };
     },
     enabled: !!churchId && !!eventId,
     retry: false
@@ -112,24 +113,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
   const { isFull } = reg;
   const currency = event?.currency;
 
-  const isOpen = useMemo(() => {
-    if (!event) return false;
-    const now = new Date();
-    if (event.registrationOpenDate && new Date(event.registrationOpenDate) > now) return false;
-    if (event.registrationCloseDate && new Date(event.registrationCloseDate) < now) return false;
-    return true;
-  }, [event]);
-
-  const typeLabel = (t: RegType) => {
-    const price = t.price != null && t.price > 0 ? ` (${formatMoney(t.price, currency)})` : "";
-    const soldOut = t.remainingCapacity != null && t.remainingCapacity <= 0 ? ` - ${Locale.label("registration.soldOut")}` : "";
-    return `${t.name}${price}${soldOut}`;
-  };
-  const typeDisabled = (t: RegType) => t.remainingCapacity != null && t.remainingCapacity <= 0;
-
-  const withRegisteredNote = (name: string, registered: boolean, testId: string) => (registered
-    ? <>{name} <Typography component="span" sx={{ fontSize: 13, color: tc.textSecondary }} data-testid={`household-registered-${testId}`}>· {Locale.label("registration.alreadyRegistered")}</Typography></>
-    : name);
+  const windowStatus = useMemo(() => event && registrationWindow(event), [event]);
 
   const errorLine = (msg: string) => (
     <Typography role="alert" sx={{ mt: "12px", color: tc.error, fontSize: 14 }}>{msg}</Typography>
@@ -158,10 +142,9 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
     return <StatusPlate title={title} heading={Locale.label("mobile.screens.registrationUnavailable")} body={Locale.label("mobile.screens.registrationUnavailableBody")} />;
   }
 
-  if (!isOpen) {
-    const opensLater = event.registrationOpenDate && new Date(event.registrationOpenDate) > new Date();
-    const dateLabel = opensLater
-      ? Locale.label("mobile.screens.registrationOpensOn").replace("{}", DateHelper.prettyDate(new Date(event.registrationOpenDate!)))
+  if (windowStatus !== "open") {
+    const dateLabel = windowStatus === "upcoming" && event.registrationOpenDate
+      ? Locale.label("mobile.screens.registrationOpensOn").replace("{}", DateHelper.prettyDate(new Date(event.registrationOpenDate)))
       : Locale.label("mobile.screens.registrationHasClosed");
     return <StatusPlate title={title} heading={Locale.label("mobile.screens.registrationNotOpen")} body={dateLabel} />;
   }
@@ -241,29 +224,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
         {head}
         <Plate>
           <PlateSection title={stepTitle(Locale.label("registration.payment.title"))}>
-            <RegistrationPaymentForm
-              churchId={churchId}
-              personId={isLoggedIn ? personId : undefined}
-              personEmail={isLoggedIn ? person?.contactInfo?.email || profile?.contactInfo?.email : reg.guestEmail}
-              personName={`${reg.primaryFirstName} ${reg.primaryLastName}`.trim()}
-              amount={reg.total}
-              currency={event.currency}
-              summaryLines={reg.summaryLines}
-              subtotal={reg.subtotal}
-              discountAmount={reg.discountAmount}
-              couponCode={reg.couponCode}
-              setCouponCode={reg.setCouponCode}
-              appliedCoupon={reg.appliedCoupon}
-              couponError={reg.couponError}
-              applyCoupon={reg.applyCoupon}
-              removeCoupon={reg.removeCoupon}
-              onPay={(p) => reg.submit(p)}
-              onFinalized={(result) => reg.finishConfirm(result)}
-              onBack={() => reg.setStep(reg.hasSelections ? "selections" : "members")}
-              onPayLater={() => reg.submit({ payLater: true })}
-              allowPayLater={!!event.allowPayLater}
-              dueNow={reg.dueNow}
-            />
+            <RegistrationPaymentForm {...reg.paymentProps} />
           </PlateSection>
           {eventSection}
         </Plate>
@@ -278,31 +239,27 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
         <Plate>
           <PlateSection title={stepTitle(Locale.label("registration.selections.title"))}>
             <RowList>
-              {reg.selections.map((s) => {
-                const soldOut = s.remainingCapacity != null && s.remainingCapacity <= 0;
-                const qty = reg.selectionQty[s.id] || 0;
-                const max = s.maxQuantity ?? 99;
-                const subtitle = [
-                  s.price != null && s.price > 0 ? formatMoney(s.price, currency) : Locale.label("registration.free"),
-                  s.description,
-                  s.remainingCapacity != null ? Locale.label("registration.remaining").replace("{}", String(s.remainingCapacity)) : ""
-                ].filter(Boolean).join(" · ");
-                return (
-                  <Row
-                    key={s.id}
-                    title={s.name}
-                    subtitle={subtitle}
-                    sx={{ opacity: soldOut ? 0.6 : 1 }}
-                    trailing={(
-                      <Box sx={{ display: "flex", alignItems: "center", gap: "4px", flex: "none" }}>
-                        <IconButton size="small" aria-label={Locale.label("mobile.register.decrease")} data-testid={`sel-dec-${s.id}`} disabled={soldOut || qty <= 0} onClick={() => reg.setQuantity(s.id, qty - 1)}><RemoveIcon fontSize="small" /></IconButton>
-                        <Typography data-testid={`sel-qty-${s.id}`} sx={{ minWidth: 20, textAlign: "center", fontVariantNumeric: "tabular-nums" }}>{qty}</Typography>
-                        <IconButton size="small" aria-label={Locale.label("mobile.register.increase")} data-testid={`sel-add-${s.id}`} disabled={soldOut || qty >= max} onClick={() => reg.setQuantity(s.id, qty + 1)}><AddIcon fontSize="small" /></IconButton>
-                      </Box>
-                    )}
-                  />
-                );
-              })}
+              {reg.selectionRows().map((item) => (
+                <Row
+                  key={item.id}
+                  title={item.name}
+                  subtitle={[item.price, item.description, item.remaining].filter(Boolean).join(" · ")}
+                  sx={{ opacity: item.unavailable ? 0.6 : 1 }}
+                  trailing={(
+                    <Box sx={{ display: "flex", alignItems: "center", gap: "4px", flex: "none" }}>
+                      <IconButton size="small" aria-label={Locale.label("mobile.register.decrease")} data-testid={`sel-dec-${item.id}`} {...item.decrease}>
+                        <RemoveIcon fontSize="small" />
+                      </IconButton>
+                      <Typography data-testid={`sel-qty-${item.id}`} sx={{ minWidth: 20, textAlign: "center", fontVariantNumeric: "tabular-nums" }}>
+                        {item.quantity}
+                      </Typography>
+                      <IconButton size="small" aria-label={Locale.label("mobile.register.increase")} data-testid={`sel-add-${item.id}`} {...item.increase}>
+                        <AddIcon fontSize="small" />
+                      </IconButton>
+                    </Box>
+                  )}
+                />
+              ))}
             </RowList>
             {reg.error && errorLine(reg.error)}
           </PlateSection>
@@ -327,32 +284,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
               <Typography role={reg.overCapacity ? "alert" : undefined} data-testid="spots-notice" sx={{ mb: "8px", fontSize: 14, color: reg.overCapacity ? tc.warning : tc.textSecondary }}>{reg.spotsNotice}</Typography>
             )}
 
-            {reg.householdMembers.length > 0 && (
-              <Box data-testid="household-members" sx={{ display: "flex", flexDirection: "column" }}>
-                <FormControlLabel sx={{ minHeight: 44 }} control={<Checkbox checked disabled />} label={withRegisteredNote(`${reg.primaryFirstName} ${reg.primaryLastName} (${Locale.label("registration.you")})`, reg.selfAlreadyRegistered, "self")} />
-                {reg.householdMembers.map((hm) => {
-                  const registered = reg.isAlreadyRegistered(hm.id);
-                  const checked = reg.isHouseholdMemberSelected(hm.id);
-                  const selected = reg.members.find((m) => m.personId === hm.id);
-                  return (
-                    <Box key={hm.id}>
-                      <FormControlLabel
-                        sx={{ minHeight: 44 }}
-                        disabled={registered}
-                        control={<Checkbox checked={checked} onChange={() => reg.toggleHouseholdMember(hm)} data-testid={`household-member-${hm.id}`} />}
-                        label={withRegisteredNote(`${hm.firstName} ${hm.lastName}`.trim(), registered, hm.id)}
-                      />
-                      {checked && reg.hasTypes && (
-                        <Select fullWidth size="small" displayEmpty value={selected?.registrationTypeId || ""} onChange={(e) => reg.updateMember(reg.members.indexOf(selected!), "registrationTypeId", e.target.value)} data-testid={`household-type-${hm.id}`} sx={{ mb: 1 }}>
-                          <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-                          {reg.types.map((t) => (<MenuItem key={t.id} value={t.id} disabled={typeDisabled(t)}>{typeLabel(t)}</MenuItem>))}
-                        </Select>
-                      )}
-                    </Box>
-                  );
-                })}
-              </Box>
-            )}
+            <RegistrationHousehold registration={reg} currency={currency} mobileColors={tc} />
 
             {reg.members.length === 0 && reg.householdMembers.length === 0 && (
               <QuietEmpty sx={{ mb: "8px" }}>{Locale.label("registration.noAdditional")}</QuietEmpty>
@@ -368,10 +300,14 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
                   <IconButton aria-label={Locale.label("mobile.screens.removeMember")} onClick={() => reg.removeMember(idx)} size="small"><CloseIcon fontSize="small" /></IconButton>
                 </Box>
                 {reg.hasTypes && (
-                  <Select fullWidth size="small" displayEmpty value={member.registrationTypeId || ""} onChange={(e) => reg.updateMember(idx, "registrationTypeId", e.target.value)} data-testid={`member-type-${idx}`} sx={{ mt: 1 }}>
-                    <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-                    {reg.types.map((t) => (<MenuItem key={t.id} value={t.id} disabled={typeDisabled(t)}>{typeLabel(t)}</MenuItem>))}
-                  </Select>
+                  <RegistrationTypeSelect
+                    fullWidth size="small" sx={{ mt: 1 }}
+                    types={reg.types}
+                    currency={currency}
+                    value={member.registrationTypeId}
+                    onChange={(id) => reg.updateMember(idx, "registrationTypeId", id)}
+                    testId={`member-type-${idx}`}
+                  />
                 )}
               </Box>
             )))}
@@ -411,7 +347,7 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
               formSubmissionId=""
               personId={personId}
               updatedFunction={(fs?: FormSubmissionInterface) => reg.handleFormSaved(fs)}
-              cancelFunction={() => reg.setStep(reg.hasSelections ? "selections" : "members")}
+              cancelFunction={reg.backToAttendees}
               showHeader={false}
               noBackground={true}
             />
@@ -439,20 +375,24 @@ export const EventRegisterPage = ({ eventId, config }: Props) => {
           ) : (
             <Box sx={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <Box sx={{ display: "flex", gap: 1 }}>
-                <TextField label={Locale.label("person.firstName")} value={reg.guestFirstName} onChange={(e) => reg.setGuestFirstName(e.target.value)} fullWidth />
-                <TextField label={Locale.label("person.lastName")} value={reg.guestLastName} onChange={(e) => reg.setGuestLastName(e.target.value)} fullWidth />
+                <TextField label={Locale.label("person.firstName")} {...reg.guestField("firstName")} fullWidth />
+                <TextField label={Locale.label("person.lastName")} {...reg.guestField("lastName")} fullWidth />
               </Box>
-              <TextField label={Locale.label("person.email")} type="email" autoComplete="email" value={reg.guestEmail} onChange={(e) => reg.setGuestEmail(e.target.value)} fullWidth />
-              <TextField label={Locale.label("mobile.screens.phoneOptional")} type="tel" autoComplete="tel" value={reg.guestPhone} onChange={(e) => reg.setGuestPhone(e.target.value)} fullWidth />
+              <TextField label={Locale.label("person.email")} type="email" autoComplete="email" {...reg.guestField("email")} fullWidth />
+              <TextField label={Locale.label("mobile.screens.phoneOptional")} type="tel" autoComplete="tel" {...reg.guestField("phone")} fullWidth />
             </Box>
           )}
           {reg.hasTypes && (
             <Box sx={{ mt: "16px" }}>
               <Typography component="label" sx={{ display: "block", fontSize: 14, fontWeight: 500, color: tc.text, mb: "6px" }}>{Locale.label("registration.yourType")}</Typography>
-              <Select fullWidth displayEmpty value={reg.primaryTypeId} onChange={(e) => reg.setPrimaryTypeId(e.target.value)} data-testid="primary-type">
-                <MenuItem value="" disabled>{Locale.label("registration.selectType")}</MenuItem>
-                {reg.types.map((t) => (<MenuItem key={t.id} value={t.id} disabled={typeDisabled(t)}>{typeLabel(t)}</MenuItem>))}
-              </Select>
+              <RegistrationTypeSelect
+                fullWidth
+                types={reg.types}
+                currency={currency}
+                value={reg.primaryTypeId}
+                onChange={reg.setPrimaryTypeId}
+                testId="primary-type"
+              />
             </Box>
           )}
           {reg.error && errorLine(reg.error)}

@@ -9,7 +9,8 @@ import LinkIcon from "@mui/icons-material/Link";
 import { ApiHelper, DateHelper, Locale, PersonHelper, SUBSCRIPTION_MESSAGE_TYPE, UserHelper } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Permissions, type ContactInfoInterface, type EventInterface, type GroupInterface, type GroupJoinRequestInterface, type PersonInterface, type PlanInterface } from "@churchapps/helpers";
+import { apiGetList } from "@/helpers/apiGetList";
+import { Permissions, type ContactInfoInterface, type EventInterface, type GroupInterface, type GroupJoinRequestInterface, type PersonInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { getFirstDayOfWeek } from "@/helpers/firstDayOfWeek";
 import { apiGetOrNull } from "@/helpers/apiGetOrNull";
@@ -22,7 +23,7 @@ import { GroupMeetingsList, MeetingNoteSheet, listedMeetings, toHtmlDate, type M
 import { GroupResourcesTab, ResourceRow, isHttpUrl, useGroupResources } from "../group/GroupResourcesTab";
 import { GroupChatModal, type ChatSubTab } from "../group/GroupChatModal";
 import { CreateEventModal } from "../group/CreateEventModal";
-import { GroupPlansTab } from "../group/GroupPlansTab";
+import { GroupPlansTab, useGroupPlans } from "../group/GroupPlansTab";
 import { GroupLessonTakeHome } from "../group/GroupLessonTakeHome";
 import { GroupMuteSwitch } from "../group/GroupMuteSwitch";
 import { GroupFormsList, GroupFormsTab, useGroupFormAnswers, useLinkedForms } from "../group/GroupFormsTab";
@@ -177,29 +178,15 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
 
   const { data: membersData = null, isError: membersUnavailable, isFetched: membersSettled } = useQuery<GroupMember[]>({
     queryKey: ["group-members", groupId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/groupmembers?groupId=${groupId}`, "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/groupmembers?groupId=${groupId}`, "MembershipApi"),
     enabled: !!groupId
   });
 
-  const { data: groupPlans = [] } = useQuery<PlanInterface[]>({
-    queryKey: ["group-plans", groupId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/groups/${groupId}/plans`, "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: !!groupId,
-    placeholderData: []
-  });
+  const { data: groupPlans = [] } = useGroupPlans(groupId);
 
   const { data: myJoinRequests = [], refetch: refetchMyRequests, isFetched: requestsSettled } = useQuery<GroupJoinRequestInterface[]>({
     queryKey: ["my-join-requests"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/groupjoinrequests/my", "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/groupjoinrequests/my", "MembershipApi"),
     enabled: !!UserHelper.user?.id
   });
 
@@ -238,10 +225,7 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
   const showMeetings = isMember || canTakeAttendance;
   const { data: sessions = [] } = useQuery<MeetingSession[]>({
     queryKey: ["group-sessions", groupId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/sessions?groupId=${groupId}`, "AttendanceApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/sessions?groupId=${groupId}`, "AttendanceApi"),
     enabled: !!groupId && showMeetings
   });
   const refreshSessions = () => queryClient.invalidateQueries({ queryKey: ["group-sessions", groupId] });

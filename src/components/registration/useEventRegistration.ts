@@ -1,59 +1,12 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { eventSpots } from "./eventCapacity";
-import type { EventInterface, PersonInterface, RegistrationInterface } from "@churchapps/helpers";
-
-// Local casts — the Wave-1 helpers interfaces are not published yet.
-export interface RegType {
-  id: string;
-  name: string;
-  description?: string;
-  price: number | null;
-  depositAmount?: number | null;
-  capacity: number | null;
-  remainingCapacity: number | null;
-  minAgeYears?: number | null;
-  maxAgeYears?: number | null;
-  sort?: number;
-  active?: boolean;
-}
-
-export interface RegSelection {
-  id: string;
-  name: string;
-  description?: string;
-  price: number | null;
-  maxQuantity: number | null;
-  remainingCapacity: number | null;
-  sort?: number;
-  active?: boolean;
-}
-
-export interface AppliedCoupon {
-  code: string;
-  discountType: "percent" | "amount";
-  value: number;
-}
-
-export interface RegistrationPayment {
-  provider?: string;
-  gatewayId?: string;
-  token?: string;
-  customerId?: string;
-  paymentMethodId?: string;
-  type?: string;
-  currency?: string;
-  captchaPass?: string;
-  payLater?: boolean;
-}
-
-export interface WizardMember {
-  firstName: string;
-  lastName: string;
-  personId?: string;
-  registrationTypeId?: string;
-}
+import { apiGetList } from "@/helpers/apiGetList";
+import { loadRegistrationSelections, loadRegistrationTypes, type RegistrationPayment, type RegistrationResult, type WizardMember } from "./registrationApi";
+import { formatMoney, registrationPricing, selectionChoices, soldOut, type AppliedCoupon } from "./registrationPricing";
+import type { RegistrationPaymentProps } from "./RegistrationPaymentForm";
+import type { EventInterface, PersonInterface } from "@churchapps/helpers";
 
 export interface HouseholdMember {
   id: string;
@@ -64,12 +17,6 @@ export interface HouseholdMember {
 
 // Events carry the church's currency, which their prices are in.
 export type RegistrationEvent = EventInterface & { currency?: string; allowSelfCancel?: boolean; allowPayLater?: boolean };
-
-// What /registrations/register returns: the registration, or a refusal; a 3DS charge adds a provider payload.
-export interface RegistrationResult extends RegistrationInterface {
-  error?: string;
-  payment?: unknown;
-}
 
 interface CouponValidationResult {
   valid?: boolean;
@@ -109,33 +56,16 @@ interface Params {
   peopleRegistered: number;
 }
 
-export const formatMoney = (n: number | undefined, currency?: string): string => {
-  const amount = Number(n) || 0;
-  if (currency) {
-    try {
-      return new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), currencyDisplay: "narrowSymbol" }).format(amount);
-    } catch { /* unknown currency code */ }
-  }
-  return "$" + amount.toFixed(2);
-};
-
-// ApiHelper exposes no PUT; compose one from its config + fetch wrapper.
-export const apiPut = (path: string, data: unknown, apiName: string): Promise<unknown> => {
-  const config = ApiHelper.getConfig(apiName);
-  return ApiHelper.fetchWithErrorHandling(config.url + path, {
-    method: "PUT",
-    headers: { Authorization: "Bearer " + config.jwt, "Content-Type": "application/json" },
-    body: JSON.stringify(data)
-  });
-};
-
-const num = (v: number | string | null | undefined): number => (v == null || isNaN(Number(v)) ? 0 : Number(v));
-
-// Mirrors the Api: a type's deposit, when below its price, is what checkout charges per attendee.
-const chargeNowPrice = (t: RegType): number => {
-  const deposit = num(t.depositAmount);
-  return deposit > 0 && deposit < num(t.price) ? deposit : num(t.price);
-};
+function useRegistrationOptions<T>(churchId: string, eventId: string, load: (churchId: string, eventId: string) => Promise<T[]>) {
+  const [result, setResult] = useState<{ churchId: string; eventId: string; rows: T[] }>();
+  useEffect(() => {
+    if (!churchId || !eventId) return;
+    let active = true;
+    load(churchId, eventId).catch(() => []).then((rows) => { if (active) setResult({ churchId, eventId, rows }); });
+    return () => { active = false; };
+  }, [churchId, eventId, load]);
+  return result && result.churchId === churchId && result.eventId === eventId ? result.rows : [];
+}
 
 const ageYears = (birthDate?: Date | string): number | null => {
   if (!birthDate) return null;
@@ -149,14 +79,18 @@ const ageYears = (birthDate?: Date | string): number | null => {
 };
 
 export function useEventRegistration({ churchId, eventId, event, isLoggedIn, person, peopleRegistered }: Params) {
-  const [types, setTypes] = useState<RegType[]>([]);
-  const [selections, setSelections] = useState<RegSelection[]>([]);
+  const types = useRegistrationOptions(churchId, eventId, loadRegistrationTypes);
+  const selections = useRegistrationOptions(churchId, eventId, loadRegistrationSelections);
 
   const [step, setStep] = useState<RegStep>("info");
-  const [guestFirstName, setGuestFirstName] = useState("");
-  const [guestLastName, setGuestLastName] = useState("");
-  const [guestEmail, setGuestEmail] = useState("");
-  const [guestPhone, setGuestPhone] = useState("");
+  const [guest, setGuest] = useState({ firstName: "", lastName: "", email: "", phone: "" });
+  const guestField = (field: keyof typeof guest) => ({
+    value: guest[field],
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const value = event.target.value;
+      setGuest((current) => ({ ...current, [field]: value }));
+    }
+  });
   const [primaryTypeId, setPrimaryTypeId] = useState<string>("");
   const [members, setMembers] = useState<WizardMember[]>([]);
   const [selectionQty, setSelectionQty] = useState<Record<string, number>>({});
@@ -169,17 +103,7 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
   const [unRestrictedFormId, setUnRestrictedFormId] = useState("");
   const [formSubmissionId, setFormSubmissionId] = useState<string | undefined>(undefined);
   const [householdMembers, setHouseholdMembers] = useState<HouseholdMember[]>([]);
-  const [registeredPersonIds, setRegisteredPersonIds] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (!churchId || !eventId) return;
-    ApiHelper.getAnonymous("/registrations/types/event/" + eventId + "?churchId=" + churchId, "ContentApi")
-      .then((data: RegType[]) => setTypes(Array.isArray(data) ? data : []))
-      .catch(() => setTypes([]));
-    ApiHelper.getAnonymous("/registrations/selections/event/" + eventId + "?churchId=" + churchId, "ContentApi")
-      .then((data: RegSelection[]) => setSelections(Array.isArray(data) ? data : []))
-      .catch(() => setSelections([]));
-  }, [churchId, eventId]);
+  const [registeredPersonIds, setRegisteredPersonIds] = useState<Set<string>>(() => new Set());
 
   const householdId = isLoggedIn ? person?.householdId : undefined;
   const selfId = person?.id;
@@ -188,33 +112,45 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
       setHouseholdMembers([]);
       return;
     }
-    ApiHelper.get("/people/household/" + householdId, "MembershipApi")
-      .then((data: PersonInterface[]) => {
-        const rows = Array.isArray(data) ? data : [];
-        setHouseholdMembers(rows
-          .filter((p) => p.id && p.id !== selfId)
-          .map((p): HouseholdMember => ({ id: p.id as string, firstName: p.name?.first || "", lastName: p.name?.last || "", birthDate: p.birthDate })));
-      })
-      .catch(() => setHouseholdMembers([]));
+    let active = true;
+    apiGetList<PersonInterface>("/people/household/" + householdId, "MembershipApi")
+      .catch(() => [])
+      .then((people) => {
+        if (!active) return;
+        setHouseholdMembers(people.flatMap((p) => p.id && p.id !== selfId
+          ? [{ id: p.id, firstName: p.name?.first || "", lastName: p.name?.last || "", birthDate: p.birthDate }]
+          : []));
+      });
+    return () => { active = false; };
   }, [householdId, selfId]);
 
   const signedInId = isLoggedIn ? selfId : undefined;
   useEffect(() => {
     if (!signedInId || !eventId) {
-      setRegisteredPersonIds([]);
+      setRegisteredPersonIds(new Set());
       return;
     }
+    let active = true;
     ApiHelper.get("/registrations/event/" + eventId + "/household", "ContentApi")
-      .then((data: { personIds?: string[] }) => setRegisteredPersonIds(Array.isArray(data?.personIds) ? data.personIds : []))
-      .catch(() => setRegisteredPersonIds([]));
+      .catch(() => null)
+      .then((data: { personIds?: string[] } | null) => {
+        if (active) setRegisteredPersonIds(new Set(Array.isArray(data?.personIds) ? data.personIds : []));
+      });
+    return () => { active = false; };
   }, [signedInId, eventId]);
 
-  const isAlreadyRegistered = (personId?: string) => !!personId && registeredPersonIds.includes(personId);
-  const selfAlreadyRegistered = isAlreadyRegistered(selfId);
+  const householdChoices = useMemo(() => {
+    const indexes = new Map(members.map((member, index) => [member.personId, index]));
+    return householdMembers.map((member) => ({
+      ...member,
+      registered: registeredPersonIds.has(member.id),
+      memberIndex: indexes.get(member.id)
+    }));
+  }, [householdMembers, members, registeredPersonIds]);
 
+  const selfAlreadyRegistered = !!selfId && registeredPersonIds.has(selfId);
   const hasTypes = types.length > 0;
   const hasSelections = selections.length > 0;
-  const typeMap = useMemo(() => new Map(types.map((t) => [t.id, t])), [types]);
 
   // The registrant takes a spot too.
   const partySize = 1 + members.length;
@@ -227,14 +163,15 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
       .replace("{0}", String(spotsLeft)).replace("{1}", String(partySize));
   };
 
-  const primaryFirstName = isLoggedIn ? (person?.firstName || "") : guestFirstName;
-  const primaryLastName = isLoggedIn ? (person?.lastName || "") : guestLastName;
+  const primaryFirstName = isLoggedIn ? (person?.firstName || "") : guest.firstName;
+  const primaryLastName = isLoggedIn ? (person?.lastName || "") : guest.lastName;
+  const primaryName = (primaryFirstName + " " + primaryLastName).trim();
 
   const addMember = () => {
     if (members.length >= 10) return;
-    setMembers([...members, { firstName: "", lastName: isLoggedIn ? "" : guestLastName, registrationTypeId: "" }]);
+    setMembers((current) => [...current, { firstName: "", lastName: isLoggedIn ? "" : guest.lastName, registrationTypeId: "" }]);
   };
-  const removeMember = (index: number) => setMembers(members.filter((_, i) => i !== index));
+  const removeMember = (index: number) => setMembers((current) => current.filter((_, i) => i !== index));
 
   // Only types that actually declare an age range can be auto-fit; an unbounded type would match everyone.
   const ageFitTypeId = (birthDate?: Date | string): string => {
@@ -246,23 +183,36 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     return fit?.id || "";
   };
 
-  const isHouseholdMemberSelected = (personId: string) => members.some((m) => m.personId === personId);
-
   const toggleHouseholdMember = (hm: HouseholdMember) => {
-    if (isAlreadyRegistered(hm.id)) return;
+    if (registeredPersonIds.has(hm.id)) return;
     setMembers((prev) => (prev.some((m) => m.personId === hm.id)
       ? prev.filter((m) => m.personId !== hm.id)
       : [...prev, { firstName: hm.firstName, lastName: hm.lastName, personId: hm.id, registrationTypeId: ageFitTypeId(hm.birthDate) }]));
   };
   const updateMember = (index: number, field: keyof WizardMember, value: string) => {
-    const updated = [...members];
-    updated[index] = { ...updated[index], [field]: value };
-    setMembers(updated);
+    setMembers((current) => current.map((member, i) => i === index ? { ...member, [field]: value } : member));
   };
 
   const setQuantity = (selectionId: string, qty: number) => {
     setSelectionQty((prev) => ({ ...prev, [selectionId]: Math.max(0, qty) }));
   };
+
+  const selectionRows = () => selections.map((selection) => {
+    const { id, name, description, price, remainingCapacity, maxQuantity } = selection;
+    const quantity = selectionQty[id] || 0;
+    const unavailable = soldOut(selection);
+    return {
+      id,
+      name,
+      description,
+      quantity,
+      unavailable,
+      price: price != null && price > 0 ? formatMoney(price, event?.currency) : Locale.label("registration.free"),
+      remaining: remainingCapacity != null ? Locale.label("registration.remaining").replace("{}", String(remainingCapacity)) : "",
+      decrease: { disabled: unavailable || quantity <= 0, onClick: () => setQuantity(id, quantity - 1) },
+      increase: { disabled: unavailable || quantity >= (maxQuantity ?? 99), onClick: () => setQuantity(id, quantity + 1) }
+    };
+  });
 
   const buildMembersPayload = (): WizardMember[] => {
     // The registrant is always the first attendee, with or without attendee types.
@@ -278,95 +228,23 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     return [primary, ...extra];
   };
 
-  const buildSelectionsPayload = () =>
-    Object.entries(selectionQty)
-      .filter(([, q]) => q > 0)
-      .map(([selectionId, quantity]) => ({ selectionId, quantity }));
+  const pricing = useMemo(() => registrationPricing({
+    types,
+    attendeeTypeIds: [primaryTypeId, ...members.map((member) => member.registrationTypeId)],
+    selections,
+    quantities: selectionQty,
+    coupon: appliedCoupon
+  }), [types, primaryTypeId, members, selections, selectionQty, appliedCoupon]);
 
-  const subtotal = useMemo(() => {
-    let sum = 0;
-    if (hasTypes) {
-      const mp = buildMembersPayload();
-      for (const m of mp) {
-        const t = m.registrationTypeId ? typeMap.get(m.registrationTypeId) : undefined;
-        if (t) sum += num(t.price);
-      }
-    }
-    for (const s of selections) {
-      const q = selectionQty[s.id] || 0;
-      if (q > 0) sum += num(s.price) * q;
-    }
-    return Math.round(sum * 100) / 100;
+  const isWaitlistMode = !!event?.waitlistEnabled;
+  const needsPayment = pricing.total > 0;
 
-  }, [types, selections, members, primaryTypeId, selectionQty, primaryFirstName, primaryLastName]);
-
-  const discountAmount = useMemo(() => {
-    if (!appliedCoupon) return 0;
-    const d = appliedCoupon.discountType === "percent" ? (subtotal * appliedCoupon.value) / 100 : Math.min(appliedCoupon.value, subtotal);
-    return Math.round(d * 100) / 100;
-  }, [appliedCoupon, subtotal]);
-
-  const total = Math.max(0, Math.round((subtotal - discountAmount) * 100) / 100);
-
-  const dueNow = useMemo(() => {
-    let sum = 0;
-    if (hasTypes) {
-      for (const m of buildMembersPayload()) {
-        const t = m.registrationTypeId ? typeMap.get(m.registrationTypeId) : undefined;
-        if (t) sum += chargeNowPrice(t);
-      }
-    }
-    for (const s of selections) sum += num(s.price) * (selectionQty[s.id] || 0);
-    return Math.min(total, Math.round(sum * 100) / 100);
-
-  }, [
-    types, selections, members, primaryTypeId, selectionQty, primaryFirstName, primaryLastName, total
-  ]);
-
-  const isWaitlistMode = useMemo(() => !!event?.waitlistEnabled, [event]);
-
-  const needsPayment = total > 0;
-
-  const summaryLines = useMemo(() => {
-    const lines: { label: string; amount: number }[] = [];
-    if (hasTypes) {
-      const mp = buildMembersPayload();
-      const counts = new Map<string, number>();
-      for (const m of mp) if (m.registrationTypeId) counts.set(m.registrationTypeId, (counts.get(m.registrationTypeId) || 0) + 1);
-      for (const [tid, count] of counts) {
-        const t = typeMap.get(tid);
-        if (t) lines.push({ label: `${t.name} × ${count}`, amount: num(t.price) * count });
-      }
-    }
-    for (const s of selections) {
-      const q = selectionQty[s.id] || 0;
-      if (q > 0) lines.push({ label: `${s.name} × ${q}`, amount: num(s.price) * q });
-    }
-    return lines;
-
-  }, [types, selections, members, primaryTypeId, selectionQty]);
-
-  const validateInfo = (): boolean => {
-    setError("");
-    if (!isLoggedIn) {
-      if (!guestFirstName.trim() || !guestLastName.trim()) {
-        setError(Locale.label("registration.errors.namesRequired"));
-        return false;
-      }
-      if (!guestEmail.trim()) {
-        setError(Locale.label("registration.errors.emailRequired"));
-        return false;
-      }
-    }
-    if (selfAlreadyRegistered) {
-      setError(Locale.label("registration.errors.alreadyRegistered"));
-      return false;
-    }
-    if (hasTypes && !primaryTypeId) {
-      setError(Locale.label("registration.errors.typeRequired"));
-      return false;
-    }
-    return true;
+  const infoError = () => {
+    if (!isLoggedIn && (!guest.firstName.trim() || !guest.lastName.trim())) return Locale.label("registration.errors.namesRequired");
+    if (!isLoggedIn && !guest.email.trim()) return Locale.label("registration.errors.emailRequired");
+    if (selfAlreadyRegistered) return Locale.label("registration.errors.alreadyRegistered");
+    if (hasTypes && !primaryTypeId) return Locale.label("registration.errors.typeRequired");
+    return "";
   };
 
   const validateMembers = (): boolean => {
@@ -388,8 +266,7 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     const code = couponCode.trim();
     if (!code) return;
     try {
-      const memberCount = buildMembersPayload().length || 1;
-      const result: CouponValidationResult = await ApiHelper.postAnonymous("/registrations/coupons/validate", { churchId, eventId, code, memberCount }, "ContentApi");
+      const result: CouponValidationResult = await ApiHelper.postAnonymous("/registrations/coupons/validate", { churchId, eventId, code, memberCount: partySize }, "ContentApi");
       if (result?.valid) {
         setAppliedCoupon({ code, discountType: result.discountType, value: Number(result.value) });
       } else {
@@ -421,16 +298,23 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     }
   };
 
-  const skipPaymentForWaitlist = () => overCapacity && isWaitlistMode;
-
-  const afterQuestions = () => {
-    if (needsPayment && !skipPaymentForWaitlist()) setStep("payment");
-    else void submit();
+  const afterQuestions = (savedFormId?: string) => {
+    if (needsPayment && !(overCapacity && isWaitlistMode)) setStep("payment");
+    else void submit(undefined, savedFormId);
   };
 
   const continueFromInfo = () => {
-    if (!validateInfo()) return;
-    setStep("members");
+    const message = infoError();
+    setError(message);
+    if (!message) setStep("members");
+  };
+
+  const continueToQuestions = async () => {
+    setIsSubmitting(true);
+    const next = await resolveFormStep();
+    setIsSubmitting(false);
+    if (next === "questions") setStep("questions");
+    else afterQuestions();
   };
 
   const continueFromMembers = async () => {
@@ -440,30 +324,18 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
       setError(spotsNotice());
       return;
     }
-    if (hasSelections) {
-      setStep("selections");
-      return;
-    }
-    setIsSubmitting(true);
-    const next = await resolveFormStep();
-    setIsSubmitting(false);
-    if (next === "questions") setStep("questions");
-    else afterQuestions();
+    if (hasSelections) setStep("selections");
+    else await continueToQuestions();
   };
 
-  const continueFromSelections = async () => {
+  const continueFromSelections = () => {
     setError("");
-    setIsSubmitting(true);
-    const next = await resolveFormStep();
-    setIsSubmitting(false);
-    if (next === "questions") setStep("questions");
-    else afterQuestions();
+    return continueToQuestions();
   };
 
   const handleFormSaved = (fs?: { id?: string }) => {
     setFormSubmissionId(fs?.id);
-    if (needsPayment && !skipPaymentForWaitlist()) setStep("payment");
-    else void submit(undefined, fs?.id);
+    afterQuestions(fs?.id);
   };
 
   const mapError = (result: RegistrationResult | { status?: string; error?: string } | null): string => {
@@ -481,12 +353,11 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     try {
       const payload: RegistrationPayload & RegistrationPayment = { churchId, eventId };
       if (isLoggedIn) payload.personId = person?.id;
-      else payload.guestInfo = { firstName: guestFirstName.trim(), lastName: guestLastName.trim(), email: guestEmail.trim(), phone: guestPhone.trim() || undefined };
+      else payload.guestInfo = { firstName: guest.firstName.trim(), lastName: guest.lastName.trim(), email: guest.email.trim(), phone: guest.phone.trim() || undefined };
 
-      const mp = buildMembersPayload();
-      if (mp.length > 0) payload.members = mp;
-      const sel = buildSelectionsPayload();
-      if (sel.length > 0) payload.selections = sel;
+      payload.members = buildMembersPayload();
+      const choices = selectionChoices(selectionQty);
+      if (choices.length > 0) payload.selections = choices;
       if (appliedCoupon) payload.couponCode = appliedCoupon.code;
       const fsId = fsIdOverride ?? formSubmissionId;
       if (fsId) payload.formSubmissionId = fsId;
@@ -501,12 +372,8 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
         return { ...result, error: message };
       }
       // 3DS: server returns a pending registration with a charge payload for the client to finalize.
-      if (result?.payment && result?.status === "pending") {
-        setRegistration(result);
-        return result;
-      }
       setRegistration(result);
-      setStep("confirm");
+      if (!(result?.payment && result.status === "pending")) setStep("confirm");
       return result;
     } catch (e) {
       // ApiHelper throws on a refusal with the response body as the message; show the server's reason.
@@ -526,59 +393,59 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     setStep("confirm");
   };
 
+  const backToAttendees = () => setStep(hasSelections ? "selections" : "members");
+  const paymentProps: RegistrationPaymentProps = {
+    churchId,
+    personId: signedInId,
+    personEmail: isLoggedIn ? person?.email : guest.email,
+    personName: primaryName,
+    amount: pricing.total,
+    currency: event?.currency,
+    summaryLines: pricing.summaryLines,
+    subtotal: pricing.subtotal,
+    dueNow: pricing.dueNow,
+    coupon: {
+      code: couponCode,
+      setCode: setCouponCode,
+      applied: appliedCoupon,
+      discount: pricing.discountAmount,
+      error: couponError,
+      apply: applyCoupon,
+      remove: removeCoupon
+    },
+    onPay: submit,
+    onFinalized: finishConfirm,
+    onBack: backToAttendees,
+    onPayLater: () => submit({ payLater: true }),
+    allowPayLater: !!event?.allowPayLater
+  };
+
   return {
     // data
     types,
-    selections,
+    selectionRows,
     hasTypes,
     hasSelections,
-    typeMap,
     // state
     step,
     setStep,
-    guestFirstName,
-    setGuestFirstName,
-    guestLastName,
-    setGuestLastName,
-    guestEmail,
-    setGuestEmail,
-    guestPhone,
-    setGuestPhone,
+    guestField,
     primaryTypeId,
     setPrimaryTypeId,
     members,
     addMember,
     removeMember,
     updateMember,
-    householdMembers,
-    isHouseholdMemberSelected,
-    isAlreadyRegistered,
+    householdMembers: householdChoices,
     selfAlreadyRegistered,
     toggleHouseholdMember,
-    selectionQty,
-    setQuantity,
-    couponCode,
-    setCouponCode,
-    appliedCoupon,
-    couponError,
-    applyCoupon,
-    removeCoupon,
     error,
-    setError,
     isSubmitting,
     registration,
     unRestrictedFormId,
-    formSubmissionId,
-    // pricing
-    subtotal,
-    discountAmount,
-    total,
-    dueNow,
+    paymentProps,
     needsPayment,
-    summaryLines,
-    isWaitlistMode,
     // capacity
-    spotsLeft,
     isFull,
     overCapacity,
     spotsNotice: spotsNotice(),
@@ -587,9 +454,7 @@ export function useEventRegistration({ churchId, eventId, event, isLoggedIn, per
     continueFromMembers,
     continueFromSelections,
     handleFormSaved,
-    submit,
-    finishConfirm,
-    primaryFirstName,
-    primaryLastName
+    backToAttendees,
+    primaryName
   };
 }

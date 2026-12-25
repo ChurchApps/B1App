@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { useRouter } from "next/navigation";
 import { Box, Button, Skeleton, Typography } from "@mui/material";
 import { ApiHelper, Locale, UserHelper } from "@churchapps/apphelper";

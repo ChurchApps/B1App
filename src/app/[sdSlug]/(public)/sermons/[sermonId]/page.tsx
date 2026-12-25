@@ -1,4 +1,4 @@
-import React, { cache } from "react";
+import { cache } from "react";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { PlaylistInterface, SermonInterface } from "@churchapps/helpers";
@@ -8,9 +8,8 @@ import { Theme } from "@/components";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 import { ConfigurationInterface, fetchCached } from "@/helpers/ConfigHelper";
 import { MetaHelper } from "@/helpers/MetaHelper";
-import { getSermonEmbed } from "@/helpers/sermonEmbed";
+import { getSermonEmbed, sermonAudioUrl, sermonDownloadHref } from "@/helpers/sermonEmbed";
 import { sermonThumbnail } from "@/helpers/sermonList";
-import { sermonAudioUrl, sermonDownloadHref } from "@/app/[sdSlug]/mobile/components/sermonAudio";
 import { SermonJsonLd } from "@/components/seo/SermonJsonLd";
 import { DefaultPageWrapper } from "../../[pageSlug]/components/DefaultPageWrapper";
 import { SermonActions } from "./SermonActions";
@@ -67,9 +66,10 @@ export default async function SermonPage({ params }: { params: PageParams }) {
   if (!sermon) return notFound();
 
   const { embedUrl } = getSermonEmbed(sermon);
-  const audioUrl = embedUrl ? null : sermonAudioUrl(sermon);
+  const audioFile = sermonAudioUrl(sermon);
+  const audioUrl = embedUrl ? null : audioFile;
   // Download shows whenever the sermon has an audio file, even when a video takes the player's place.
-  const downloadHref = sermonAudioUrl(sermon) ? sermonDownloadHref(config.church.id!, sermon.id!) : null;
+  const downloadHref = audioFile ? sermonDownloadHref(config.church.id!, sermon.id!) : null;
   const publishDate = sermon.publishDate ? new Date(sermon.publishDate) : null;
   const dateLabel = publishDate && !isNaN(publishDate.getTime())
     ? publishDate.toLocaleDateString(DateHelper.normalizeLocale((config.appearance as { region?: string })?.region), { year: "numeric", month: "long", day: "numeric" })

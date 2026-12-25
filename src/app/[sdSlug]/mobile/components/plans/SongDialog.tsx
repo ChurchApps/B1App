@@ -4,7 +4,7 @@ import { ApiHelper, Locale } from "@churchapps/apphelper";
 import type { FileInterface, LinkInterface } from "@churchapps/helpers";
 import { ArrangementInterface, ArrangementKeyInterface, SongDetailInterface } from "@/helpers";
 import { SongDetails } from "./SongDetails";
-import { isAudioUrl } from "./ContentRenderer";
+import { isAudioUrl } from "./providerContent";
 import { ChordProHelper } from "@/helpers/ChordProHelper";
 import { PraiseChartsHelper } from "@/helpers/PraiseChartsHelper";
 import { mobileTheme } from "../mobileTheme";

@@ -1,11 +1,10 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { ChatMessage } from ".";
-import { ChatUserInterface } from "../../../helpers";
 import { ConversationStore } from "@churchapps/apphelper";
 import type { MessageInterface, ConversationInterface } from "@churchapps/helpers";
 
-interface Props { conversationId: string, user: ChatUserInterface }
+interface Props { conversationId: string }
 
 export const ChatReceive: React.FC<Props> = (props) => {
   const chatReceiveRef = useRef<HTMLDivElement>(null);
@@ -29,7 +28,7 @@ export const ChatReceive: React.FC<Props> = (props) => {
   return (
     <div ref={chatReceiveRef} id="chatReceive">
       {messages.map((m, i) => (
-        <ChatMessage key={m.id ?? i} message={m} conversationId={props.conversationId} user={props.user} />
+        <ChatMessage key={m.id ?? i} message={m} />
       ))}
     </div>
   );

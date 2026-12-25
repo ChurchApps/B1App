@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { eventSpots } from "../../src/components/registration/eventCapacity.ts";
+import { eventSpots, registrationWindow } from "../../src/components/registration/eventCapacity.ts";
 
 describe("eventSpots", () => {
   it("counts the people being registered now, not one per sign-up", () => {
@@ -15,5 +15,15 @@ describe("eventSpots", () => {
 
   it("never fills an event without a limit", () => {
     for (const capacity of [null, undefined, 0]) assert.deepEqual(eventSpots(capacity, 500, 10), { spotsLeft: null, isFull: false, overCapacity: false });
+  });
+});
+
+describe("registration window", () => {
+  it("includes both endpoints and allows unbounded registration", () => {
+    const now = new Date("2026-07-08T12:30:00Z");
+    assert.equal(registrationWindow({}, now), "open");
+    assert.equal(registrationWindow({ registrationOpenDate: now, registrationCloseDate: now }, now), "open");
+    assert.equal(registrationWindow({ registrationOpenDate: "2026-07-08T12:30:01Z" }, now), "upcoming");
+    assert.equal(registrationWindow({ registrationCloseDate: "2026-07-08T12:29:59Z" }, now), "closed");
   });
 });

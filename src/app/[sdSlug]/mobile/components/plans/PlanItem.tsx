@@ -6,7 +6,7 @@ import { PlanItemInterface, PlanHelper } from "@/helpers";
 import { SongDialog } from "./SongDialog";
 import { LessonDialog } from "./LessonDialog";
 import { ActionDialog } from "./ActionDialog";
-import { isAudioUrl } from "./ContentRenderer";
+import { isAudioUrl } from "./providerContent";
 import { mobileTheme } from "../mobileTheme";
 import { TextLink } from "../kit";
 import { DateHelper } from "@churchapps/apphelper";
