@@ -83,7 +83,10 @@ test.describe("Public home page", () => {
       div.className = "section sectionDark";
       div.style.background = "var(--primary)";
       document.querySelector(".page")?.appendChild(div);
-      return getComputedStyle(div).backgroundColor;
+      const color = getComputedStyle(div).backgroundColor;
+      // React may still be starting up; a leftover element would make it redraw the whole page.
+      div.remove();
+      return color;
     });
     expect(bg).toBe("rgb(42, 111, 151)");
   });
