@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Avatar, Button, Icon, Box, Typography, TextField, IconButton, MenuItem } from "@mui/material";
 import { ApiHelper, ImageEditor } from "@churchapps/apphelper";
 import { Locale } from "@churchapps/apphelper";

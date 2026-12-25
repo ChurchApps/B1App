@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Box, Button, CircularProgress, Icon, Typography } from "@mui/material";
 import { usePathname } from "next/navigation";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
-import { StyleHelper } from "@churchapps/apphelper/website";
+import { SectionStyles } from "./layouts/SectionStyles";
 import Zone from "@/components/layouts/Zone";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { PageInterface } from "@/helpers";
@@ -41,11 +41,8 @@ export function RestrictedPage({ config, pageUrl, siteId = "" }: Props) {
   }, [status, config.church.id, pageUrl, siteId]);
 
   if (state === "content" && pageData?.sections) {
-    StyleHelper.getAllStyles(pageData.sections);
-    const css = StyleHelper.getCss(pageData.sections);
     return (<>
-      {StyleHelper.getFontUrls(pageData.sections).map((url: string) => <link key={url} rel="stylesheet" href={url} precedence="default" />)}
-      <style>{css}</style>
+      <SectionStyles sections={pageData.sections} />
       <Zone church={config.church} sections={pageData.sections} zone="main" churchSettings={config.appearance} />
     </>);
   }

@@ -44,25 +44,28 @@ export const isRouteActive = (route: string, slug: string, params: URLSearchPara
   return (slug !== "page" && slug !== "folder") || new URLSearchParams(route.split("?")[1] || "").get("id") === params?.get("id");
 };
 
-// Bell + avatar cluster. `onHeader` = white-on-brand variant for the desktop header.
-export const MobileHeaderActions = ({ onAvatarClick, onHeader }: { onAvatarClick: () => void; onHeader?: boolean }) => {
-  const userContext = React.useContext(UserContext);
-  const { counts } = useRealtimeNotifications(userContext ?? null);
-  const totalUnread = (counts?.pmCount || 0) + (counts?.notificationCount || 0);
-  const bellRef = React.useRef<HTMLButtonElement | null>(null);
-  const [bellOpen, setBellOpen] = React.useState(false);
+interface HeaderProps {
+  churchName?: string;
+  rootRoutes: string[];
+  links: LinkInterface[];
+  onAvatarClick: () => void;
+}
 
+export const MobileHeaders = ({ churchName, rootRoutes, links, onAvatarClick }: HeaderProps) => {
+  const userContext = React.useContext(UserContext);
+  const { counts, totalUnread, refresh } = useRealtimeNotifications(userContext);
+  const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(null);
   const signedIn = !!userContext?.user?.firstName;
   const initials = getInitials({ name: { first: userContext?.user?.firstName, last: userContext?.user?.lastName } });
   const photoUrl = userContext?.person?.photo ? PersonHelper.getPhotoUrl(userContext.person) : undefined;
 
-  if (!signedIn) return null;
-
-  return (
+  const actions = (onHeader = false) => signedIn && (
     <Stack direction="row" alignItems="center" spacing={0.5}>
       <IconButton
-        ref={bellRef}
-        onClick={() => setBellOpen(true)}
+        onClick={(event) => {
+          setAnchorEl(event.currentTarget);
+          void refresh();
+        }}
         aria-label={Locale.label("mobile.components.notificationsAndMessages")}
         sx={{ width: 44, height: 44, borderRadius: "8px", color: onHeader ? "rgba(255,255,255,0.85)" : tc.textSecondary }}
       >
@@ -77,7 +80,6 @@ export const MobileHeaderActions = ({ onAvatarClick, onHeader }: { onAvatarClick
           <NotificationsNoneIcon sx={{ fontSize: 22 }} />
         </Badge>
       </IconButton>
-      <NotificationBellMenu anchorEl={bellRef.current} open={bellOpen} onClose={() => setBellOpen(false)} />
       <IconButton onClick={onAvatarClick} aria-label={Locale.label("mobile.components.profile")} sx={{ width: 44, height: 44, borderRadius: "8px" }}>
         <Avatar
           src={photoUrl}
@@ -96,6 +98,14 @@ export const MobileHeaderActions = ({ onAvatarClick, onHeader }: { onAvatarClick
         </Avatar>
       </IconButton>
     </Stack>
+  );
+
+  return (
+    <>
+      <MobileAppBar churchName={churchName} rootRoutes={rootRoutes} actions={actions()} />
+      <MobileTopHeader churchName={churchName} links={links} actions={actions(true)} />
+      {signedIn && <NotificationBellMenu anchorEl={anchorEl} counts={counts} onClose={() => setAnchorEl(null)} />}
+    </>
   );
 };
 
@@ -117,12 +127,6 @@ export const BrandMark = ({ churchName, onHeader }: { churchName?: string; onHea
     </Box>
   );
 };
-
-interface Props {
-  churchName?: string;
-  rootRoutes: string[];
-  onAvatarClick: () => void;
-}
 
 // Phone app bar: back on sub-screens, church mark on root screens; the page itself owns the title.
 export const useIsRootScreen = (rootRoutes: string[]) => {
@@ -147,7 +151,7 @@ export const DesktopBack = ({ rootRoutes }: { rootRoutes: string[] }) => {
   );
 };
 
-export const MobileAppBar = ({ churchName, rootRoutes, onAvatarClick }: Props) => {
+const MobileAppBar = ({ churchName, rootRoutes, actions }: { churchName?: string; rootRoutes: string[]; actions: React.ReactNode }) => {
   const router = useRouter();
   const isRoot = useIsRootScreen(rootRoutes);
 
@@ -182,14 +186,14 @@ export const MobileAppBar = ({ churchName, rootRoutes, onAvatarClick }: Props) =
               <Box sx={{ flex: 1 }} />
             </>
           )}
-        <MobileHeaderActions onAvatarClick={onAvatarClick} />
+        {actions}
       </Box>
     </Box>
   );
 };
 
 // Desktop header (md+): church-colored bar carrying the main nav, like B1Admin's header.
-export const MobileTopHeader = ({ churchName, links, onAvatarClick }: { churchName?: string; links: LinkInterface[]; onAvatarClick: () => void }) => {
+const MobileTopHeader = ({ churchName, links, actions }: { churchName?: string; links: LinkInterface[]; actions: React.ReactNode }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const slug = mobileSlugFromPath(pathname) || "dashboard";
@@ -274,7 +278,7 @@ export const MobileTopHeader = ({ churchName, links, onAvatarClick }: { churchNa
           </Box>
         ))}
       </Box>
-      <MobileHeaderActions onAvatarClick={onAvatarClick} onHeader />
+      {actions}
     </Box>
   );
 };

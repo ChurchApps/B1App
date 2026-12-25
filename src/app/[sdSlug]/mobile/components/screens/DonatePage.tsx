@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useContext, useEffect, useMemo, useState } from "react";
+import { Suspense, useContext, useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Alert, Box, Button, Typography } from "@mui/material";
 import type { SxProps, Theme } from "@mui/material/styles";
@@ -31,6 +31,7 @@ import type {
   PersonInterface
 } from "@churchapps/helpers";
 import { CampaignProgress } from "@/components/donate/CampaignProgress";
+import { useMyDonations } from "../../helpers/myRecords";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { LoadErrorAlert } from "../LoadErrorAlert";
@@ -102,14 +103,7 @@ function DonatePageInner({ config }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<string>(String(latestYear));
 
-  const { data: allDonations = [], isLoading: donationsLoading, isLoadingError: donationsFailed, refetch: refetchDonations } = useQuery<DonationInterface[]>({
-    queryKey: ["donations", personId],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/donations/my", "GivingApi");
-      return Array.isArray(data) ? data : [];
-    },
-    enabled: donationsEnabled
-  });
+  const { data: allDonations = [], isLoading: donationsLoading, isLoadingError: donationsFailed, refetch: refetchDonations } = useMyDonations(personId, donationsEnabled);
 
   interface PaymentData {
     paymentMethods: SavedPaymentMethod[];

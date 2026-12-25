@@ -7,25 +7,6 @@ import { revalidate } from "@/app/actions";
 import { churchLookupTtl, isPublicSiteHidden } from "./publicSite";
 import { notFound } from "next/navigation";
 
-export interface ColorsInterface { primary: string, contrast: string, header: string }
-export interface LogoInterface { url: string, image: string }
-export interface ButtonInterface { text: string, url: string }
-export interface ServiceInterface {
-  videoUrl: string;
-  serviceTime: string;
-  duration: string;
-  earlyStart: string;
-  chatBefore: string;
-  chatAfter: string;
-  provider: string;
-  providerKey: string;
-  localCountdownTime?: Date;
-  localStartTime?: Date;
-  localEndTime?: Date;
-  localChatStart?: Date;
-  localChatEnd?: Date;
-  label: string;
-}
 export interface AppThemeModeColors { background: string, surface: string, primary: string, primaryContrast: string, secondary: string, textColor: string }
 export interface AppThemeConfig { light: AppThemeModeColors, dark: AppThemeModeColors }
 export interface ConfigurationInterface {
@@ -34,9 +15,9 @@ export interface ConfigurationInterface {
   navLinks?: LinkInterface[];
   church: ChurchInterface;
   appearance: AppearanceInterface;
-  allowDonations:boolean;
-  hasWebsite:boolean;
-  globalStyles:GlobalStyleInterface;
+  allowDonations: boolean;
+  hasWebsite: boolean;
+  globalStyles: GlobalStyleInterface;
   homePage?: PageInterface;
   appTheme?: AppThemeConfig;
   // The church's App CSS (B1Admin > App Theme). Only the /mobile shell emits it.
@@ -54,7 +35,6 @@ export interface ConfigurationInterface {
 
 // Prod caches config for 5 min; dev/test fetch fresh so content/style edits show immediately.
 const CONFIG_REVALIDATE_SECONDS = process.env.NODE_ENV === "production" ? 300 : 0;
-
 
 export const fetchCached = async <T>(path: string, apiName: string, tag: string, revalidate = CONFIG_REVALIDATE_SECONDS): Promise<T> => {
   const apiConfig = ApiHelper.getConfig(apiName);
@@ -83,7 +63,6 @@ export class ConfigHelper {
       revalidate(sdKey);
     });
   }
-
 
   static load = cache(async (keyName: string, navCategory: string = "b1Tab"): Promise<ConfigurationInterface> => {
     // Without a subdomain the lookup hits //churches/lookup/ and 404s (Sentry B1-APP-95/94).
@@ -116,15 +95,25 @@ export class ConfigHelper {
     // Prevents showing donate tab without a configured gateway.
     const allowDonations = gatewayConfigured?.configured === true;
 
-    const result: ConfigurationInterface = { appearance: appearance, church: church, navLinks: tabs || [], allowDonations, hasWebsite: Boolean(homePage?.url), globalStyles: globalStyles || {}, homePage: homePage || undefined, appTheme, appCss, appJs };
-    result.hidePublicSite = isPublicSiteHidden(contentSettings);
-    result.ga4MeasurementId = contentSettings?.ga4MeasurementId?.trim() || undefined;
-    result.blogFooterHtml = contentSettings?.blogFooterHtml?.trim() || undefined;
-    result.blogFooterInApp = contentSettings?.blogFooterInApp === "true";
-    result.announcementBanner = contentSettings?.announcementBanner || undefined;
-    result.keyName = keyName;
-    result.siteId = siteId;
-    return result;
+    return {
+      appearance,
+      church,
+      navLinks: tabs || [],
+      allowDonations,
+      hasWebsite: Boolean(homePage?.url),
+      globalStyles: globalStyles || {},
+      homePage: homePage || undefined,
+      appTheme,
+      appCss,
+      appJs,
+      hidePublicSite: isPublicSiteHidden(contentSettings),
+      ga4MeasurementId: contentSettings?.ga4MeasurementId?.trim() || undefined,
+      blogFooterHtml: contentSettings?.blogFooterHtml?.trim() || undefined,
+      blogFooterInApp: contentSettings?.blogFooterInApp === "true",
+      announcementBanner: contentSettings?.announcementBanner || undefined,
+      keyName,
+      siteId
+    };
   });
 
 }

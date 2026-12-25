@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { includesTeam, replyConflict, serviceOptions, serviceOrder } from "../../src/helpers/serviceOrder.ts";
+import { assignedPlans, includesTeam, replyConflict, serviceOptions, serviceOrder } from "../../src/helpers/serviceOrder.ts";
 
 const order = [
   {
@@ -63,4 +63,24 @@ it("checks the deadline and overlaps without blocking adjacent services", () => 
   assert.equal(replyConflict([t(9)], [t(10)], 0, now), "overlap");
   assert.equal(replyConflict([t(9)], [], 2, now), "closed");
   assert.equal(replyConflict([t(5)], [], 0, now), "closed");
+});
+
+describe("assigned plans", () => {
+  it("keeps assignment order and skips missing positions, missing plans and undated services", () => {
+    const assignments = ["second", "orphan", "first", "undated", "missing", "first"].map((positionId, i) => ({ id: String(i), positionId }));
+    const positions = ["first", "second", "undated", "missing"].map((id) => ({ id, planId: "plan-" + id }));
+    const plans = [
+      { id: "plan-first", serviceDate: new Date("2026-02-22") },
+      { id: "plan-second", serviceDate: new Date("2026-02-15") },
+      { id: "plan-undated" }
+    ];
+    const schedule = assignedPlans(assignments, positions, plans);
+    assert.deepEqual(schedule.map(({ assignment, position, plan }) => [assignment.id, position.id, plan.id]), [
+      ["0", "second", "plan-second"],
+      ["2", "first", "plan-first"],
+      ["5", "first", "plan-first"]
+    ]);
+    assert.deepEqual(assignedPlans(assignments, positions), []);
+    assert.deepEqual(assignedPlans(), []);
+  });
 });

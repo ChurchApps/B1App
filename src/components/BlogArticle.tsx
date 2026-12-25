@@ -1,4 +1,3 @@
-import React from "react";
 import Link from "next/link";
 import { Box, Chip, Typography } from "@mui/material";
 import { DateText, Label } from "@/components/ClientText";

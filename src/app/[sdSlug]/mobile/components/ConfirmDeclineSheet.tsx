@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, TextField, Typography } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { Sheet } from "./kit";

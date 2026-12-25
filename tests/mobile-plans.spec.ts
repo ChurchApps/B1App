@@ -1,6 +1,7 @@
-import { test, expect, Page, request } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
-import { getApi, apiCall, doingUrl } from "./helpers/api";
+import type { GenericSettingInterface } from "@churchapps/helpers";
+import { getApi, apiCall, doingUrl, membershipUrl } from "./helpers/api";
 
 // One position block on the plan page: has the position name and its service times, not the other position.
 const positionCard = (page: Page, position: string, other: string) => page.locator("div")
@@ -276,8 +277,7 @@ test.describe("Teach view section navigation", () => {
 test.describe("Mobile plan serving summary", () => {
   test("a plan with one serving team says 1 team", async ({ page }) => {
     const demo = await getApi("demo");
-    const login = await (await demo.request.post(MAIN_API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } })).json();
-    const personId = (login.userChurches || []).find((c: any) => c.church?.id === "CHU00000001")?.person?.id;
+    const { personId } = demo;
     expect(personId, "demo personId").toBeTruthy();
     let planId = "";
     try {
@@ -299,8 +299,7 @@ test.describe("Mobile plan serving summary", () => {
 test.describe("Mobile plan serving teams", () => {
   test("a declined volunteer is not listed as serving", async ({ page }) => {
     const demo = await getApi("demo");
-    const login = await (await demo.request.post(MAIN_API + "/membership/users/login", { data: { email: "demo@b1.church", password: "password" } })).json();
-    const personId = (login.userChurches || []).find((c: any) => c.church?.id === "CHU00000001")?.person?.id;
+    const { personId } = demo;
     let planId = "";
     try {
       const plan = await (await apiCall(demo, "post", doingUrl("/plans"), [{ ministryId: "GRP0000000a", planTypeId: "PLT00000001", name: "Declined Team " + Date.now(), serviceDate: new Date().toISOString().slice(0, 10), notes: "", serviceOrder: true }])).json();
@@ -329,22 +328,16 @@ test.describe("Mobile plan serving teams", () => {
   });
 });
 
-const MAIN_API = process.env.API_BASE || "http://localhost:8084";
-
 async function setChurchRegion(region: string) {
-  const ctx = await request.newContext();
+  const demo = await getApi("demo", "MembershipApi");
+  const url = membershipUrl("/settings");
   try {
-    const login = await ctx.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-    const body = await login.json();
-    const uc = (body.userChurches || []).find((c: any) => c.church?.id === "CHU00000001");
-    const jwt = uc?.apis?.find((a: any) => a.keyName === "MembershipApi")?.jwt;
-    const headers = { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" };
-    const settings: any[] = await (await ctx.get(`${MAIN_API}/membership/settings`, { headers })).json();
+    const settings: GenericSettingInterface[] = await (await apiCall(demo, "get", url)).json();
     const existing = settings.find((s) => s.keyName === "region");
-    const res = await ctx.post(`${MAIN_API}/membership/settings`, { headers, data: [{ ...(existing || {}), keyName: "region", value: region, public: 1 }] });
+    const res = await apiCall(demo, "post", url, [{ ...existing, keyName: "region", value: region, public: 1 }]);
     if (!res.ok()) throw new Error(`save region failed: ${res.status()}`);
   } finally {
-    await ctx.dispose();
+    await demo.request.dispose();
   }
 }
 

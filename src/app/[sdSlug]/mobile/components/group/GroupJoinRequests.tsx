@@ -4,6 +4,7 @@ import React from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import type { GroupJoinRequestInterface } from "@churchapps/helpers";
 import { mobileTheme } from "../mobileTheme";
 import { PersonAvatar, Row, RowList } from "../kit";
@@ -24,10 +25,7 @@ export const GroupJoinRequests = ({ groupId, onApproved }: Props) => {
 
   const { data: requests = [] } = useQuery<GroupJoinRequestInterface[]>({
     queryKey,
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/groupjoinrequests/group/${groupId}`, "MembershipApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/groupjoinrequests/group/${groupId}`, "MembershipApi"),
     enabled: !!groupId
   });
 

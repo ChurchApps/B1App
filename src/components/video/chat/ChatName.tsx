@@ -1,53 +1,81 @@
-import React from "react";
-import type { UserInterface } from "@churchapps/helpers";
-import { Button, TextField } from "@mui/material";
+import { useEffect, useState } from "react";
+import { Button, IconButton, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
+import CloseIcon from "@mui/icons-material/Close";
 import { Locale } from "@churchapps/apphelper";
+import type { ChatUserInterface } from "@/helpers/interfaces";
+import { ChatHelper } from "@/helpers/ChatHelper";
 
 interface Props {
-  user: UserInterface,
-  updateFunction: (displayName: string) => void,
-  promptName: boolean
+  updateFunction: (name: string) => void;
+  promptName?: boolean;
+  embeddedUser?: ChatUserInterface;
 }
 
-export const ChatName: React.FC<Props> = (props) => {
-  const [edit, setEdit] = React.useState(false);
-  const [displayName, setDisplayName] = React.useState("");
+export const ChatName = ({ updateFunction, promptName = false, embeddedUser }: Props) => {
+  const [edit, setEdit] = useState(promptName);
+  const [displayName, setDisplayName] = useState("");
+  const currentName = embeddedUser && ChatHelper.displayName(embeddedUser);
 
-  const editMode = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setEdit(true);
-  };
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.currentTarget.value;
-    switch (e.currentTarget.name) {
-      case "displayName": setDisplayName(val); break;
-      default: break;
-    }
-  };
+  useEffect(() => { setEdit(promptName); }, [promptName]);
 
-  const handleUpdate = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const trimmedName = displayName.trim();
-    if (!trimmedName) {
+  const handleUpdate = () => {
+    const name = displayName.trim();
+    if (!name) {
       alert(Locale.label("video.chat.enterFullName"));
       return;
     }
-    props.updateFunction(trimmedName);
+    updateFunction(name);
     setEdit(false);
   };
 
-  React.useEffect(() => { setEdit(props.promptName); }, [props.promptName]);
-
-  if (!edit) return (<a href="about:blank" className="nav-link" onClick={editMode} data-testid="edit-name-button">{Locale.label("video.chat.changeName")}</a>);
-  else {
+  if (edit) {
     return (
-      <>
-        <TextField size="small" fullWidth label={Locale.label("person.name")} id="nameText2" name="displayName" type="text" placeholder={Locale.label("video.chat.namePlaceholder")} value={displayName} onChange={handleChange}
-          InputProps={{ endAdornment: <Button size="small" variant="contained" id="setNameButton" onClick={handleUpdate} data-testid="chat-name-update-button">{Locale.label("common.update")}</Button> }}
-          data-testid="chat-name-input"
-        />
-      </>
+      <TextField
+        size="small"
+        fullWidth
+        id={embeddedUser ? undefined : "nameText2"}
+        label={Locale.label("person.name")}
+        name="displayName"
+        placeholder={Locale.label("video.chat.namePlaceholder")}
+        value={displayName}
+        onChange={event => setDisplayName(event.target.value)}
+        data-testid={embeddedUser ? "embedded-chat-name-input" : "chat-name-input"}
+        sx={embeddedUser ? { mt: 0, mb: "4px" } : undefined}
+        InputProps={{
+          endAdornment: (
+            <>
+              <Button size="small" variant="contained" id={embeddedUser ? undefined : "setNameButton"} onClick={handleUpdate} data-testid="chat-name-update-button">
+                {Locale.label("common.update")}
+              </Button>
+              {embeddedUser && <IconButton color="error" size="small" onClick={() => { setEdit(false); setDisplayName(""); }}><CloseIcon fontSize="small" /></IconButton>}
+            </>
+          )
+        }}
+      />
     );
   }
-};
 
+  if (!embeddedUser) {
+    return <a href="about:blank" className="nav-link" onClick={event => { event.preventDefault(); setEdit(true); }} data-testid="edit-name-button">{Locale.label("video.chat.changeName")}</a>;
+  }
+  if (!currentName?.trim() || currentName === "Anonymous") {
+    return (
+      <Button fullWidth size="small" startIcon={<DriveFileRenameOutlineIcon fontSize="small" />} onClick={() => setEdit(true)} sx={{ borderRadius: 0, height: "25px" }} data-testid="edit-name-button">
+        {Locale.label("video.chat.changeName")}
+      </Button>
+    );
+  }
+  return (
+    <Paper elevation={0} sx={{ padding: "1px 10px" }}>
+      <Stack direction="row" alignItems="center" justifyContent="space-between">
+        <Typography fontSize={14} color="#1976d2" data-testid="chat-display-name">{currentName}</Typography>
+        <Tooltip title={Locale.label("video.chat.updateName")} arrow placement="left">
+          <IconButton size="small" color="primary" onClick={() => { setEdit(true); setDisplayName(currentName); }}>
+            <DriveFileRenameOutlineIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </Tooltip>
+      </Stack>
+    </Paper>
+  );
+};

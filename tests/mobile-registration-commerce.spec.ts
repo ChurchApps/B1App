@@ -1,3 +1,4 @@
+import type { RegistrationInterface } from "@churchapps/helpers";
 import { test, expect, type Page } from "@playwright/test";
 
 // Serial: tests share demo@b1.church's registrations + Stripe customer.
@@ -50,17 +51,24 @@ async function getAuth(page: Page): Promise<Auth> {
 }
 
 const apiGet = (page: Page, path: string, a: Auth) => page.request.get(API + path, { headers: { Authorization: a.auth } });
-const apiPost = (page: Page, path: string, data: any, a: Auth) => page.request.post(API + path, { headers: { Authorization: a.auth, "Content-Type": "application/json" }, data });
+const apiPost = (page: Page, path: string, data: unknown, a: Auth) => page.request.post(API + path, { headers: { Authorization: a.auth, "Content-Type": "application/json" }, data });
 
-async function personRegs(page: Page, a: Auth): Promise<any[]> {
-  const resp = await apiGet(page, "/content/registrations/person/" + a.personId, a);
-  const j = await resp.json();
-  return Array.isArray(j) ? j : [];
+async function activeRegistrations(page: Page, auth: Auth, eventId: string) {
+  const response = await apiGet(page, "/content/registrations/person/" + auth.personId, auth);
+  expect(response.ok()).toBeTruthy();
+  const registrations: RegistrationInterface[] = await response.json();
+  return registrations.filter((r) => r.eventId === eventId && r.status !== "cancelled");
 }
 
-async function cancelExisting(page: Page, a: Auth, eventId: string) {
-  for (const r of await personRegs(page, a)) {
-    if (r.eventId === eventId && r.status !== "cancelled") await apiPost(page, "/content/registrations/" + r.id + "/cancel", {}, a);
+async function activeRegistration(page: Page, auth: Auth, eventId: string) {
+  const [registration] = await activeRegistrations(page, auth, eventId);
+  if (!registration?.id) throw new Error(`Expected an active registration for ${eventId}`);
+  return registration;
+}
+
+async function cancelExisting(page: Page, auth: Auth, eventId: string) {
+  for (const registration of await activeRegistrations(page, auth, eventId)) {
+    await apiPost(page, "/content/registrations/" + registration.id + "/cancel", {}, auth);
   }
 }
 
@@ -73,13 +81,27 @@ async function clearCards(page: Page, a: Auth) {
   }
 }
 
-async function createEvent(page: Page, a: Auth, overrides: any): Promise<string> {
-  const start = new Date(Date.now() + 7 * 864e5).toISOString();
-  const end = new Date(Date.now() + 7 * 864e5 + 3600e3).toISOString();
-  const ev = { churchId: CHURCH, groupId: GROUP, title: "Reg Commerce Test", description: "", start, end, allDay: false, visibility: "public", registrationEnabled: true, capacity: 100, ...overrides };
-  const resp = await apiPost(page, "/content/events", [ev], a);
-  const j = await resp.json();
-  return j[0].id;
+interface TestEvent {
+  title: string;
+  capacity?: number;
+  waitlistEnabled?: boolean;
+}
+
+async function withEvent(page: Page, auth: Auth, options: TestEvent, run: (eventId: string) => Promise<void>) {
+  const time = Date.now() + 7 * 864e5;
+  const start = new Date(time).toISOString();
+  const end = new Date(time + 3600e3).toISOString();
+  const event = { churchId: CHURCH, groupId: GROUP, description: "", start, end, allDay: false, visibility: "public", registrationEnabled: true, capacity: 100, ...options };
+  const response = await apiPost(page, "/content/events", [event], auth);
+  expect(response.ok()).toBeTruthy();
+  const [saved] = await response.json();
+  expect(saved?.id).toBeTruthy();
+  try {
+    await run(saved.id);
+  } finally {
+    const removed = await page.request.delete(API + "/content/events/" + saved.id, { headers: { Authorization: auth.auth } });
+    expect(removed.ok()).toBeTruthy();
+  }
 }
 
 async function pickOption(page: Page, testid: string, optionText: RegExp) {
@@ -97,30 +119,30 @@ async function goToVbsPayment(page: Page) {
   await expect(page.getByTestId("reg-total")).toHaveText("$15.00", { timeout: 20000 });
 }
 
-test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, edit)", () => {
-  let a: Auth;
+let a: Auth;
 
-  test.beforeAll(async ({ browser }) => {
-    const page = await browser.newPage();
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage();
+  try {
     a = await getAuth(page);
     expect(a.personId, "captured demo personId").toBeTruthy();
+  } finally {
     await page.close();
-  });
+  }
+});
 
+test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, edit)", () => {
   test("free registration (no types) still works — regression", async ({ page }) => {
-    const eventId = await createEvent(page, a, { title: "Free Reg Regression", capacity: 100 });
-    await cancelExisting(page, a, eventId);
+    await withEvent(page, a, { title: "Free Reg Regression" }, async (eventId) => {
+      await page.goto("/mobile/register/" + eventId);
+      await page.getByRole("button", { name: /Continue/i }).click();
+      await page.getByRole("button", { name: /Complete Registration/i }).click();
 
-    await page.goto("/mobile/register/" + eventId);
-    await page.getByRole("button", { name: /Continue/i }).click(); // info -> members
-    await page.getByRole("button", { name: /Complete Registration/i }).click(); // members -> submit (unchanged free-path CTA)
-
-    await expect(page.getByText(/Registration Confirmed/i)).toBeVisible({ timeout: 30000 });
-    const regs = await personRegs(page, a);
-    const mine = regs.find((r) => r.eventId === eventId && r.status !== "cancelled");
-    expect(mine, "free registration persisted").toBeTruthy();
-    expect(mine.status).toBe("confirmed");
-    expect(Number(mine.totalAmount) || 0).toBe(0);
+      await expect(page.getByText(/Registration Confirmed/i)).toBeVisible({ timeout: 30000 });
+      const mine = await activeRegistration(page, a, eventId);
+      expect(mine.status).toBe("confirmed");
+      expect(Number(mine.totalAmount) || 0).toBe(0);
+    });
   });
 
   test("member paid checkout: Chaperone + 1 T-shirt = $27, Stripe card -> confirmed", { tag: "@live-payment" }, async ({ page }) => {
@@ -145,9 +167,7 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     if (!ok) console.log("DIAG:\n" + diag.join("\n"));
     expect(ok, "confirmed after paid checkout").toBe(true);
 
-    const regs = await personRegs(page, a);
-    const mine = regs.find((r) => r.eventId === VBS && r.status !== "cancelled");
-    expect(mine, "paid registration exists").toBeTruthy();
+    const mine = await activeRegistration(page, a, VBS);
     expect(mine.status).toBe("confirmed");
     expect(Number(mine.totalAmount)).toBeCloseTo(27, 2);
     expect(Number(mine.amountPaid)).toBeCloseTo(27, 2);
@@ -181,15 +201,14 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     if (!ok) console.log("DIAG:\n" + diag.join("\n"));
     expect(ok, "confirmed after coupon checkout").toBe(true);
 
-    const mine = (await personRegs(page, a)).find((r) => r.eventId === VBS && r.status !== "cancelled");
+    const mine = await activeRegistration(page, a, VBS);
     expect(Number(mine.totalAmount)).toBeCloseTo(24.3, 2);
     expect(Number(mine.amountPaid)).toBeCloseTo(24.3, 2);
   });
 
   test("edit post-submission: change T-shirt quantity, persisted", { tag: "@live-payment" }, async ({ page }) => {
     await page.goto("/mobile/registrations");
-    const mineBefore = (await personRegs(page, a)).find((r) => r.eventId === VBS && r.status !== "cancelled");
-    expect(mineBefore, "an active VBS registration to edit").toBeTruthy();
+    const mineBefore = await activeRegistration(page, a, VBS);
 
     await page.reload();
     await page.getByRole("button", { name: /^Edit$/ }).first().click();
@@ -198,9 +217,9 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
     await page.getByTestId("edit-save").click();
 
     await expect.poll(async () => {
-      const full = await (await apiGet(page, "/content/registrations/" + mineBefore.id, a)).json();
+      const full: RegistrationInterface = await (await apiGet(page, "/content/registrations/" + mineBefore.id, a)).json();
       const choices = full.selectionChoices || [];
-      return choices.filter((c: any) => c.selectionId === TSHIRT).reduce((s: number, c: any) => s + Number(c.quantity), 0);
+      return choices.filter((c) => c.selectionId === TSHIRT).reduce((s, c) => s + Number(c.quantity), 0);
     }, { timeout: 15000 }).toBe(2);
   });
 
@@ -228,62 +247,48 @@ test.describe.serial("Registration commerce (paid checkout, coupon, waitlist, ed
 
     await expect(page.getByTestId("reg-pay-button")).toBeVisible();
 
-    const active = (await personRegs(page, a)).filter((r) => r.eventId === VBS && r.status !== "cancelled");
+    const active = await activeRegistrations(page, a, VBS);
     expect(active.length, "no registration created after decline").toBe(0);
   });
 
   test("waitlist: full event + waitlistEnabled -> waitlisted, visible on My Registrations", async ({ page }) => {
-    const eventId = await createEvent(page, a, { title: "Waitlist Test", capacity: 1, waitlistEnabled: true });
-    await cancelExisting(page, a, eventId);
+    await withEvent(page, a, { title: "Waitlist Test", capacity: 1, waitlistEnabled: true }, async (eventId) => {
+      const guestResp = await page.request.post(API + "/content/registrations/register", {
+        headers: { "Content-Type": "application/json" },
+        data: { churchId: CHURCH, eventId, guestInfo: { firstName: "Cap", lastName: "Filler", email: `filler+${Date.now()}@example.com` } }
+      });
+      expect((await guestResp.json()).status).toBe("confirmed");
 
-    const guestResp = await page.request.post(API + "/content/registrations/register", {
-      headers: { "Content-Type": "application/json" },
-      data: { churchId: CHURCH, eventId, guestInfo: { firstName: "Cap", lastName: "Filler", email: `filler+${Date.now()}@example.com` } }
+      const meResp = await apiPost(page, "/content/registrations/register", { churchId: CHURCH, eventId, personId: a.personId }, a);
+      expect((await meResp.json()).status).toBe("waitlisted");
+
+      await page.goto("/mobile/registrations");
+      const card = page.locator("div").filter({ hasText: "Waitlist Test" }).first();
+      await expect(card.getByText(/waitlisted/i).first()).toBeVisible({ timeout: 20000 });
     });
-    expect((await guestResp.json()).status).toBe("confirmed");
-
-    const meResp = await apiPost(page, "/content/registrations/register", { churchId: CHURCH, eventId, personId: a.personId }, a);
-    expect((await meResp.json()).status).toBe("waitlisted");
-
-    await page.goto("/mobile/registrations");
-    const card = page.locator("div").filter({ hasText: "Waitlist Test" }).first();
-    await expect(card.getByText(/waitlisted/i).first()).toBeVisible({ timeout: 20000 });
   });
 });
 
 // Issue #1449: member-app registration rough edges.
 test.describe("Registration status and messages", () => {
-  let a: Auth;
-
-  test.beforeAll(async ({ browser }) => {
-    const page = await browser.newPage();
-    a = await getAuth(page);
-    expect(a.personId, "captured demo personId").toBeTruthy();
-    await page.close();
-  });
-
   test("a signed-in registration saves and lists the member's own name", async ({ page }) => {
-    const eventId = await createEvent(page, a, { title: "Name Check " + Date.now() });
-    try {
+    await withEvent(page, a, { title: "Name Check " + Date.now() }, async (eventId) => {
       await page.goto("/mobile/register/" + eventId);
       await page.getByRole("button", { name: /Continue/i }).click(); // info -> members
       await page.getByRole("button", { name: /Complete Registration/i }).click();
       await expect(page.getByRole("button", { name: "Done" })).toBeVisible({ timeout: 30000 });
       await expect(page.locator("main")).toContainText("Demo User");
-      const mine = (await personRegs(page, a)).find((r) => r.eventId === eventId && r.status !== "cancelled");
-      const full = await (await apiGet(page, "/content/registrations/" + mine.id, a)).json();
-      const me = (full.members || []).find((m: any) => m.personId === a.personId);
+      const mine = await activeRegistration(page, a, eventId);
+      const full: RegistrationInterface = await (await apiGet(page, "/content/registrations/" + mine.id, a)).json();
+      const me = (full.members || []).find((m) => m.personId === a.personId);
       expect(me?.firstName).toBe("Demo");
       expect(me?.lastName).toBe("User");
-    } finally {
-      await page.request.delete(API + "/content/events/" + eventId, { headers: { Authorization: a.auth } });
-    }
+    });
   });
 
   // ChurchAppsSupport#1451: registering again ended in a generic "Registration failed" instead of the server's reason.
   test("registering again for an event shows the server's reason", async ({ page }) => {
-    const eventId = await createEvent(page, a, { title: "Already Registered " + Date.now() });
-    try {
+    await withEvent(page, a, { title: "Already Registered " + Date.now() }, async (eventId) => {
       await page.goto("/mobile/register/" + eventId);
       await page.getByRole("button", { name: /Continue/i }).click();
       // Register in another tab after the client-side duplicate check, exercising the server refusal.
@@ -293,9 +298,7 @@ test.describe("Registration status and messages", () => {
       await page.getByRole("button", { name: /Complete Registration/i }).click();
       await expect(page.getByText("Already registered for this event")).toBeVisible({ timeout: 20000 });
       await expect(page.getByText(/Registration failed/)).toHaveCount(0);
-    } finally {
-      await page.request.delete(API + "/content/events/" + eventId, { headers: { Authorization: a.auth } });
-    }
+    });
   });
 
   test("Register and Pay Later shows Pending with the balance due, not Registration Confirmed", async ({ page }) => {

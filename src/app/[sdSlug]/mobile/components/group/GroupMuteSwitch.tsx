@@ -4,6 +4,7 @@ import React from "react";
 import { Switch, Typography } from "@mui/material";
 import { ApiHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { mobileTheme } from "../mobileTheme";
 import { Row } from "../kit";
 
@@ -22,10 +23,7 @@ export function GroupMuteSwitch({ groupId }: { groupId: string }) {
 
   const { data: mutes, isFetched } = useQuery<EntityMute[]>({
     queryKey: MUTES_KEY,
-    queryFn: async () => {
-      const data = await ApiHelper.get("/reminders/mute?entityType=group", "MessagingApi");
-      return Array.isArray(data) ? data : [];
-    }
+    queryFn: () => apiGetList("/reminders/mute?entityType=group", "MessagingApi")
   });
 
   const muted = (mutes || []).some((m) => m.entityType === "group" && m.entityId === groupId && m.level === "muted");

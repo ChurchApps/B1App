@@ -14,13 +14,14 @@ import { adminLoginUrl } from "@/helpers/adminUrl";
 import { useSignOut } from "../../hooks/useSignOut";
 import { WebPushHelperBase } from "@/helpers/WebPushHelperBase";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
-import { mobileTheme, linkTypeToIcon } from "../mobileTheme";
+import { mobileTheme } from "../mobileTheme";
 import { getInitials } from "../util";
 import { useMobileThemeMode, type MobileThemeMode } from "../MobileThemeProvider";
 import { PageHead, Plate, PlateSection, Row, RowList, TextLink, ViewToggle } from "../kit";
-import { filterVisibleLinks, topLevelLinks, useChurchLinks } from "../../hooks/useConfig";
-import { useEngagementSort } from "../../hooks/useEngagementSort";
-import { LINK_VIEW_COUNTS_KEY, linkId, linkTarget } from "../../helpers/dashboardLinks";
+import { useNavigationLinks } from "../../hooks/useConfig";
+import { ChurchLinkList } from "../ChurchLinkList";
+import { useViewCounts } from "../../hooks/useEngagementSort";
+import { LINK_VIEW_COUNTS_KEY, linkTarget } from "../../helpers/dashboardLinks";
 
 interface Props {
   config: ConfigurationInterface;
@@ -29,7 +30,6 @@ interface Props {
 const tc = mobileTheme.colors;
 const leadIconSx = { fontSize: 22, color: tc.textSecondary, flex: "none" };
 const trailIconSx = { fontSize: 18, color: tc.textSecondary, flex: "none" };
-const newTab = { target: "_blank", rel: "noopener noreferrer" };
 const srOnly = { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
 export const MoreCardsPage = ({ config }: Props) => {
@@ -37,7 +37,6 @@ export const MoreCardsPage = ({ config }: Props) => {
   const pathname = usePathname();
   const { mode, setMode } = useMobileThemeMode();
   const churchName = config?.church?.name || "";
-  const jwt = context?.userChurch?.jwt;
   const signedIn = !!context?.user;
 
   const firstName = context?.person?.name?.first || context?.user?.firstName || "";
@@ -54,9 +53,8 @@ export const MoreCardsPage = ({ config }: Props) => {
     return adminLoginUrl(EnvironmentHelper.Common.B1AdminRoot, context.userChurch.church.id, context.userChurch.jwt, "/");
   }, [canAccessAdmin, context?.userChurch?.jwt, context?.userChurch?.church?.id]);
 
-  const { data: rawLinks } = useChurchLinks(config?.church?.id, jwt);
-  const visible = useMemo(() => topLevelLinks(filterVisibleLinks(rawLinks, context?.userChurch)), [rawLinks, context?.userChurch]);
-  const { increment: incrementViewCount } = useEngagementSort(visible, LINK_VIEW_COUNTS_KEY, linkId);
+  const { topLevel: visible } = useNavigationLinks(config?.church?.id, context?.userChurch);
+  const { increment } = useViewCounts(LINK_VIEW_COUNTS_KEY);
 
   // Admin separators become section breaks.
   const groups = useMemo(() => {
@@ -67,22 +65,6 @@ export const MoreCardsPage = ({ config }: Props) => {
     });
     return out.filter((g) => g.length > 0);
   }, [visible]);
-
-  const linkRow = (l: LinkInterface) => {
-    const target = linkTarget(l)!;
-    return (
-      <Row
-        key={linkId(l)}
-        href={target.href}
-        onClick={() => incrementViewCount(linkId(l))}
-        leading={<Icon sx={leadIconSx}>{linkTypeToIcon(l.linkType, l.icon)}</Icon>}
-        title={l.text}
-        chevron={!target.external}
-        trailing={target.external ? <OpenInNewIcon sx={trailIconSx} /> : undefined}
-        {...(target.external ? newTab : {})}
-      />
-    );
-  };
 
   const modeOption = (value: MobileThemeMode, label: string, action: string) => ({
     value,
@@ -109,7 +91,7 @@ export const MoreCardsPage = ({ config }: Props) => {
 
         {groups.map((g, i) => (
           <PlateSection key={i} title={i === 0 ? churchName : undefined}>
-            <RowList>{g.map(linkRow)}</RowList>
+            <ChurchLinkList links={g} onVisit={increment} />
           </PlateSection>
         ))}
 

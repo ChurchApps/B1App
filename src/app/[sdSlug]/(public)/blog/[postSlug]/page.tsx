@@ -1,4 +1,4 @@
-import React, { cache } from "react";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Box, Container, Typography } from "@mui/material";

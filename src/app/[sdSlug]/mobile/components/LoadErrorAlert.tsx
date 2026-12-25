@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { Box } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { QuietEmpty, TextLink } from "./kit";

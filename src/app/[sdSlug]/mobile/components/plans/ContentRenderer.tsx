@@ -3,33 +3,30 @@ import React from "react";
 import { Box, Typography, CircularProgress } from "@mui/material";
 import { Locale } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
-import { isAudioUrl } from "./mediaUrl";
-
-export { isAudioUrl };
+import { previewMediaType, type ProviderContent } from "./providerContent";
 
 interface ContentRendererProps {
   url?: string;
-  mediaType?: "video" | "image" | "audio" | "text" | "iframe";
+  mediaType?: ProviderContent["mediaType"];
   title?: string;
   description?: string;
   loading?: boolean;
   error?: string;
-  iframeHeight?: number;
 }
 
-function isVideoUrl(url: string): boolean {
-  const videoExtensions = [".mp4", ".webm", ".ogg", ".m3u8", ".mov", ".avi"];
-  return videoExtensions.some(ext => url.toLowerCase().includes(ext));
-}
+const PreviewFrame = ({ url, title }: { url: string; title: string }) => {
+  const [height, setHeight] = React.useState(() => typeof window === "undefined" ? 500 : window.innerHeight * 0.7);
 
-function isIframeUrl(url: string): boolean {
-  return url.includes("/embed/");
-}
+  React.useEffect(() => {
+    const resize = (event: MessageEvent) => {
+      if (typeof event.data?.height === "number") setHeight(Math.max(event.data.height + 20, window.innerHeight * 0.7));
+    };
+    window.addEventListener("message", resize);
+    return () => window.removeEventListener("message", resize);
+  }, []);
 
-function isImageUrl(url: string): boolean {
-  const imageExtensions = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".bmp"];
-  return imageExtensions.some(ext => url.toLowerCase().includes(ext));
-}
+  return <iframe src={url} title={title} style={{ width: "100%", height, border: "none", display: "block" }} />;
+};
 
 export const ContentRenderer: React.FC<ContentRendererProps> = ({
   url,
@@ -37,8 +34,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
   title,
   description,
   loading,
-  error,
-  iframeHeight = typeof window !== "undefined" ? window.innerHeight * 0.7 : 500
+  error
 }) => {
   if (loading) {
     return (
@@ -79,16 +75,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
     );
   }
 
-  let effectiveMediaType = mediaType;
-  if (!effectiveMediaType) {
-    if (isAudioUrl(url)) effectiveMediaType = "audio";
-    else if (isVideoUrl(url)) effectiveMediaType = "video";
-    else if (isIframeUrl(url)) effectiveMediaType = "iframe";
-    else if (isImageUrl(url)) effectiveMediaType = "image";
-    else effectiveMediaType = "image";
-  }
-
-  switch (effectiveMediaType) {
+  switch (mediaType || previewMediaType(url)) {
     case "video":
       return (
         <Box sx={{ width: "100%", display: "flex", justifyContent: "center", bgcolor: "black" }}>
@@ -108,13 +95,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = ({
       );
 
     case "iframe":
-      return (
-        <iframe
-          src={url}
-          title={title || Locale.label("mobile.plans.contentPreview")}
-          style={{ width: "100%", height: iframeHeight, border: "none", display: "block" }}
-        />
-      );
+      return <PreviewFrame url={url} title={title || Locale.label("mobile.plans.contentPreview")} />;
 
     case "text":
       return (

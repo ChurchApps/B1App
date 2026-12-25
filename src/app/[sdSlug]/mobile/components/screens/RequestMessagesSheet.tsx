@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { Box, Skeleton, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import { ApiHelper, Locale, Notes } from "@churchapps/apphelper";
 import type { ConversationInterface, UserContextInterface } from "@churchapps/helpers";
 import UserContext from "@/context/UserContext";
@@ -24,10 +25,7 @@ export const RequestMessagesSheet = ({ eventId, title, onClose }: Props) => {
   const churchId = context?.userChurch?.church?.id;
   const { data: conversations, isLoading, refetch } = useQuery<ConversationInterface[]>({
     queryKey: ["event-request-thread", churchId, eventId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/conversations/${churchId}/eventRequest/${eventId}`, "MessagingApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/conversations/${churchId}/eventRequest/${eventId}`, "MessagingApi"),
     enabled: !!churchId && !!eventId,
     staleTime: 0
   });

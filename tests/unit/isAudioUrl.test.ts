@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isAudioUrl } from "../../src/app/[sdSlug]/mobile/components/plans/mediaUrl.ts";
+import { isAudioUrl } from "../../src/app/[sdSlug]/mobile/components/plans/providerContent.ts";
 
 describe("isAudioUrl", () => {
   it("returns true for .mp3 and other audio extensions", () => {

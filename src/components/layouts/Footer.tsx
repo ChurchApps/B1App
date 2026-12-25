@@ -1,53 +1,52 @@
 "use client";
 
-import { SectionInterface } from "@/helpers";
-import { AppearanceHelper, Locale } from "@churchapps/apphelper";
-import Zone from "./Zone";
-import { Grid } from "@mui/material";
-import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import Link from "next/link";
+import { Grid } from "@mui/material";
+import { AppearanceHelper, Locale } from "@churchapps/apphelper";
+import type { ConfigurationInterface } from "@/helpers/ConfigHelper";
+import type { SectionInterface } from "@/helpers/interfaces";
+import Zone from "./Zone";
 
+interface Props {
+  config: ConfigurationInterface;
+  footerSections: SectionInterface[];
+}
 
-type Props = {
-  footerSections?: SectionInterface[];
-  config?: ConfigurationInterface;
-};
-
-export function Footer(props: Props) {
-
-  if ((props.footerSections?.length ?? 0) > 0) {
-    return <footer><Zone church={props.config?.church!} sections={props.footerSections!} zone="siteFooter" churchSettings={props.config?.appearance!} /></footer>;
-  } else {
-    const logoUrl = AppearanceHelper.getLogoDark(props.config?.appearance!, "/images/logo.png");
-    const photo = logoUrl ? <img src={logoUrl} className="img-fluid" id={"el-footer-logo"} alt={props.config?.church.name} style={{ maxWidth: "200px" }} /> : null;
-
-    const navLinks = (props.config?.navLinks || []).filter((l) => !l.parentId && l.url);
-    const links = navLinks.length > 0
-      ? navLinks
-      : (props.config?.allowDonations ? [{ id: "give", text: Locale.label("footer.give"), url: "/donate" }] : []);
-
-    return (
-      <footer>
-        <div className="section headingsLight linksLightAccent" style={{ backgroundColor: "var(--dark)", color: "var(--light)", paddingTop: 40, paddingBottom: 40 }}>
-          <Grid container spacing={2} className="container">
-            <Grid size={{ xs: 12, md: 6 }}>
-              {photo}
-            </Grid>
-            <Grid size={{ xs: 12, md: 6 }}>
-              <h2>{props.config?.church.name}</h2>
-              <p>
-                {props.config?.church.address1}<br />
-                {props.config?.church.city && <>{props.config?.church.city}, {props.config?.church.state} {props.config?.church.zip}</>}
-              </p>
-              {links.length > 0 && (
-                <nav aria-label={Locale.label("footer.nav")} style={{ marginTop: 16 }}>
-                  {links.map((l) => <Link key={l.id} href={l.url || "/"} style={{ color: "var(--light)", marginRight: 16 }} data-testid={`footer-nav-${l.id}`}>{l.text}</Link>)}
-                </nav>
-              )}
-            </Grid>
-          </Grid>
-        </div>
-      </footer>
-    );
+export function Footer({ config, footerSections }: Props) {
+  const { church, appearance, navLinks, allowDonations } = config;
+  if (footerSections?.length) {
+    return <footer><Zone church={church} sections={footerSections} zone="siteFooter" churchSettings={appearance} /></footer>;
   }
+
+  const logoUrl = AppearanceHelper.getLogoDark(appearance, "/images/logo.png");
+  const navigation = (navLinks ?? []).filter(link => !link.parentId && link.url);
+  const links = !navigation.length && allowDonations
+    ? [{ id: "give", text: Locale.label("footer.give"), url: "/donate" }]
+    : navigation;
+
+  return (
+    <footer>
+      <div className="section headingsLight linksLightAccent" style={{ backgroundColor: "var(--dark)", color: "var(--light)", paddingTop: 40, paddingBottom: 40 }}>
+        <Grid container spacing={2} className="container">
+          <Grid size={{ xs: 12, md: 6 }}>
+            {logoUrl && <img src={logoUrl} className="img-fluid" id="el-footer-logo" alt={church.name} style={{ maxWidth: "200px" }} />}
+          </Grid>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <h2>{church.name}</h2>
+            <p>
+              {church.address1}<br />
+              {church.city && <>{church.city}, {church.state} {church.zip}</>}
+            </p>
+            {links.length > 0 && (
+              <nav aria-label={Locale.label("footer.nav")} style={{ marginTop: 16 }}>
+                {links.map(link => (
+                  <Link key={link.id} href={link.url || "/"} style={{ color: "var(--light)", marginRight: 16 }} data-testid={`footer-nav-${link.id}`}>{link.text}</Link>
+                ))}
+              </nav>
+            )}
+          </Grid>
+        </Grid>
+      </div>
+    </footer>
+  );
 }

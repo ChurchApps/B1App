@@ -1,3 +1,4 @@
+import type { GenericSettingInterface, PersonInterface } from "@churchapps/helpers";
 import { test, expect } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
 import { getApi, apiCall, membershipUrl, type ApiHandle } from "./helpers/api";
@@ -51,6 +52,60 @@ test.describe("Mobile profile edit", () => {
     await expect(page.locator("main")).toContainText(/demo@b1\.church/i, { timeout: 15000 });
     await page.getByTestId("profile-edit-account").click();
     await expect(page.getByRole("dialog")).toContainText(/Change Email/i);
+  });
+
+  test("account changes validate before submitting and clear the saved credentials", async ({ page }) => {
+    const requests: Record<string, unknown> = {};
+    await page.route(/\/membership\/users\/(setDisplayName|updateEmail|updatePassword)$/, async (route) => {
+      const request = route.request();
+      if (request.method() === "POST") requests[request.url().split("/").pop()!] = request.postDataJSON();
+      await route.fulfill({ json: {} });
+    });
+    await page.goto("/mobile/profileEdit");
+    await page.getByTestId("profile-edit-account").click();
+    const sheet = page.getByRole("dialog");
+    const section = (title: string) => sheet.locator("section").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
+    const save = (title: string) => section(title).getByRole("button", { name: "Save", exact: true });
+
+    const first = sheet.getByLabel("First Name", { exact: true });
+    await first.fill("  ");
+    await save("Display Name").click();
+    await expect(sheet).toContainText("First and last name are required.");
+    expect(requests).toEqual({});
+    await first.fill("  Taylor ");
+    await sheet.getByLabel("Last Name", { exact: true }).fill(" Reed ");
+    await save("Display Name").click();
+    await expect.poll(() => requests.setDisplayName).toEqual({ firstName: "Taylor", lastName: "Reed" });
+
+    await expect(save("Display Name")).toBeHidden();
+    const email = sheet.getByLabel("New Email", { exact: true });
+    await email.fill("bad-address");
+    await save("Change Email").click();
+    await expect(sheet).toContainText("Please enter a valid email address.");
+    expect(requests.updateEmail).toBeUndefined();
+    await email.fill("taylor@example.com");
+    await save("Change Email").click();
+    await expect(email).toHaveValue("");
+    expect(requests.updateEmail).toEqual({ email: "taylor@example.com" });
+    await expect(section("Change Email")).toContainText("taylor@example.com");
+
+    const current = sheet.getByLabel("Current password", { exact: true });
+    const next = sheet.getByLabel("New password", { exact: true });
+    const confirm = sheet.getByLabel("Confirm password", { exact: true });
+    await current.fill("current-test");
+    await next.fill("new-test-input");
+    await confirm.fill("mismatch");
+    await save("Change Password").click();
+    await expect(sheet).toContainText("Passwords do not match.");
+    expect(requests.updatePassword).toBeUndefined();
+    await confirm.fill("new-test-input");
+    await save("Change Password").click();
+    for (const input of [current, next, confirm]) await expect(input).toHaveValue("");
+    expect(requests.updatePassword).toEqual({ currentPassword: "current-test", newPassword: "new-test-input" });
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.locator("main")).toContainText("Taylor Reed");
+    await expect(page.locator("main")).toContainText("taylor@example.com");
   });
 
   test("Photo & name sheet pre-fills First Name with demo user's name", async ({ page }) => {
@@ -118,6 +173,24 @@ test.describe("Mobile profile privacy levels", () => {
     await expect(sheet).toContainText(/Visible only to church staff/i);
   });
 
+  test("cancel restores directory participation and unsaved contact visibility", async ({ page }) => {
+    await openPrivacyTab(page);
+    const hidden = page.getByLabel("Hide me from the member directory");
+    const email = page.getByLabel("Email Visibility", { exact: true });
+    const saved = (await email.textContent())?.trim();
+    const wasHidden = await hidden.isChecked();
+    await hidden.click();
+    await chooseLevel(page, "Email Visibility", saved === "Staff Only" ? "Members Only" : "Staff Only");
+    const sheet = page.getByRole("dialog");
+    await expect(sheet.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
+    await sheet.getByRole("button", { name: "Cancel", exact: true }).click();
+    await expect(sheet).toBeHidden();
+    await page.getByTestId("profile-edit-privacy").click();
+    await expect(hidden).toBeChecked({ checked: wasHidden });
+    await expect(email).toHaveText(saved || "");
+    await expect(sheet.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+  });
+
   test("choosing Staff Only for email saves and survives a reload", async ({ page }) => {
     await openPrivacyTab(page);
     // Start from the seed default even if an earlier run left a saved level behind.
@@ -146,15 +219,23 @@ test.describe.serial("Mobile profile title and family member details", () => {
   let api: ApiHandle;
   let demoPersonId = "";
 
-  const findFamily = async () => ((await (await apiCall(api, "get", membershipUrl("/people/search?term=" + FAMILY_FIRST))).json()) as any[]) || [];
+  const findFamily = async (first = FAMILY_FIRST): Promise<PersonInterface[]> => {
+    const response = await apiCall(api, "get", membershipUrl("/people/search?term=" + first));
+    expect(response.ok()).toBeTruthy();
+    return (await response.json()) || [];
+  };
+
+  const removeFamily = async (first = FAMILY_FIRST) => {
+    for (const person of await findFamily(first)) await apiCall(api, "delete", membershipUrl("/people/" + person.id));
+  };
 
   test.beforeAll(async () => {
     api = await getApi("demo", "MembershipApi");
-    for (const p of await findFamily()) await apiCall(api, "delete", membershipUrl("/people/" + p.id));
+    await removeFamily();
   });
 
   test.afterAll(async () => {
-    for (const p of await findFamily()) await apiCall(api, "delete", membershipUrl("/people/" + p.id));
+    await removeFamily();
     if (demoPersonId) {
       const me = await (await apiCall(api, "get", membershipUrl("/people/" + demoPersonId))).json();
       await apiCall(api, "post", membershipUrl("/people"), [{ ...me, name: { ...me.name, prefix: "" } }]);
@@ -205,8 +286,7 @@ test.describe.serial("Mobile profile title and family member details", () => {
   // ChurchAppsSupport#1554: a family member can be added with an email and a photo.
   test("Add Family Member saves an email and a photo", async ({ page }) => {
     const first = "Zimriphoto";
-    const findPhoto = async () => ((await (await apiCall(api, "get", membershipUrl("/people/search?term=" + first))).json()) as any[]) || [];
-    for (const p of await findPhoto()) await apiCall(api, "delete", membershipUrl("/people/" + p.id));
+    await removeFamily(first);
     try {
       await page.goto("/mobile/profileEdit");
       await page.getByTestId("profile-edit-household").click({ timeout: 30000 });
@@ -223,13 +303,13 @@ test.describe.serial("Mobile profile title and family member details", () => {
       expect((await created).ok()).toBeTruthy();
       await expect(page.getByText("Your changes have been saved.")).toBeVisible({ timeout: 15000 });
 
-      const [member] = await findPhoto();
+      const [member] = await findFamily(first);
       expect(member).toBeTruthy();
       const full = await (await apiCall(api, "get", membershipUrl("/people/" + member.id))).json();
       expect(full.contactInfo.email).toBe("zimri.photo@example.com");
       expect(full.photo).toContain("/membership/people/" + member.id + ".png?dt=");
     } finally {
-      for (const p of await findPhoto()) await apiCall(api, "delete", membershipUrl("/people/" + p.id));
+      await removeFamily(first);
     }
   });
 });
@@ -237,20 +317,24 @@ test.describe.serial("Mobile profile title and family member details", () => {
 // ChurchAppsSupport#1481: the Title suggestions come from the church's own title list.
 test.describe.serial("Mobile profile church title list", () => {
   let api: ApiHandle;
-  let original: any = null;
+  let original: GenericSettingInterface | undefined;
+
+  const titleOptions = async () => {
+    const response = await apiCall(api, "get", membershipUrl("/settings"));
+    expect(response.ok()).toBeTruthy();
+    const settings: GenericSettingInterface[] = await response.json();
+    return settings.find((setting) => setting.keyName === "titleOptions");
+  };
 
   test.beforeAll(async () => {
     api = await getApi("demo", "MembershipApi");
-    const all = (await (await apiCall(api, "get", membershipUrl("/settings"))).json()) as any[];
-    const existing = all.find((s) => s.keyName === "titleOptions");
-    original = existing ? { ...existing } : null;
-    const res = await apiCall(api, "post", membershipUrl("/settings"), [{ ...(existing || { churchId: DEMO_CHURCH.ID, keyName: "titleOptions", public: 1 }), value: JSON.stringify(["Deacon", "Elder"]) }]);
+    original = await titleOptions();
+    const res = await apiCall(api, "post", membershipUrl("/settings"), [{ ...(original || { churchId: DEMO_CHURCH.ID, keyName: "titleOptions", public: 1 }), value: JSON.stringify(["Deacon", "Elder"]) }]);
     expect(res.ok()).toBeTruthy();
   });
 
   test.afterAll(async () => {
-    const all = (await (await apiCall(api, "get", membershipUrl("/settings"))).json()) as any[];
-    const current = all.find((s) => s.keyName === "titleOptions");
+    const current = await titleOptions();
     if (current) await apiCall(api, "post", membershipUrl("/settings"), [{ ...current, value: original?.value ?? "[]" }]);
     await api.request.dispose();
   });

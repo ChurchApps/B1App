@@ -11,17 +11,17 @@ import { newestSermonsFirst, sermonThumbnail } from "@/helpers/sermonList";
 import { mobileTheme } from "./mobileTheme";
 import { Row, Thumb, hideBrokenImage } from "./kit";
 import { formatDate, formatDuration } from "./util";
-import { sermonAudioUrl, sermonHasVideo } from "./sermonAudio";
+import { sermonAudioUrl, sermonHasVideo } from "@/helpers/sermonEmbed";
 
 const tc = mobileTheme.colors;
 
-export const useChurchSermons = (churchId?: string) => useQuery<SermonInterface[]>({
+export const useChurchSermons = (churchId?: string, enabled = true) => useQuery<SermonInterface[]>({
   queryKey: ["sermons", churchId],
   queryFn: async () => {
     const result = await ApiHelper.getAnonymous(`/sermons/public/${churchId}`, "ContentApi");
     return newestSermonsFirst(result);
   },
-  enabled: !!churchId,
+  enabled: enabled && !!churchId,
   staleTime: 5 * 60 * 1000,
   gcTime: 15 * 60 * 1000
 });

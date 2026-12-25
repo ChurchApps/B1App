@@ -1,15 +1,14 @@
-import { test, expect, request as playwrightRequest, type APIRequestContext } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { DEMO_CHURCH, SEED_PLAYLISTS } from "./helpers/fixtures";
-import { getApi, apiCall } from "./helpers/api";
-
-const MAIN_API = process.env.API_BASE || "http://localhost:8084";
+import { getApi, apiCall, contentUrl, type ApiHandle } from "./helpers/api";
 
 // What a crawler sees: the server HTML, before any JavaScript runs.
 const metaContent = (html: string, name: string) => html.match(new RegExp(`<meta[^>]*name="${name}"[^>]*content="([^"]*)"`))?.[1];
 const titleOf = (html: string) => html.match(/<title>([^<]*)<\/title>/)?.[1];
 const h1Count = (html: string) => (html.match(/<h1[\s>]/g) || []).length;
 const h1Text = (html: string) => html.match(/<h1[^>]*>([^<]*)</)?.[1];
-const jsonLdBlocks = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const jsonLdScripts = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const jsonLdBlocks = (html: string) => jsonLdScripts(html).map(script => JSON.parse(script));
 
 // Church sites send their canonical as a Link header from middleware, on whatever host the church is served from.
 test.describe("SEO", () => {
@@ -98,7 +97,7 @@ test.describe("SEO", () => {
     const api = await getApi("demo", "ContentApi");
     const start = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
     const end = new Date(start.getTime() + 60 * 60 * 1000);
-    const saved = await apiCall(api, "post", `${MAIN_API}/content/events`, [{ groupId: "GRP00000004", title: "Seo Park Picnic " + Date.now(), start, end, allDay: false, visibility: "public", location: "City Park, shelter 3" }]);
+    const saved = await apiCall(api, "post", contentUrl("/events"), [{ groupId: "GRP00000004", title: "Seo Park Picnic " + Date.now(), start, end, allDay: false, visibility: "public", location: "City Park, shelter 3" }]);
     expect(saved.ok()).toBeTruthy();
     const eventId = (await saved.json())[0].id as string;
     try {
@@ -107,7 +106,8 @@ test.describe("SEO", () => {
       const event = jsonLdBlocks(await response.text()).find((b) => b["@type"] === "Event");
       expect(event?.location).toEqual({ "@type": "Place", name: "City Park, shelter 3", address: "City Park, shelter 3" });
     } finally {
-      await apiCall(api, "delete", `${MAIN_API}/content/events/${eventId}`);
+      await apiCall(api, "delete", contentUrl("/events/" + eventId));
+      await api.request.dispose();
     }
   });
 
@@ -117,7 +117,7 @@ test.describe("SEO", () => {
     const title = "Seo audio sermon " + Date.now();
     const audioUrl = `https://example.com/${Date.now()}.mp3`;
     const publishDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const saved = await apiCall(api, "post", `${MAIN_API}/content/sermons`, [{ churchId: api.churchId, title, audioUrl, publishDate, playlistId: SEED_PLAYLISTS.SUNDAY_SERMONS.id }]);
+    const saved = await apiCall(api, "post", contentUrl("/sermons"), [{ churchId: api.churchId, title, audioUrl, publishDate, playlistId: SEED_PLAYLISTS.SUNDAY_SERMONS.id }]);
     expect(saved.ok()).toBeTruthy();
     const sermonId = (await saved.json())[0].id as string;
     try {
@@ -130,7 +130,8 @@ test.describe("SEO", () => {
       expect(audio?.name).toBe(title);
       expect(audio?.contentUrl).toBe(audioUrl);
     } finally {
-      await apiCall(api, "delete", `${MAIN_API}/content/sermons/${sermonId}`);
+      await apiCall(api, "delete", contentUrl("/sermons/" + sermonId));
+      await api.request.dispose();
       await request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
     }
   });
@@ -141,7 +142,7 @@ test.describe("SEO", () => {
     const api = await getApi("demo", "ContentApi");
     const title = "Seo download sermon " + Date.now();
     const publishDate = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const saved = await apiCall(api, "post", `${MAIN_API}/content/sermons`, [{ churchId: api.churchId, title, audioUrl: `https://example.com/${Date.now()}.mp3`, publishDate, playlistId: SEED_PLAYLISTS.SUNDAY_SERMONS.id }]);
+    const saved = await apiCall(api, "post", contentUrl("/sermons"), [{ churchId: api.churchId, title, audioUrl: `https://example.com/${Date.now()}.mp3`, publishDate, playlistId: SEED_PLAYLISTS.SUNDAY_SERMONS.id }]);
     expect(saved.ok()).toBeTruthy();
     const sermonId = (await saved.json())[0].id as string;
     try {
@@ -156,7 +157,8 @@ test.describe("SEO", () => {
       }
       expect(disallowed, "the rest of the site stays crawlable").not.toContain("/");
     } finally {
-      await apiCall(api, "delete", `${MAIN_API}/content/sermons/${sermonId}`);
+      await apiCall(api, "delete", contentUrl("/sermons/" + sermonId));
+      await api.request.dispose();
       await request.post("/api/revalidate/" + DEMO_CHURCH.SUBDOMAIN);
     }
   });
@@ -181,22 +183,18 @@ test.describe("SEO", () => {
 
   test.describe("a members-only website page", () => {
     const url = "/seo-members-" + Date.now();
-    let api: APIRequestContext;
-    let headers: Record<string, string>;
+    let api: ApiHandle;
     let pageId: string;
 
     test.beforeAll(async () => {
-      api = await playwrightRequest.newContext();
-      const login = await (await api.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-      const church = login.userChurches.find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
-      headers = { Authorization: `Bearer ${church.apis.find((a: { keyName: string }) => a.keyName === "ContentApi").jwt}`, "Content-Type": "application/json" };
-      const pages = await (await api.post(`${MAIN_API}/content/pages`, { headers, data: [{ url, title: "Prayer Team Roster", layout: "headerFooter", visibility: "members" }] })).json();
+      api = await getApi("demo", "ContentApi");
+      const pages = await (await apiCall(api, "post", contentUrl("/pages"), [{ url, title: "Prayer Team Roster", layout: "headerFooter", visibility: "members" }])).json();
       pageId = pages[0].id;
     });
 
     test.afterAll(async () => {
-      if (pageId) await api.delete(`${MAIN_API}/content/pages/${pageId}`, { headers });
-      await api.dispose();
+      if (pageId) await apiCall(api, "delete", contentUrl("/pages/" + pageId));
+      await api.request.dispose();
     });
 
     // Visitors get the sign-in gate with a 200, which is the same thin page on every members-only URL.
@@ -234,23 +232,20 @@ test.describe("SEO", () => {
 
   test.describe("a blog post", () => {
     const slug = "seo-blog-post-" + Date.now();
+    const excerpt = "A walk < 10 minutes from church.";
     const publishDate = "2026-10-01T12:00:00.000Z";
-    let api: APIRequestContext;
-    let headers: Record<string, string>;
+    let api: ApiHandle;
     let postId: string;
 
     test.beforeAll(async () => {
-      api = await playwrightRequest.newContext();
-      const login = await (await api.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
-      const church = login.userChurches.find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
-      headers = { Authorization: `Bearer ${church.apis.find((a: { keyName: string }) => a.keyName === "ContentApi").jwt}`, "Content-Type": "application/json" };
-      const posts = await (await api.post(`${MAIN_API}/content/posts`, { headers, data: [{ title: "Seo Blog Post", slug, excerpt: "Why posts need dates.", content: "# A heading in the body\n\nThe body of the post.\n\n```\n# comment\n```", publishDate }] })).json();
+      api = await getApi("demo", "ContentApi");
+      const posts = await (await apiCall(api, "post", contentUrl("/posts"), [{ title: "Seo Blog Post", slug, excerpt, content: "# A heading in the body\n\nThe body of the post.\n\n```\n# comment\n```", publishDate }])).json();
       postId = posts[0].id;
     });
 
     test.afterAll(async () => {
-      if (postId) await api.delete(`${MAIN_API}/content/posts/${postId}`, { headers });
-      await api.dispose();
+      if (postId) await apiCall(api, "delete", contentUrl("/posts/" + postId));
+      await api.request.dispose();
     });
 
     test("is in the sitemap with its publish date", async ({ request, baseURL }) => {
@@ -259,6 +254,14 @@ test.describe("SEO", () => {
       const lastmod = (path: string) => xml.match(new RegExp(`<loc>${new URL(path, baseURL).href}</loc><lastmod>([^<]*)</lastmod>`))?.[1];
       expect(lastmod("/blog/" + slug)).toBe("2026-10-01");
       expect(lastmod("/blog")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    });
+
+    test("structured data escapes less-than signs while preserving the excerpt", async ({ request }) => {
+      const html = await (await request.get("/blog/" + slug)).text();
+      const scripts = jsonLdScripts(html);
+      expect(scripts.join("")).not.toContain("<");
+      const post = jsonLdBlocks(html).find(block => block["@type"] === "BlogPosting");
+      expect(post?.description).toBe(excerpt);
     });
 
     test("has one h1, even with a heading in the body", async ({ request }) => {

@@ -7,11 +7,12 @@ import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContent
 import AddIcon from "@mui/icons-material/Add";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiGetList } from "@/helpers/apiGetList";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { mobileTheme } from "../mobileTheme";
 import { LoadErrorAlert } from "../LoadErrorAlert";
-import type { NotificationItem } from "../NotificationBellMenu";
+import type { NotificationItem } from "../../helpers/inbox";
 import { BackVerb, PageHead, Plate, PlateSection, QuietEmpty, Row, StatusBadge, TextLink, useSliceView, type BadgeTone } from "../kit";
 import { RequestMessagesSheet } from "./RequestMessagesSheet";
 
@@ -67,29 +68,20 @@ const MyRequestsPageInner = (_props: Props) => {
 
   const { data: requests = null, isError: requestsError, refetch: refetchRequests } = useQuery<RequestRow[]>({
     queryKey: ["event-requests-mine"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/events/requests/mine", "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/events/requests/mine", "ContentApi"),
     staleTime: 30 * 1000,
     refetchOnWindowFocus: true
   });
 
   const { data: rooms = [] } = useQuery<{ id?: string; name?: string }[]>({
     queryKey: ["rooms-lookup"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/rooms", "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/rooms", "ContentApi"),
     staleTime: 5 * 60 * 1000
   });
 
   const { data: resources = [] } = useQuery<{ id?: string; name?: string }[]>({
     queryKey: ["resources-lookup"],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/resources", "ContentApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/resources", "ContentApi"),
     staleTime: 5 * 60 * 1000
   });
 
@@ -99,10 +91,7 @@ const MyRequestsPageInner = (_props: Props) => {
   const personId = context?.person?.id;
   const { data: notifications = [] } = useQuery<NotificationItem[]>({
     queryKey: ["request-decision-messages", personId],
-    queryFn: async () => {
-      const data = await ApiHelper.get(`/notifications/${churchId}/person/${personId}`, "MessagingApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList(`/notifications/${churchId}/person/${personId}`, "MessagingApi"),
     enabled: !!churchId && !!personId,
     staleTime: 60 * 1000
   });
@@ -110,10 +99,7 @@ const MyRequestsPageInner = (_props: Props) => {
   const requestIds = (requests || []).map((r) => r.id).filter(Boolean).slice(0, 200).join(",");
   const { data: messageCounts = [], refetch: refetchMessageCounts } = useQuery<MessageCount[]>({
     queryKey: ["event-request-message-counts", requestIds],
-    queryFn: async () => {
-      const data = await ApiHelper.get("/conversations/eventRequests/counts?eventIds=" + requestIds, "MessagingApi");
-      return Array.isArray(data) ? data : [];
-    },
+    queryFn: () => apiGetList("/conversations/eventRequests/counts?eventIds=" + requestIds, "MessagingApi"),
     enabled: !!requestIds,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: true

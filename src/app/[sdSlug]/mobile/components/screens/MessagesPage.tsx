@@ -5,31 +5,18 @@ import { useRouter } from "next/navigation";
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, IconButton, Skeleton, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import { ApiHelper, Locale, PersonHelper, SocketHelper } from "@churchapps/apphelper";
+import { ApiHelper, Locale, SocketHelper } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { PersonInterface } from "@churchapps/helpers";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
 import { mobileTheme } from "../mobileTheme";
 import { formatRelative } from "../util";
 import { LoadErrorAlert } from "../LoadErrorAlert";
-import type { PrivateMessageListRow } from "../NotificationBellMenu";
+import { conversationHref, conversationQuery, type Conversation } from "../../helpers/inbox";
 import { PageHead, PersonAvatar, Plate, QuietEmpty, Row, SearchField, SignInPrompt, StatusBadge } from "../kit";
 
 interface Props {
   config?: ConfigurationInterface;
-}
-
-interface Conversation {
-  id: string;
-  pmId?: string;
-  personId: string;
-  conversationId?: string;
-  personName: string;
-  personPhoto?: string;
-  preview: string;
-  lastTime?: string;
-  unread: boolean;
 }
 
 export const MessagesPage = ({ config: _config }: Props) => {
@@ -39,79 +26,23 @@ export const MessagesPage = ({ config: _config }: Props) => {
   const loggedIn = !!userContext?.user?.firstName;
   const myPersonId = userContext?.person?.id;
   const queryClient = useQueryClient();
+  const query = React.useMemo(() => conversationQuery(myPersonId), [myPersonId]);
 
   // Real-time: when a privateMessage / privateRoomAdded socket event arrives, invalidate the list.
   React.useEffect(() => {
     if (!loggedIn) return;
     const id = "MessagesPage-list";
-    const onEvent = () => queryClient.invalidateQueries({ queryKey: ["conversations", myPersonId] });
+    const onEvent = () => queryClient.invalidateQueries({ queryKey: query.queryKey });
     SocketHelper.addHandler("privateMessage", id + "-pm", onEvent);
     SocketHelper.addHandler("privateRoomAdded", id + "-room", onEvent);
     return () => {
       SocketHelper.removeHandler(id + "-pm");
       SocketHelper.removeHandler(id + "-room");
     };
-  }, [loggedIn, myPersonId, queryClient]);
+  }, [loggedIn, query, queryClient]);
 
-  const { data: conversations = null, isError: conversationsError, refetch: refetchConversations } = useQuery<Conversation[]>({
-    queryKey: ["conversations", myPersonId],
-    queryFn: async () => {
-      const pmData: PrivateMessageListRow[] = await ApiHelper.get("/privateMessages", "MessagingApi");
-      if (!Array.isArray(pmData) || pmData.length === 0) return [];
-
-      const rows = pmData.map((pm) => {
-        const otherId = myPersonId && pm.fromPersonId === myPersonId ? pm.toPersonId : pm.fromPersonId;
-        return { pm, otherId };
-      });
-
-      const otherIds = Array.from(new Set(rows.map((r) => r.otherId).filter(Boolean)));
-      let peopleById: Record<string, PersonInterface> = {};
-      if (otherIds.length > 0) {
-        const people: PersonInterface[] = await ApiHelper.get(
-          `/people/basic?ids=${otherIds.join(",")}`,
-          "MembershipApi"
-        );
-        if (Array.isArray(people)) {
-          peopleById = people.reduce((acc, p) => {
-            if (p.id) acc[p.id] = p;
-            return acc;
-          }, {} as Record<string, PersonInterface>);
-        }
-      }
-
-      const seen = new Set<string>();
-      const result: Conversation[] = [];
-      rows.forEach(({ pm, otherId }) => {
-        const pmId = pm.pmId || pm.privateMessageId || pm.privateMessage?.id || pm.id;
-        const conversationId = pm.conversationId || pm.conversation?.id || (pm.pmId ? pm.id : undefined);
-        const id = conversationId || pmId;
-        if (!id || !otherId) return;
-        if (seen.has(id)) return;
-        seen.add(id);
-        const person = peopleById[otherId];
-        const displayName = person?.name?.display || Locale.label("mobile.components.unknown");
-        let photo = "";
-        if (person) {
-          try {
-            photo = PersonHelper.getPhotoUrl(person) || "";
-          } catch {
-            photo = person.photo || "";
-          }
-        }
-        result.push({
-          id,
-          pmId,
-          personId: otherId,
-          conversationId,
-          personName: displayName,
-          personPhoto: photo,
-          preview: (pm.conversation?.messages?.[0]?.content || "").replace(/<[^>]+>/g, ""),
-          lastTime: pm.lastMessageTime || pm.conversation?.dateCreated,
-          unread: !!myPersonId && pm.notifyPersonId === myPersonId
-        });
-      });
-      return result;
-    },
+  const { data: conversations = null, isError: conversationsError, refetch: refetchConversations } = useQuery({
+    ...query,
     enabled: loggedIn,
     // Unread state changes as soon as a thread is opened, so never serve the persisted cache here.
     staleTime: 0
@@ -123,18 +54,13 @@ export const MessagesPage = ({ config: _config }: Props) => {
     const c = pendingDelete;
     setPendingDelete(null);
     if (!c?.pmId) return;
-    queryClient.setQueryData<Conversation[]>(["conversations", myPersonId], (prev) => (prev || []).filter((x) => x.pmId !== c.pmId));
+    queryClient.setQueryData<Conversation[]>(query.queryKey, (prev) => (prev || []).filter((x) => x.pmId !== c.pmId));
     try {
       await ApiHelper.delete(`/privateMessages/${c.pmId}`, "MessagingApi");
     } catch (err) {
       console.error("Failed to delete conversation", err);
-      queryClient.invalidateQueries({ queryKey: ["conversations", myPersonId] });
+      queryClient.invalidateQueries({ queryKey: query.queryKey });
     }
-  };
-
-  const conversationHref = (c: Conversation) => {
-    const path = `/mobile/messages/${c.personId}`;
-    return c.conversationId ? `${path}?conversationId=${encodeURIComponent(c.conversationId)}` : path;
   };
 
   const [filter, setFilter] = React.useState("");
