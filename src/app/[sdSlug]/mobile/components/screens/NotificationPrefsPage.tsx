@@ -133,13 +133,14 @@ export const NotificationPrefsPage = () => {
   ];
 
   // Texts only exist when the church has a texting provider.
-  const { data: textingStatus } = useQuery<{ enabled?: boolean }>({
+  const { data: textingStatus } = useQuery<{ enabled?: boolean; channel?: "sms" | "whatsapp" }>({
     queryKey: ["textingStatus", context?.userChurch?.church?.id],
     queryFn: () => ApiHelper.get("/texting/status", "MessagingApi"),
     enabled: loggedIn
   });
   const textingEnabled = !!textingStatus?.enabled;
-  if (textingEnabled) displayChannels.push({ key: "sms", label: Locale.label("mobile.notificationPrefs.channelSms") });
+  const isWhatsApp = textingStatus?.channel === "whatsapp";
+  if (textingEnabled) displayChannels.push({ key: "sms", label: Locale.label(isWhatsApp ? "mobile.notificationPrefs.channelWhatsApp" : "mobile.notificationPrefs.channelSms") });
 
   const { data: prefs, isLoading, refetch } = useQuery<NotificationPrefs>({
     queryKey: ["notificationPrefs", context?.user?.id],
@@ -285,7 +286,7 @@ export const NotificationPrefsPage = () => {
         <PlateSection title={Locale.label("mobile.notificationPrefs.delivery")}>
           <RowList>
             {toggleRow(Locale.label("mobile.notificationPrefs.pushNotifications"), Locale.label("mobile.notificationPrefs.pushHelp"), allowPush, setAllowPush)}
-            {textingEnabled && toggleRow(Locale.label("mobile.notificationPrefs.textMessages"), Locale.label("mobile.notificationPrefs.textHelp"), allowSms, setAllowSms, "notification-prefs-allow-sms")}
+            {textingEnabled && toggleRow(Locale.label(isWhatsApp ? "mobile.notificationPrefs.whatsAppMessages" : "mobile.notificationPrefs.textMessages"), Locale.label(isWhatsApp ? "mobile.notificationPrefs.whatsAppHelp" : "mobile.notificationPrefs.textHelp"), allowSms, setAllowSms, "notification-prefs-allow-sms")}
             {toggleRow(Locale.label("mobile.notificationPrefs.muteAll"), Locale.label("mobile.notificationPrefs.muteAllHelp"), masterMute, setMasterMute)}
           </RowList>
           <FormControl fullWidth sx={{ mt: "16px" }}>

@@ -673,6 +673,7 @@
         "text": "Text",
         "textHint": "Texts go out through your church's texting provider, only to people who turned on text reminders.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Messages go out through your church's WhatsApp number, only to people who turned on WhatsApp messages.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +974,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "Text",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Delivery",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1001,9 @@
       "textHelp": "Get serving and event reminders by text at the mobile number on your profile. Reply STOP to any text to opt out.",
       "textMessages": "Text messages",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Get serving and event reminders on WhatsApp at the mobile number on your profile. Reply STOP to any message to opt out.",
+      "whatsAppMessages": "WhatsApp messages"
     },
     "now": "now",
     "plans": {
