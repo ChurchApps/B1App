@@ -76,6 +76,8 @@ const SLICES: SliceKey[] = [
 
 const tc = mobileTheme.colors;
 
+// Ministry members can edit its plans, so nobody joins one on their own; the Api refuses it too.
+const joinPolicy = (group: GroupWithExtras) => ((group.tags || "").split(",").includes("ministry") ? "closed" : group.joinPolicy ?? "open");
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const truncate = (s: string, max = 120) => (s.length > max ? s.slice(0, max - 1) + "…" : s);
 const photoOf = (p?: GroupMember["person"]) => {
@@ -316,7 +318,7 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
     if (!group || !currentPersonId || !membersSettled || !requestsSettled) return;
     autoJoinHandled.current = true;
     if (isMember || myPendingForGroup) return;
-    const policy = group.joinPolicy ?? "open";
+    const policy = joinPolicy(group);
     if (policy === "request") setRequestDialogOpen(true);
     else if (policy === "open") handleJoin();
   }, [group, currentPersonId, membersSettled, requestsSettled, isMember, myPendingForGroup]);
@@ -379,7 +381,7 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
 
   const renderJoinAction = () => {
     if (!currentPersonId || isMember) return null;
-    const policy = group.joinPolicy ?? "open";
+    const policy = joinPolicy(group);
     if (policy === "closed") return null;
     if (policy === "request") {
       if (myPendingForGroup) {
