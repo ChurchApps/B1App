@@ -488,7 +488,8 @@
         "Card": "Card",
         "Cash": "Cash",
         "Check": "Check",
-        "In-Kind": "In-Kind"
+        "In-Kind": "In-Kind",
+        "Mobile Money": "Mobile Money"
       },
       "noPaymentMethods": "No saved payment methods.",
       "noRecurring": "No recurring gifts.",
