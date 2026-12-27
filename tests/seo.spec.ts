@@ -277,6 +277,13 @@ test.describe("SEO", () => {
     });
   });
 
+  // Search engines drop a page that answers 404, and come back later to one that answers 5xx.
+  test("a blog post that fails to load is an error, not a missing page", async ({ request }) => {
+    expect((await request.get("/blog/no-such-post-" + Date.now())).status()).toBe(404);
+    // tests/setup/demo-giving.cjs answers 503 for this slug.
+    expect((await request.get("/blog/seo-api-outage")).status()).toBe(500);
+  });
+
   // A church without a website home page sends "/" to the app, so the sitemap must not list it.
   test("the sitemap leaves out a home page that redirects to the app", async ({ request, baseURL }) => {
     const accra = new URL(baseURL!);
