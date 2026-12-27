@@ -13,7 +13,7 @@ import { BlogPostingJsonLd } from "@/components/seo/BlogPostingJsonLd";
 import { ConfigHelper, EnvironmentHelper } from "@/helpers";
 import { formatPostDate, postExcerpt } from "@/helpers/blogPost";
 import { publicOrigin } from "@/helpers/siteOrigin";
-import { ConfigurationInterface, fetchCached } from "@/helpers/ConfigHelper";
+import { ConfigurationInterface, fetchCached, fetchCachedOrNull } from "@/helpers/ConfigHelper";
 import type { PostInterface } from "@/helpers/interfaces";
 import { MetaHelper } from "@/helpers/MetaHelper";
 
@@ -26,10 +26,9 @@ const loadSharedData = cache((sdSlug: string, postSlug: string) => {
 
 const loadData = async (sdSlug: string, postSlug: string) => {
   const config: ConfigurationInterface = await ConfigHelper.load(sdSlug, "website");
-  let post: PostInterface = {};
-  try {
-    post = await fetchCached<PostInterface>("/posts/public/" + config.church.id + "/slug/" + postSlug, "ContentApi", sdSlug);
-  } catch { post = {}; }
+  // The Api answers {} for a post that doesn't exist. Let a failed request throw: calling it "not found" would tell
+  // search engines to drop the page.
+  const post = await fetchCachedOrNull<PostInterface>("/posts/public/" + config.church.id + "/slug/" + postSlug, "ContentApi", sdSlug);
   let related: PostInterface[] = [];
   if (post?.id && post.category) {
     try {

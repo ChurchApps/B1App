@@ -9,6 +9,10 @@ if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(api) && process.env.PW_LIVE_P
     if (url === api + "/giving/gateways/configured/CHU00000001" && (init?.method ?? input.method ?? "GET") === "GET") {
       return Promise.resolve(Response.json({ configured: true }));
     }
+    // A post the ContentApi can't answer for, so seo.spec.ts can check that an outage is not reported as a missing page.
+    if (url.startsWith(api + "/content/posts/public/") && url.endsWith("/slug/seo-api-outage")) {
+      return Promise.resolve(Response.json({}, { status: 503 }));
+    }
     return original(input, init);
   };
 }
