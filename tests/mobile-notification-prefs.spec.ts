@@ -109,6 +109,14 @@ test.describe("Mobile notification preferences", () => {
     expect(Boolean((await (await restored).json()).allowSms)).toBe(false);
   });
 
+  test("a church that texts over WhatsApp says so", async ({ page }) => {
+    await page.route("**/messaging/texting/status", (route) => route.fulfill({ json: { enabled: true, channel: "whatsapp" } }));
+    const main = await gotoPrefs(page);
+    await expect(main.getByText("WhatsApp messages", { exact: true })).toBeVisible();
+    await expect(main.getByText("Text messages", { exact: true })).toHaveCount(0);
+    await expect(main.getByRole("checkbox", { name: "Serving & Schedule WhatsApp" })).toBeVisible();
+  });
+
   // Mutating test; reset-demo wipes changes.
   test.describe.serial("save round-trips category and global changes", () => {
     test("turning off Church Announcements email + email frequency persists after reload", async ({ page }) => {
