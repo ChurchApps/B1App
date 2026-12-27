@@ -5,20 +5,18 @@ const CHURCH_ID = "CHU00000001";
 // Rachel Martin (volunteer@b1.church) leads GRP00000029 and is a plain member of GRP00000025.
 const LED_GROUP = "GRP00000029";
 const MEMBER_GROUP = "GRP00000025";
-const RACHEL = "PER00000069";
-const AMANDA = "PER00000057";
-const KEVIN = "PER00000068";
 
 type Seed = { conversationId: string; messageIds: string[] };
 
-async function adminApi(): Promise<{ ctx: APIRequestContext; jwt: string }> {
+// Messages are always posted as the signed-in person, so each author signs in.
+async function apiAs(email: string): Promise<{ ctx: APIRequestContext; jwt: string }> {
   const ctx = await request.newContext();
-  const res = await ctx.post(`${API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } });
-  if (!res.ok()) throw new Error(`admin login failed: ${res.status()}`);
+  const res = await ctx.post(`${API}/membership/users/login`, { data: { email, password: "password" } });
+  if (!res.ok()) throw new Error(`${email} login failed: ${res.status()}`);
   const body = await res.json();
   const uc = (body.userChurches || []).find((c: any) => c.church?.id === CHURCH_ID);
-  const jwt = uc?.apis?.find((a: any) => a.keyName === "MessagingApi")?.jwt;
-  if (!jwt) throw new Error("MessagingApi JWT not present for demo@b1.church");
+  const jwt = uc?.apis?.find((a: any) => a.keyName === "MessagingApi")?.jwt || uc?.jwt;
+  if (!jwt) throw new Error("MessagingApi JWT not present for " + email);
   return { ctx, jwt };
 }
 
@@ -31,10 +29,10 @@ async function seedConversation(ctx: APIRequestContext, jwt: string, groupId: st
   return (await res.json())[0].id;
 }
 
-async function seedMessage(ctx: APIRequestContext, jwt: string, conversationId: string, personId: string, displayName: string, content: string) {
+async function seedMessage(ctx: APIRequestContext, jwt: string, conversationId: string, content: string) {
   const res = await ctx.post(`${API}/messaging/messages`, {
     headers: { Authorization: `Bearer ${jwt}` },
-    data: [{ conversationId, personId, displayName, content }]
+    data: [{ conversationId, content }]
   });
   if (!res.ok()) throw new Error(`seed message failed: ${res.status()}`);
   return (await res.json())[0].id as string;
@@ -83,13 +81,15 @@ test.describe("Issue 999 — group leaders can delete other members' messages", 
   });
 
   test("leader gets Delete (not Edit) on a member's message and the delete sticks", async () => {
-    const { ctx, jwt } = await adminApi();
+    const { ctx, jwt } = await apiAs("demo@b1.church");
     const marker = `issue-999 member post ${Date.now()}`;
     const conversationId = await seedConversation(ctx, jwt, LED_GROUP);
     const seed: Seed = { conversationId, messageIds: [] };
     try {
-      const otherId = await seedMessage(ctx, jwt, conversationId, AMANDA, "Amanda Thomas", marker);
-      const mineId = await seedMessage(ctx, jwt, conversationId, RACHEL, "Rachel Martin", `issue-999 leader post ${Date.now()}`);
+      const otherId = await seedMessage(ctx, jwt, conversationId, marker);
+      const rachel = await apiAs("volunteer@b1.church");
+      const mineId = await seedMessage(rachel.ctx, rachel.jwt, conversationId, `issue-999 leader post ${Date.now()}`);
+      await rachel.ctx.dispose();
       seed.messageIds.push(otherId, mineId);
 
       await openChat(page, LED_GROUP);
@@ -119,12 +119,12 @@ test.describe("Issue 999 — group leaders can delete other members' messages", 
   });
 
   test("plain member gets no action menu on another member's message", async () => {
-    const { ctx, jwt } = await adminApi();
+    const { ctx, jwt } = await apiAs("demo@b1.church");
     const marker = `issue-999 leader post ${Date.now()}`;
     const conversationId = await seedConversation(ctx, jwt, MEMBER_GROUP);
     const seed: Seed = { conversationId, messageIds: [] };
     try {
-      const otherId = await seedMessage(ctx, jwt, conversationId, KEVIN, "Kevin Martin", marker);
+      const otherId = await seedMessage(ctx, jwt, conversationId, marker);
       seed.messageIds.push(otherId);
 
       await openChat(page, MEMBER_GROUP);
