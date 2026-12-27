@@ -127,6 +127,8 @@ const PaymentEntry: React.FC<{
       if (useNew) {
         if (!entryRef.current) throw new Error(Locale.label("registration.payment.cardNotReady"));
         const token = await entryRef.current.tokenize();
+        // A mobile money approval can outlast the pass, so the Api hands back a fresh one with it.
+        if (token.captchaPass) captchaPass.current = token.captchaPass;
         // Gateways read method id from token/id; customerId scopes saved method; paymentMethodId for KF numeric-id path.
         payment = { provider: provider.key, gatewayId: gateway?.id, token: token.id, customerId: token.customerId, paymentMethodId: token.id, type: token.type };
       } else {
