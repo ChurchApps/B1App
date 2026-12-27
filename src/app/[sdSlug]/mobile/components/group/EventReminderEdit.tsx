@@ -44,12 +44,13 @@ export const EventReminderEdit = ({ eventId, hasRegistration }: Props) => {
   const [saved, setSaved] = React.useState(false);
   const [saveFailed, setSaveFailed] = React.useState(false);
   const [textingEnabled, setTextingEnabled] = React.useState(false);
+  const [isWhatsApp, setIsWhatsApp] = React.useState(false);
   const [sending, setSending] = React.useState(false);
   const [sentCount, setSentCount] = React.useState<number | null>(null);
   const [sendFailed, setSendFailed] = React.useState(false);
 
   React.useEffect(() => {
-    ApiHelper.get("/texting/status", "MessagingApi").then((d: { enabled?: boolean }) => setTextingEnabled(!!d?.enabled)).catch(() => setTextingEnabled(false));
+    ApiHelper.get("/texting/status", "MessagingApi").then((d: { enabled?: boolean; channel?: string }) => { setTextingEnabled(!!d?.enabled); setIsWhatsApp(d?.channel === "whatsapp"); }).catch(() => setTextingEnabled(false));
   }, []);
 
   React.useEffect(() => {
@@ -192,12 +193,12 @@ export const EventReminderEdit = ({ eventId, hasRegistration }: Props) => {
               {textingEnabled && (
                 <FormControlLabel
                   control={<Checkbox size="small" checked={channels.includes("sms")} onChange={() => toggleChannel("sms")} data-testid="group-reminder-channel-sms" />}
-                  label={Locale.label("mobile.group.reminders.text")}
+                  label={Locale.label(isWhatsApp ? "mobile.notificationPrefs.channelWhatsApp" : "mobile.group.reminders.text")}
                 />
               )}
             </Box>
             {textingEnabled && channels.includes("sms") && (
-              <Typography sx={{ fontSize: 12, color: tc.textMuted }}>{Locale.label("mobile.group.reminders.textHint")}</Typography>
+              <Typography sx={{ fontSize: 12, color: tc.textMuted }}>{Locale.label(isWhatsApp ? "mobile.group.reminders.whatsAppHint" : "mobile.group.reminders.textHint")}</Typography>
             )}
           </Box>
         </>
