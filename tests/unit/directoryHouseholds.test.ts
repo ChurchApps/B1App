@@ -29,6 +29,20 @@ describe("buildDirectoryHouseholds", () => {
     const names = buildDirectoryHouseholds([john, person("5", "Zed", "Adams"), person("6", "Amy", "Adams"), person("7", "Cher", "")]).map((h) => h.name);
     assert.deepEqual(names, ["Adams, Amy", "Adams, Zed", "Cher", "Smith, John"]);
   });
+  const child = (id: string, first: string, householdOrder?: number) => person(id, first, "Smith", "h1", "Child", { householdOrder });
+  it("lists children in the order the Api gives, not by name", () => {
+    const [h] = buildDirectoryHouseholds([child("a", "Anna", 4), child("c", "Caleb", 3), john, child("l", "Luke", 2), mary]);
+    assert.deepEqual(h.members.map((m) => m.id), ["1", "2", "l", "c", "a"]);
+    assert.deepEqual(h.others, ["Luke", "Caleb", "Anna"]);
+  });
+  it("lists children by name when the Api gives no order", () => {
+    const [h] = buildDirectoryHouseholds([child("l", "Luke"), child("a", "Anna"), john, child("c", "Caleb"), mary]);
+    assert.deepEqual(h.others, ["Anna", "Caleb", "Luke"]);
+  });
+  it("puts a child with no order after the ones that have one", () => {
+    const [h] = buildDirectoryHouseholds([child("a", "Anna"), child("c", "Caleb", 3), john, child("l", "Luke", 2)]);
+    assert.deepEqual(h.others, ["Luke", "Caleb", "Anna"]);
+  });
 });
 
 describe("householdMatches", () => {
