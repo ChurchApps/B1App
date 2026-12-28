@@ -13,6 +13,8 @@ export interface HouseholdAddress { lines: string[]; people: PersonInterface[] }
 
 const ROLE_ORDER: Record<string, number> = { Head: 0, Spouse: 1, Child: 2 };
 const rank = (p: PersonInterface) => ROLE_ORDER[p.householdRole || ""] ?? 3;
+// The Api's place in the family (oldest child first); it doesn't send birth dates to members.
+const order = (p: PersonInterface) => (p as { householdOrder?: number }).householdOrder ?? Number.MAX_SAFE_INTEGER;
 const display = (p: PersonInterface) => p.name?.display || [p.name?.first, p.name?.last].filter(Boolean).join(" ");
 const firstName = (p: PersonInterface) => p.name?.nick || p.name?.first || display(p);
 const lastName = (p: PersonInterface) => (p.name?.last || "").trim();
@@ -27,7 +29,7 @@ export const buildDirectoryHouseholds = (people: PersonInterface[]): DirectoryHo
   });
 
   return Array.from(groups, ([id, group]) => {
-    const members = [...group].sort((a, b) => rank(a) - rank(b) || display(a).localeCompare(display(b)));
+    const members = [...group].sort((a, b) => rank(a) - rank(b) || order(a) - order(b) || display(a).localeCompare(display(b)));
     const couple = members.filter((m) => rank(m) < 2);
     const titled = couple.length > 0 ? couple : members.slice(0, 1);
     const last = lastName(titled[0]);

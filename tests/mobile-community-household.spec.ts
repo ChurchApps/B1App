@@ -29,3 +29,19 @@ test("a server without the household lookup just leaves the section out", async 
   await expect(page.getByText("c@example.com")).toBeVisible();
   await expect(page.getByText("Household Members")).toHaveCount(0);
 });
+
+test("Households lists a family's children in the Api's order, oldest first, not by name", async ({ page }) => {
+  const member = (id: string, first: string, householdRole: string, householdOrder: number) =>
+    ({ id, name: { display: `${first} Smith`, first, last: "Smith" }, householdId: "HOU1", householdRole, householdOrder, membershipStatus: "Member", contactInfo: {} });
+  const family = [member("anna", "Anna", "Child", 4), member("caleb", "Caleb", "Child", 3), member("john", "John", "Head", 0), member("luke", "Luke", "Child", 2), member("mary", "Mary", "Spouse", 1)];
+  await page.route("**/membership/people", (route) => route.fulfill({ json: family }));
+
+  await page.goto("/mobile/community?list=households");
+  const main = page.locator("main");
+  await expect(main.getByText("Smith, John & Mary")).toBeVisible({ timeout: 30000 });
+  await expect(main.getByText("Luke, Caleb, Anna", { exact: true })).toBeVisible();
+
+  await main.getByText("Smith, John & Mary").click();
+  const rows = main.getByTestId(/^household-member-/);
+  await expect(rows).toHaveText([/John Smith/, /Mary Smith/, /Luke Smith/, /Caleb Smith/, /Anna Smith/]);
+});
