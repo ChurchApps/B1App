@@ -488,7 +488,8 @@
         "Card": "Kaart",
         "Cash": "Contant",
         "Check": "Cheque",
-        "In-Kind": "In natura"
+        "In-Kind": "In natura",
+        "Mobile Money": "Mobiel geld"
       },
       "noPaymentMethods": "Geen opgeslagen betaalmethoden.",
       "noRecurring": "Geen terugkerende giften.",
@@ -673,6 +674,7 @@
         "text": "Sms",
         "textHint": "Sms'jes worden verstuurd via de sms-provider van je kerk, alleen naar mensen die sms-herinneringen hebben ingeschakeld.",
         "timeOfDay": "Tijdstip",
+        "whatsAppHint": "Berichten worden verstuurd via het WhatsApp-nummer van je kerk, alleen naar mensen die WhatsApp-berichten hebben ingeschakeld.",
         "when": "Wanneer moeten de herinneringen worden verstuurd?",
         "who": "Wie moet een herinnering krijgen?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In de app",
       "channelPush": "Push",
       "channelSms": "Sms",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Bezorging",
       "discard": "Verwerpen",
       "emailFrequency": "E-mailfrequentie",
@@ -999,7 +1002,9 @@
       "textHelp": "Ontvang herinneringen voor diensten en evenementen per sms op het mobiele nummer in je profiel. Antwoord STOP op een willekeurige sms om je af te melden.",
       "textMessages": "Sms-berichten",
       "timeZone": "Tijdzone",
-      "unlimited": "Geen limiet"
+      "unlimited": "Geen limiet",
+      "whatsAppHelp": "Ontvang herinneringen voor diensten en evenementen via WhatsApp op het mobiele nummer in je profiel. Antwoord STOP op een willekeurig bericht om je af te melden.",
+      "whatsAppMessages": "WhatsApp-berichten"
     },
     "now": "nu",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Weergavenaam",
       "editMemberTitle": "Gezinslid bewerken",
       "emailVisibility": "Zichtbaarheid van e-mailadres",
-      "enterNewEmail": "Voer een nieuw e-mailadres in.",
       "everyoneDesc": "Zichtbaar voor iedereen die de gids kan bekijken.",
       "familyMemberDirectHint": "Nieuwe leden worden aan je gezin toegevoegd wanneer je opslaat.",
       "familyMemberHint": "Nieuwe leden worden samen met je andere profielwijzigingen beoordeeld.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 deelnemer",
       "openEmojiPicker": "Emoji-kiezer openen",
       "send": "Verzenden",
-      "sendMessage": "Bericht verzenden",
       "sendMessageAria": "Bericht verzenden",
       "typeMessage": "Typ je bericht",
       "updateName": "Naam bijwerken"

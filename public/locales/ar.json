@@ -488,7 +488,8 @@
         "Card": "بطاقة",
         "Cash": "نقداً",
         "Check": "شيك",
-        "In-Kind": "تبرع عيني"
+        "In-Kind": "تبرع عيني",
+        "Mobile Money": "الأموال عبر الهاتف المحمول"
       },
       "noPaymentMethods": "لا توجد طرق دفع محفوظة.",
       "noRecurring": "لا توجد عطايا متكررة.",
@@ -673,6 +674,7 @@
         "text": "رسالة نصية",
         "textHint": "تُرسل الرسائل النصية عبر مزوّد الرسائل النصية الخاص بكنيستك، فقط إلى الأشخاص الذين فعّلوا التذكير عبر الرسائل النصية.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "تُرسل الرسائل عبر رقم WhatsApp الخاص بكنيستك، فقط إلى الأشخاص الذين فعّلوا رسائل WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "رسالة نصية",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "التسليم",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "احصل على تذكيرات الخدمة والفعاليات عبر رسالة نصية على رقم الجوال المسجّل في ملفك الشخصي. أرسل STOP ردًا على أي رسالة لإلغاء الاشتراك.",
       "textMessages": "الرسائل النصية",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "احصل على تذكيرات الخدمة والفعاليات عبر WhatsApp على رقم الجوال المسجّل في ملفك الشخصي. أرسل STOP ردًا على أي رسالة لإلغاء الاشتراك.",
+      "whatsAppMessages": "رسائل WhatsApp"
     },
     "now": "الآن",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "تعديل فرد الأسرة",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "ينضم الأفراد الجدد إلى أسرتك عند الحفظ.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "حاضر واحد",
       "openEmojiPicker": "فتح منتقي الرموز التعبيرية",
       "send": "إرسال",
-      "sendMessage": "إرسال رسالة",
       "sendMessageAria": "إرسال رسالة",
       "typeMessage": "اكتب رسالتك",
       "updateName": "تحديث الاسم"

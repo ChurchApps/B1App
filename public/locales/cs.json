@@ -488,7 +488,8 @@
         "Card": "Karta",
         "Cash": "Hotovost",
         "Check": "Šek",
-        "In-Kind": "Věcný dar"
+        "In-Kind": "Věcný dar",
+        "Mobile Money": "Mobilní peníze"
       },
       "noPaymentMethods": "Žádné uložené platební metody.",
       "noRecurring": "Žádné pravidelné dary.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS se odesílají přes poskytovatele SMS vašeho sboru, a to pouze lidem, kteří si zapnuli připomínky přes SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Zprávy se odesílají z WhatsApp čísla vašeho sboru, a to pouze lidem, kteří si zapnuli zprávy WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Doručování",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Dostávejte připomínky služeb a akcí formou SMS na mobilní číslo uvedené ve vašem profilu. Odhlásit se můžete odpovědí STOP na jakoukoli SMS.",
       "textMessages": "SMS zprávy",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Dostávejte připomínky služeb a akcí přes WhatsApp na mobilní číslo uvedené ve vašem profilu. Odhlásit se můžete odpovědí STOP na jakoukoli zprávu.",
+      "whatsAppMessages": "Zprávy WhatsApp"
     },
     "now": "nyní",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Upravit člena rodiny",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Noví členové se po uložení připojí k vaší domácnosti.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 účastník",
       "openEmojiPicker": "Otevřít výběr emoji",
       "send": "Odeslat",
-      "sendMessage": "Odeslat zprávu",
       "sendMessageAria": "Odeslat zprávu",
       "typeMessage": "Napište svou zprávu",
       "updateName": "Aktualizovat jméno"

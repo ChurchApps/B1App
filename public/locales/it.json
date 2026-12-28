@@ -488,7 +488,8 @@
         "Card": "Carta",
         "Cash": "Contanti",
         "Check": "Assegno",
-        "In-Kind": "In natura"
+        "In-Kind": "In natura",
+        "Mobile Money": "Mobile money"
       },
       "noPaymentMethods": "Nessun metodo di pagamento salvato.",
       "noRecurring": "Nessuna donazione ricorrente.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "Gli SMS vengono inviati tramite il fornitore SMS della tua chiesa, solo alle persone che hanno attivato i promemoria via SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "I messaggi vengono inviati dal numero WhatsApp della tua chiesa, solo alle persone che hanno attivato i messaggi WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Recapito",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Ricevi promemoria per servizi ed eventi via SMS al numero di cellulare del tuo profilo. Rispondi STOP a qualsiasi SMS per annullare l'iscrizione.",
       "textMessages": "Messaggi SMS",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Ricevi promemoria per servizi ed eventi su WhatsApp al numero di cellulare del tuo profilo. Rispondi STOP a qualsiasi messaggio per annullare l'iscrizione.",
+      "whatsAppMessages": "Messaggi WhatsApp"
     },
     "now": "ora",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Modifica familiare",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "I nuovi membri entreranno nel tuo nucleo familiare quando salvi.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 partecipante",
       "openEmojiPicker": "Apri selettore emoji",
       "send": "Invia",
-      "sendMessage": "Invia Messaggio",
       "sendMessageAria": "Invia messaggio",
       "typeMessage": "Scrivi il tuo messaggio",
       "updateName": "Aggiorna Nome"

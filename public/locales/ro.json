@@ -488,7 +488,8 @@
         "Card": "Card",
         "Cash": "Numerar",
         "Check": "Cec",
-        "In-Kind": "În natură"
+        "In-Kind": "În natură",
+        "Mobile Money": "Bani mobili"
       },
       "noPaymentMethods": "Nu există metode de plată salvate.",
       "noRecurring": "Nu există donații recurente.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS-urile sunt trimise prin furnizorul de SMS al bisericii și doar celor care au activat mementourile prin SMS.",
         "timeOfDay": "Ora din zi",
+        "whatsAppHint": "Mesajele sunt trimise de la numărul de WhatsApp al bisericii și doar celor care au activat mesajele WhatsApp.",
         "when": "Când să fie trimise mementourile?",
         "who": "Cine să primească mementoul?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "În aplicație",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Livrare",
       "discard": "Renunță",
       "emailFrequency": "Frecvența e-mailurilor",
@@ -999,7 +1002,9 @@
       "textHelp": "Primiți prin SMS mementourile de slujire și de evenimente, la numărul de mobil din profil. Răspundeți STOP la orice SMS pentru a vă dezabona.",
       "textMessages": "Mesaje SMS",
       "timeZone": "Fus orar",
-      "unlimited": "Fără limită"
+      "unlimited": "Fără limită",
+      "whatsAppHelp": "Primiți pe WhatsApp mementourile de slujire și de evenimente, la numărul de mobil din profil. Răspundeți STOP la orice mesaj pentru a vă dezabona.",
+      "whatsAppMessages": "Mesaje WhatsApp"
     },
     "now": "acum",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Numele afișat",
       "editMemberTitle": "Editează membrul familiei",
       "emailVisibility": "Cine vede e-mailul",
-      "enterNewEmail": "Introduceți noua adresă de e-mail.",
       "everyoneDesc": "Vizibil pentru oricine poate vedea lista de membri.",
       "familyMemberDirectHint": "Membrii noi sunt adăugați în familie când salvați.",
       "familyMemberHint": "Membrii noi vor fi verificați împreună cu celelalte modificări ale profilului.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 participant",
       "openEmojiPicker": "Deschide selectorul de emoji",
       "send": "Trimite",
-      "sendMessage": "Trimite mesajul",
       "sendMessageAria": "Trimite mesajul",
       "typeMessage": "Scrieți mesajul",
       "updateName": "Actualizează numele"

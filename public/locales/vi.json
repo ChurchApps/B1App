@@ -488,7 +488,8 @@
         "Card": "Thẻ",
         "Cash": "Tiền mặt",
         "Check": "Séc",
-        "In-Kind": "Hiện vật"
+        "In-Kind": "Hiện vật",
+        "Mobile Money": "Tiền di động"
       },
       "noPaymentMethods": "Chưa có phương thức thanh toán nào được lưu.",
       "noRecurring": "Không có khoản dâng định kỳ nào.",
@@ -673,6 +674,7 @@
         "text": "Tin nhắn",
         "textHint": "Tin nhắn được gửi qua nhà cung cấp dịch vụ nhắn tin của hội thánh bạn, chỉ đến những người đã bật nhắc nhở qua tin nhắn.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Tin nhắn được gửi qua số WhatsApp của hội thánh bạn, chỉ đến những người đã bật tin nhắn WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "Tin nhắn",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Cách gửi",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Nhận nhắc nhở về công tác phục vụ và sự kiện qua tin nhắn đến số điện thoại di động trong hồ sơ của bạn. Trả lời STOP cho bất kỳ tin nhắn nào để hủy đăng ký.",
       "textMessages": "Tin nhắn văn bản",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Nhận nhắc nhở về công tác phục vụ và sự kiện qua WhatsApp đến số điện thoại di động trong hồ sơ của bạn. Trả lời STOP cho bất kỳ tin nhắn nào để hủy đăng ký.",
+      "whatsAppMessages": "Tin nhắn WhatsApp"
     },
     "now": "vừa xong",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Chỉnh sửa thành viên gia đình",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Thành viên mới sẽ được thêm vào gia đình bạn khi bạn lưu.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 người tham dự",
       "openEmojiPicker": "Mở bộ chọn biểu tượng cảm xúc",
       "send": "Gửi",
-      "sendMessage": "Gửi tin nhắn",
       "sendMessageAria": "Gửi tin nhắn",
       "typeMessage": "Nhập tin nhắn của bạn",
       "updateName": "Cập nhật tên"

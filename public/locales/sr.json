@@ -488,7 +488,8 @@
         "Card": "Картица",
         "Cash": "Готовина",
         "Check": "Чек",
-        "In-Kind": "Материјална помоћ"
+        "In-Kind": "Материјална помоћ",
+        "Mobile Money": "Мобилни новац"
       },
       "noPaymentMethods": "Нема сачуваних начина плаћања.",
       "noRecurring": "Нема понављајућих прилога.",
@@ -673,6 +674,7 @@
         "text": "СМС",
         "textHint": "СМС поруке се шаљу преко СМС провајдера ваше цркве, и то само особама које су укључиле СМС подсетнике.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Поруке се шаљу са WhatsApp броја ваше цркве, и то само особама које су укључиле WhatsApp поруке.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "СМС",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Достава",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Примајте подсетнике за службу и догађаје путем СМС-а на број мобилног телефона из вашег профила. Да бисте се одјавили, одговорите STOP на било коју поруку.",
       "textMessages": "СМС поруке",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Примајте подсетнике за службу и догађаје путем WhatsApp-а на број мобилног телефона из вашег профила. Да бисте се одјавили, одговорите STOP на било коју поруку.",
+      "whatsAppMessages": "WhatsApp поруке"
     },
     "now": "сада",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Измени члана породице",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Нови чланови се придружују вашем домаћинству када сачувате.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 присутан",
       "openEmojiPicker": "Отвори бирач емоџија",
       "send": "Пошаљи",
-      "sendMessage": "Пошаљи поруку",
       "sendMessageAria": "Пошаљи поруку",
       "typeMessage": "Откуцајте своју поруку",
       "updateName": "Ажурирај име"

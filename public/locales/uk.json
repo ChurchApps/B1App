@@ -488,7 +488,8 @@
         "Card": "Картка",
         "Cash": "Готівка",
         "Check": "Чек",
-        "In-Kind": "У натуральній формі"
+        "In-Kind": "У натуральній формі",
+        "Mobile Money": "Мобільні гроші"
       },
       "noPaymentMethods": "Немає збережених способів оплати.",
       "noRecurring": "Немає регулярних пожертв.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS надсилаються через SMS-провайдера вашої церкви і лише тим, хто ввімкнув нагадування через SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Повідомлення надсилаються з номера WhatsApp вашої церкви і лише тим, хто ввімкнув повідомлення WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Доставка",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Отримуйте нагадування про служіння та події через SMS на номер мобільного телефону з вашого профілю. Щоб відписатися, надішліть STOP у відповідь на будь-яке повідомлення.",
       "textMessages": "SMS-повідомлення",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Отримуйте нагадування про служіння та події у WhatsApp на номер мобільного телефону з вашого профілю. Щоб відписатися, надішліть STOP у відповідь на будь-яке повідомлення.",
+      "whatsAppMessages": "Повідомлення WhatsApp"
     },
     "now": "зараз",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Редагувати члена родини",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Нових членів буде додано до вашої сім'ї після збереження.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 учасник",
       "openEmojiPicker": "Відкрити вибір емодзі",
       "send": "Надіслати",
-      "sendMessage": "Надіслати повідомлення",
       "sendMessageAria": "Надіслати повідомлення",
       "typeMessage": "Введіть ваше повідомлення",
       "updateName": "Оновити ім'я"

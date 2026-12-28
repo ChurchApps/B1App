@@ -488,7 +488,8 @@
         "Card": "Kartica",
         "Cash": "Gotovina",
         "Check": "Ček",
-        "In-Kind": "V naravi"
+        "In-Kind": "V naravi",
+        "Mobile Money": "Mobilni denar"
       },
       "noPaymentMethods": "Ni shranjenih načinov plačila.",
       "noRecurring": "Ni ponavljajočih se darov.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS-sporočila se pošiljajo prek ponudnika SMS vaše cerkve, in sicer samo osebam, ki so vklopile opomnike po SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Sporočila se pošiljajo s številke WhatsApp vaše cerkve, in sicer samo osebam, ki so vklopile sporočila WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Dostava",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Prejemajte opomnike za službe in dogodke po SMS na mobilno številko v svojem profilu. Za odjavo odgovorite STOP na katero koli sporočilo.",
       "textMessages": "SMS-sporočila",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Prejemajte opomnike za službe in dogodke prek WhatsAppa na mobilno številko v svojem profilu. Za odjavo odgovorite STOP na katero koli sporočilo.",
+      "whatsAppMessages": "Sporočila WhatsApp"
     },
     "now": "zdaj",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Uredi družinskega člana",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Novi člani bodo dodani v vaše gospodinjstvo, ko shranite.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 udeleženec",
       "openEmojiPicker": "Odpri izbirnik emojijev",
       "send": "Pošlji",
-      "sendMessage": "Pošlji sporočilo",
       "sendMessageAria": "Pošlji sporočilo",
       "typeMessage": "Vnesite svoje sporočilo",
       "updateName": "Posodobi ime"

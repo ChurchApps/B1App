@@ -488,7 +488,8 @@
         "Card": "Карта",
         "Cash": "Наличные",
         "Check": "Чек",
-        "In-Kind": "В натуральной форме"
+        "In-Kind": "В натуральной форме",
+        "Mobile Money": "Мобильные деньги"
       },
       "noPaymentMethods": "Нет сохранённых способов оплаты.",
       "noRecurring": "Нет регулярных пожертвований.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS отправляются через SMS-провайдера вашей церкви и только тем, кто включил напоминания по SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Сообщения отправляются с номера WhatsApp вашей церкви и только тем, кто включил сообщения WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Доставка",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Получайте напоминания о служении и мероприятиях по SMS на номер мобильного телефона из вашего профиля. Чтобы отписаться, ответьте STOP на любое сообщение.",
       "textMessages": "SMS-сообщения",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Получайте напоминания о служении и мероприятиях в WhatsApp на номер мобильного телефона из вашего профиля. Чтобы отписаться, ответьте STOP на любое сообщение.",
+      "whatsAppMessages": "Сообщения WhatsApp"
     },
     "now": "сейчас",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Редактировать члена семьи",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Новые члены семьи будут добавлены после сохранения.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 участник",
       "openEmojiPicker": "Открыть выбор эмодзи",
       "send": "Отправить",
-      "sendMessage": "Отправить сообщение",
       "sendMessageAria": "Отправить сообщение",
       "typeMessage": "Введите ваше сообщение",
       "updateName": "Обновить имя"
