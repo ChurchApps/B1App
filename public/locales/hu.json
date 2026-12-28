@@ -488,7 +488,8 @@
         "Card": "Kártya",
         "Cash": "Készpénz",
         "Check": "Csekk",
-        "In-Kind": "Természetbeni"
+        "In-Kind": "Természetbeni",
+        "Mobile Money": "Mobilpénz"
       },
       "noPaymentMethods": "Nincs mentett fizetési mód.",
       "noRecurring": "Nincs rendszeres adomány.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "Az SMS-eket a gyülekezeted SMS-szolgáltatója küldi, kizárólag azoknak, akik bekapcsolták az SMS-emlékeztetőket.",
         "timeOfDay": "Időpont",
+        "whatsAppHint": "Az üzenetek a gyülekezeted WhatsApp-számáról mennek ki, kizárólag azoknak, akik bekapcsolták a WhatsApp-üzeneteket.",
         "when": "Mikor menjenek ki az emlékeztetők?",
         "who": "Kik kapjanak emlékeztetőt?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "Alkalmazáson belül",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Kézbesítés",
       "discard": "Elvetés",
       "emailFrequency": "E-mailek gyakorisága",
@@ -999,7 +1002,9 @@
       "textHelp": "Kapj szolgálati és eseményemlékeztetőket SMS-ben a profilodban megadott mobilszámra. A leiratkozáshoz válaszolj bármelyik üzenetre a STOP szóval.",
       "textMessages": "SMS-üzenetek",
       "timeZone": "Időzóna",
-      "unlimited": "Nincs korlát"
+      "unlimited": "Nincs korlát",
+      "whatsAppHelp": "Kapj szolgálati és eseményemlékeztetőket WhatsAppon a profilodban megadott mobilszámra. A leiratkozáshoz válaszolj bármelyik üzenetre a STOP szóval.",
+      "whatsAppMessages": "WhatsApp-üzenetek"
     },
     "now": "most",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Megjelenített név",
       "editMemberTitle": "Családtag szerkesztése",
       "emailVisibility": "E-mail-cím láthatósága",
-      "enterNewEmail": "Add meg az új e-mail-címet.",
       "everyoneDesc": "Bárki láthatja, aki hozzáfér a címtárhoz.",
       "familyMemberDirectHint": "Az új tagok mentéskor csatlakoznak a háztartásodhoz.",
       "familyMemberHint": "Az új tagokat a többi profilmódosításoddal együtt ellenőrzik.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 résztvevő",
       "openEmojiPicker": "Emoji választó megnyitása",
       "send": "Küldés",
-      "sendMessage": "Üzenet küldése",
       "sendMessageAria": "Üzenet küldése",
       "typeMessage": "Írd be az üzenetet",
       "updateName": "Név frissítése"

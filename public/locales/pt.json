@@ -488,7 +488,8 @@
         "Card": "Cartão",
         "Cash": "Dinheiro",
         "Check": "Cheque",
-        "In-Kind": "Doação de bens"
+        "In-Kind": "Doação de bens",
+        "Mobile Money": "Dinheiro móvel"
       },
       "noPaymentMethods": "Nenhuma forma de pagamento salva.",
       "noRecurring": "Nenhuma doação recorrente.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "Os SMS são enviados pelo provedor de SMS da sua igreja, apenas para as pessoas que ativaram os lembretes por SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "As mensagens são enviadas pelo número de WhatsApp da sua igreja, apenas para as pessoas que ativaram as mensagens do WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Entrega",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Receba lembretes de escalas e eventos por SMS no número de celular do seu perfil. Responda STOP a qualquer mensagem para cancelar.",
       "textMessages": "Mensagens de texto",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Receba lembretes de escalas e eventos por WhatsApp no número de celular do seu perfil. Responda STOP a qualquer mensagem para cancelar.",
+      "whatsAppMessages": "Mensagens do WhatsApp"
     },
     "now": "agora",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Editar familiar",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Novos membros entram na sua família quando você salvar.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 participante",
       "openEmojiPicker": "Abrir seletor de emoji",
       "send": "Enviar",
-      "sendMessage": "Enviar Mensagem",
       "sendMessageAria": "Enviar mensagem",
       "typeMessage": "Digite sua mensagem",
       "updateName": "Atualizar Nome"

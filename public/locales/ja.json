@@ -488,7 +488,8 @@
         "Card": "カード",
         "Cash": "現金",
         "Check": "小切手",
-        "In-Kind": "現物"
+        "In-Kind": "現物",
+        "Mobile Money": "モバイルマネー"
       },
       "noPaymentMethods": "保存された支払い方法はありません。",
       "noRecurring": "定期献金はありません。",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMSは教会のSMSプロバイダー経由で、SMSリマインダーをオンにした人にのみ送信されます。",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "メッセージは教会のWhatsApp番号から、WhatsAppメッセージをオンにした人にのみ送信されます。",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "配信方法",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "奉仕やイベントのリマインダーを、プロフィールの携帯電話番号にSMSで受け取ります。配信を停止するには、いずれかのメッセージに STOP と返信してください。",
       "textMessages": "SMSメッセージ",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "奉仕やイベントのリマインダーを、プロフィールの携帯電話番号にWhatsAppで受け取ります。配信を停止するには、いずれかのメッセージに STOP と返信してください。",
+      "whatsAppMessages": "WhatsAppメッセージ"
     },
     "now": "現在",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "家族メンバーを編集",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "保存すると、新しいメンバーが世帯に追加されます。",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1名参加",
       "openEmojiPicker": "絵文字ピッカーを開く",
       "send": "送信",
-      "sendMessage": "メッセージを送信",
       "sendMessageAria": "メッセージを送信",
       "typeMessage": "メッセージを入力",
       "updateName": "名前を更新"

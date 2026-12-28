@@ -488,7 +488,8 @@
         "Card": "银行卡",
         "Cash": "现金",
         "Check": "支票",
-        "In-Kind": "实物捐赠"
+        "In-Kind": "实物捐赠",
+        "Mobile Money": "移动支付"
       },
       "noPaymentMethods": "没有已保存的付款方式。",
       "noRecurring": "没有定期奉献。",
@@ -673,6 +674,7 @@
         "text": "短信",
         "textHint": "短信通过您教会的短信服务商发送，仅发给已开启短信提醒的人。",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "消息通过您教会的 WhatsApp 号码发送，仅发给已开启 WhatsApp 消息的人。",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "短信",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "发送方式",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "通过短信将服事和活动提醒发送到您个人资料中的手机号码。回复任意短信 STOP 即可退订。",
       "textMessages": "短信消息",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "通过 WhatsApp 将服事和活动提醒发送到您个人资料中的手机号码。回复任意消息 STOP 即可退订。",
+      "whatsAppMessages": "WhatsApp 消息"
     },
     "now": "刚刚",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "编辑家庭成员",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "保存后，新成员将加入您的家庭。",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 位参与者",
       "openEmojiPicker": "打开表情选择器",
       "send": "发送",
-      "sendMessage": "发送消息",
       "sendMessageAria": "发送消息",
       "typeMessage": "输入您的消息",
       "updateName": "更新姓名"

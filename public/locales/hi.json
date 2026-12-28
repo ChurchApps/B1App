@@ -488,7 +488,8 @@
         "Card": "कार्ड",
         "Cash": "नकद",
         "Check": "चेक",
-        "In-Kind": "वस्तु रूप में"
+        "In-Kind": "वस्तु रूप में",
+        "Mobile Money": "मोबाइल मनी"
       },
       "noPaymentMethods": "कोई सहेजी गई भुगतान विधि नहीं।",
       "noRecurring": "कोई आवर्ती दान नहीं।",
@@ -673,6 +674,7 @@
         "text": "एसएमएस",
         "textHint": "एसएमएस आपके चर्च के टेक्स्ट मैसेज प्रदाता के ज़रिए भेजे जाते हैं, केवल उन लोगों को जिन्होंने एसएमएस रिमाइंडर चालू किए हैं।",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "संदेश आपके चर्च के WhatsApp नंबर से भेजे जाते हैं, केवल उन लोगों को जिन्होंने WhatsApp संदेश चालू किए हैं।",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "एसएमएस",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "डिलीवरी",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "अपनी प्रोफ़ाइल में दिए गए मोबाइल नंबर पर सेवा और कार्यक्रम के रिमाइंडर एसएमएस से पाएँ। सदस्यता छोड़ने के लिए किसी भी संदेश का जवाब STOP लिखकर दें।",
       "textMessages": "टेक्स्ट संदेश",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "अपनी प्रोफ़ाइल में दिए गए मोबाइल नंबर पर सेवा और कार्यक्रम के रिमाइंडर WhatsApp से पाएँ। सदस्यता छोड़ने के लिए किसी भी संदेश का जवाब STOP लिखकर दें।",
+      "whatsAppMessages": "WhatsApp संदेश"
     },
     "now": "अभी",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "परिवार के सदस्य को संपादित करें",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "सहेजने पर नए सदस्य आपके परिवार में जुड़ जाएँगे।",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 उपस्थित",
       "openEmojiPicker": "इमोजी पिकर खोलें",
       "send": "भेजें",
-      "sendMessage": "संदेश भेजें",
       "sendMessageAria": "संदेश भेजें",
       "typeMessage": "अपना संदेश लिखें",
       "updateName": "नाम अपडेट करें"

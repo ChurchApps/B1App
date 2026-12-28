@@ -488,7 +488,8 @@
         "Card": "Kort",
         "Cash": "Kontant",
         "Check": "Check",
-        "In-Kind": "Naturaprestation"
+        "In-Kind": "Naturaprestation",
+        "Mobile Money": "Mobilpengar"
       },
       "noPaymentMethods": "Inga sparade betalningsmetoder.",
       "noRecurring": "Inga återkommande gåvor.",
@@ -673,6 +674,7 @@
         "text": "Sms",
         "textHint": "Sms skickas via din församlings sms-leverantör, och bara till personer som har aktiverat sms-påminnelser.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Meddelanden skickas via din församlings WhatsApp-nummer, och bara till personer som har aktiverat WhatsApp-meddelanden.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "Sms",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Leverans",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Få påminnelser om tjänster och evenemang via sms till mobilnumret i din profil. Svara STOP på valfritt sms för att avsluta.",
       "textMessages": "Sms-meddelanden",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Få påminnelser om tjänster och evenemang via WhatsApp till mobilnumret i din profil. Svara STOP på valfritt meddelande för att avsluta.",
+      "whatsAppMessages": "WhatsApp-meddelanden"
     },
     "now": "nu",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Redigera familjemedlem",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Nya medlemmar läggs till i ditt hushåll när du sparar.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 deltagare",
       "openEmojiPicker": "Öppna emoji-väljare",
       "send": "Skicka",
-      "sendMessage": "Skicka meddelande",
       "sendMessageAria": "Skicka meddelande",
       "typeMessage": "Skriv ditt meddelande",
       "updateName": "Uppdatera namn"

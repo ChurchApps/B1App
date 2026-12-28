@@ -488,7 +488,8 @@
         "Card": "Card",
         "Cash": "Pera",
         "Check": "Tseke",
-        "In-Kind": "Sa Anyong Gamit"
+        "In-Kind": "Sa Anyong Gamit",
+        "Mobile Money": "Mobile Money"
       },
       "noPaymentMethods": "Walang naka-save na paraan ng pagbabayad.",
       "noRecurring": "Walang paulit-ulit na kaloob.",
@@ -673,6 +674,7 @@
         "text": "Text",
         "textHint": "Ipinapadala ang mga text sa pamamagitan ng texting provider ng iyong simbahan, sa mga taong nag-on lang ng mga paalala sa text.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Ipinapadala ang mga mensahe sa pamamagitan ng WhatsApp number ng iyong simbahan, sa mga taong nag-on lang ng mga mensahe sa WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "Text",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Paghahatid",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Makatanggap ng mga paalala sa paglilingkod at mga event sa pamamagitan ng text sa mobile number na nasa iyong profile. Mag-reply ng STOP sa anumang text para mag-opt out.",
       "textMessages": "Mga text message",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Makatanggap ng mga paalala sa paglilingkod at mga event sa WhatsApp sa mobile number na nasa iyong profile. Mag-reply ng STOP sa anumang mensahe para mag-opt out.",
+      "whatsAppMessages": "Mga mensahe sa WhatsApp"
     },
     "now": "ngayon",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "I-edit ang miyembro ng pamilya",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Sasali sa iyong sambahayan ang mga bagong miyembro kapag nag-save ka.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 attendee",
       "openEmojiPicker": "Buksan ang emoji picker",
       "send": "Ipadala",
-      "sendMessage": "Magpadala ng Mensahe",
       "sendMessageAria": "Magpadala ng mensahe",
       "typeMessage": "I-type ang iyong mensahe",
       "updateName": "I-update ang Pangalan"

@@ -488,7 +488,8 @@
         "Card": "Kortti",
         "Cash": "Käteinen",
         "Check": "Shekki",
-        "In-Kind": "Luontoissuoritus"
+        "In-Kind": "Luontoissuoritus",
+        "Mobile Money": "Mobiiliraha"
       },
       "noPaymentMethods": "Ei tallennettuja maksutapoja.",
       "noRecurring": "Ei toistuvia lahjoituksia.",
@@ -673,6 +674,7 @@
         "text": "Tekstiviesti",
         "textHint": "Tekstiviestit lähetetään seurakuntasi tekstiviestipalvelun kautta vain niille, jotka ovat ottaneet tekstiviestimuistutukset käyttöön.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Viestit lähetetään seurakuntasi WhatsApp-numerosta vain niille, jotka ovat ottaneet WhatsApp-viestit käyttöön.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "Tekstiviesti",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Toimitus",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Saat palvelu- ja tapahtumamuistutukset tekstiviestinä profiilisi matkapuhelinnumeroon. Peru tilaus vastaamalla mihin tahansa viestiin STOP.",
       "textMessages": "Tekstiviestit",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Saat palvelu- ja tapahtumamuistutukset WhatsAppissa profiilisi matkapuhelinnumeroon. Peru tilaus vastaamalla mihin tahansa viestiin STOP.",
+      "whatsAppMessages": "WhatsApp-viestit"
     },
     "now": "nyt",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Muokkaa perheenjäsentä",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Uudet jäsenet liitetään kotitalouteesi, kun tallennat.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 osallistuja",
       "openEmojiPicker": "Avaa emojivalitsin",
       "send": "Lähetä",
-      "sendMessage": "Lähetä viesti",
       "sendMessageAria": "Lähetä viesti",
       "typeMessage": "Kirjoita viestisi",
       "updateName": "Päivitä nimi"

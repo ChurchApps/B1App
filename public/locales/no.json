@@ -488,7 +488,8 @@
         "Card": "Kort",
         "Cash": "Kontanter",
         "Check": "Sjekk",
-        "In-Kind": "Naturalytelse"
+        "In-Kind": "Naturalytelse",
+        "Mobile Money": "Mobilpenger"
       },
       "noPaymentMethods": "Ingen lagrede betalingsmåter.",
       "noRecurring": "Ingen faste gaver.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS sendes via menighetens SMS-leverandør, og bare til personer som har slått på SMS-påminnelser.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Meldinger sendes via menighetens WhatsApp-nummer, og bare til personer som har slått på WhatsApp-meldinger.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Levering",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Få påminnelser om tjeneste og arrangementer på SMS til mobilnummeret i profilen din. Svar STOP på en hvilken som helst SMS for å melde deg av.",
       "textMessages": "SMS-meldinger",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Få påminnelser om tjeneste og arrangementer på WhatsApp til mobilnummeret i profilen din. Svar STOP på en hvilken som helst melding for å melde deg av.",
+      "whatsAppMessages": "WhatsApp-meldinger"
     },
     "now": "nå",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Rediger familiemedlem",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Nye medlemmer legges til i husstanden din når du lagrer.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 deltaker",
       "openEmojiPicker": "Åpne emojivelger",
       "send": "Send",
-      "sendMessage": "Send melding",
       "sendMessageAria": "Send melding",
       "typeMessage": "Skriv meldingen din",
       "updateName": "Oppdater navn"

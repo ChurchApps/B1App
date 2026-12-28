@@ -488,7 +488,8 @@
         "Card": "Karta",
         "Cash": "Gotówka",
         "Check": "Czek",
-        "In-Kind": "Darowizna rzeczowa"
+        "In-Kind": "Darowizna rzeczowa",
+        "Mobile Money": "Pieniądze mobilne"
       },
       "noPaymentMethods": "Brak zapisanych metod płatności.",
       "noRecurring": "Brak darowizn cyklicznych.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS-y są wysyłane przez dostawcę SMS Twojego kościoła, wyłącznie do osób, które włączyły przypomnienia SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Wiadomości są wysyłane z numeru WhatsApp Twojego kościoła, wyłącznie do osób, które włączyły wiadomości WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Dostarczanie",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Otrzymuj przypomnienia o służbie i wydarzeniach SMS-em na numer komórkowy podany w Twoim profilu. Aby zrezygnować, odpowiedz STOP na dowolną wiadomość.",
       "textMessages": "Wiadomości SMS",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Otrzymuj przypomnienia o służbie i wydarzeniach przez WhatsApp na numer komórkowy podany w Twoim profilu. Aby zrezygnować, odpowiedz STOP na dowolną wiadomość.",
+      "whatsAppMessages": "Wiadomości WhatsApp"
     },
     "now": "teraz",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Edytuj członka rodziny",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Nowi członkowie zostaną dodani do Twojego gospodarstwa domowego po zapisaniu.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 uczestnik",
       "openEmojiPicker": "Otwórz wybór emoji",
       "send": "Wyślij",
-      "sendMessage": "Wyślij wiadomość",
       "sendMessageAria": "Wyślij wiadomość",
       "typeMessage": "Wpisz swoją wiadomość",
       "updateName": "Aktualizuj imię"
