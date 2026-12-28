@@ -488,7 +488,8 @@
         "Card": "Kart",
         "Cash": "Nakit",
         "Check": "Çek",
-        "In-Kind": "Ayni"
+        "In-Kind": "Ayni",
+        "Mobile Money": "Mobil Para"
       },
       "noPaymentMethods": "Kayıtlı ödeme yöntemi yok.",
       "noRecurring": "Düzenli bağış yok.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS'ler kilisenizin SMS sağlayıcısı aracılığıyla, yalnızca SMS hatırlatmalarını açmış kişilere gönderilir.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Mesajlar kilisenizin WhatsApp numarası üzerinden, yalnızca WhatsApp mesajlarını açmış kişilere gönderilir.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Teslimat",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Hizmet ve etkinlik hatırlatmalarını profilinizdeki cep telefonu numarasına SMS ile alın. Aboneliği iptal etmek için herhangi bir mesaja STOP yazarak yanıt verin.",
       "textMessages": "SMS mesajları",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Hizmet ve etkinlik hatırlatmalarını profilinizdeki cep telefonu numarasına WhatsApp ile alın. Aboneliği iptal etmek için herhangi bir mesaja STOP yazarak yanıt verin.",
+      "whatsAppMessages": "WhatsApp mesajları"
     },
     "now": "şimdi",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Aile üyesini düzenle",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Kaydettiğinizde yeni üyeler hanenize katılır.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 katılımcı",
       "openEmojiPicker": "Emoji seçiciyi aç",
       "send": "Gönder",
-      "sendMessage": "Mesaj Gönder",
       "sendMessageAria": "Mesaj gönder",
       "typeMessage": "Mesajınızı yazın",
       "updateName": "İsmi Güncelle"

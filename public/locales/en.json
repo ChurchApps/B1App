@@ -1071,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Edit family member",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "New members join your household when you save.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1713,7 +1712,6 @@
       "oneAttendee": "1 attendee",
       "openEmojiPicker": "Open emoji picker",
       "send": "Send",
-      "sendMessage": "Send Message",
       "sendMessageAria": "Send message",
       "typeMessage": "Type your message",
       "updateName": "Update Name"

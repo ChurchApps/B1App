@@ -488,7 +488,8 @@
         "Card": "Kortelė",
         "Cash": "Grynieji",
         "Check": "Čekis",
-        "In-Kind": "Auka natūra"
+        "In-Kind": "Auka natūra",
+        "Mobile Money": "Mobilieji pinigai"
       },
       "noPaymentMethods": "Nėra išsaugotų mokėjimo būdų.",
       "noRecurring": "Nėra periodinių aukų.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS žinutės siunčiamos per jūsų bažnyčios SMS paslaugų teikėją tik tiems, kurie įjungė SMS priminimus.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Žinutės siunčiamos iš jūsų bažnyčios „WhatsApp“ numerio tik tiems, kurie įjungė „WhatsApp“ žinutes.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Pristatymas",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Gaukite tarnavimo ir renginių priminimus SMS žinute jūsų profilyje nurodytu mobiliojo telefono numeriu. Norėdami atsisakyti, atsakykite STOP į bet kurią žinutę.",
       "textMessages": "SMS žinutės",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Gaukite tarnavimo ir renginių priminimus per „WhatsApp“ jūsų profilyje nurodytu mobiliojo telefono numeriu. Norėdami atsisakyti, atsakykite STOP į bet kurią žinutę.",
+      "whatsAppMessages": "„WhatsApp“ žinutės"
     },
     "now": "dabar",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Redaguoti šeimos narį",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Išsaugojus nauji nariai bus įtraukti į jūsų šeimą.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 dalyvis",
       "openEmojiPicker": "Atidaryti jaustukų rinkiklį",
       "send": "Siųsti",
-      "sendMessage": "Siųsti žinutę",
       "sendMessageAria": "Siųsti žinutę",
       "typeMessage": "Rašykite žinutę",
       "updateName": "Atnaujinti vardą"

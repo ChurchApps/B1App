@@ -488,7 +488,8 @@
         "Card": "Karte",
         "Cash": "Bar",
         "Check": "Scheck",
-        "In-Kind": "Sachspende"
+        "In-Kind": "Sachspende",
+        "Mobile Money": "Mobile Money"
       },
       "noPaymentMethods": "Keine gespeicherten Zahlungsmethoden.",
       "noRecurring": "Keine wiederkehrenden Spenden.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS werden über den SMS-Anbieter deiner Gemeinde verschickt – nur an Personen, die SMS-Erinnerungen aktiviert haben.",
         "timeOfDay": "Tageszeit",
+        "whatsAppHint": "Nachrichten werden über die WhatsApp-Nummer deiner Gemeinde verschickt – nur an Personen, die WhatsApp-Nachrichten aktiviert haben.",
         "when": "Wann sollten Erinnerungen verschickt werden?",
         "who": "Wer sollte daran erinnert werden?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push-Benachrichtigung",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Zustellung",
       "discard": "Verwerfen",
       "emailFrequency": "Häufigkeit der E-Mails",
@@ -999,7 +1002,9 @@
       "textHelp": "Erhalte Erinnerungen an Dienste und Veranstaltungen per SMS an die Handynummer in deinem Profil. Antworte auf eine beliebige SMS mit STOP, um dich abzumelden.",
       "textMessages": "SMS-Nachrichten",
       "timeZone": "Zeitzone",
-      "unlimited": "Kein Limit"
+      "unlimited": "Kein Limit",
+      "whatsAppHelp": "Erhalte Erinnerungen an Dienste und Veranstaltungen per WhatsApp an die Handynummer in deinem Profil. Antworte auf eine beliebige Nachricht mit STOP, um dich abzumelden.",
+      "whatsAppMessages": "WhatsApp-Nachrichten"
     },
     "now": "jetzt",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Anzeigename",
       "editMemberTitle": "Familienmitglied bearbeiten",
       "emailVisibility": "Sichtbarkeit der E-Mail",
-      "enterNewEmail": "Geben Sie eine neue E-Mail-Adresse ein.",
       "everyoneDesc": "Sichtbar für alle, die das Verzeichnis einsehen können.",
       "familyMemberDirectHint": "Neue Mitglieder werden beim Speichern Ihrem Haushalt hinzugefügt.",
       "familyMemberHint": "Neue Mitglieder werden zusammen mit Ihren anderen Profiländerungen geprüft.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 Teilnehmer",
       "openEmojiPicker": "Emoji-Auswahl öffnen",
       "send": "Senden",
-      "sendMessage": "Nachricht senden",
       "sendMessageAria": "Nachricht senden",
       "typeMessage": "Geben Sie Ihre Nachricht ein",
       "updateName": "Namen aktualisieren"

@@ -488,7 +488,8 @@
         "Card": "Kort",
         "Cash": "Kontant",
         "Check": "Check",
-        "In-Kind": "Naturalier"
+        "In-Kind": "Naturalier",
+        "Mobile Money": "Mobilpenge"
       },
       "noPaymentMethods": "Ingen gemte betalingsmetoder.",
       "noRecurring": "Ingen faste bidrag.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS'er sendes via din kirkes SMS-udbyder og kun til personer, der har slået SMS-påmindelser til.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Beskeder sendes via din kirkes WhatsApp-nummer og kun til personer, der har slået WhatsApp-beskeder til.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Levering",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Få påmindelser om tjenester og arrangementer via SMS på mobilnummeret i din profil. Svar STOP på en hvilken som helst SMS for at framelde dig.",
       "textMessages": "SMS-beskeder",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Få påmindelser om tjenester og arrangementer på WhatsApp på mobilnummeret i din profil. Svar STOP på en hvilken som helst besked for at framelde dig.",
+      "whatsAppMessages": "WhatsApp-beskeder"
     },
     "now": "nu",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Rediger familiemedlem",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Nye medlemmer føjes til din husstand, når du gemmer.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 deltager",
       "openEmojiPicker": "Åbn emoji-vælger",
       "send": "Send",
-      "sendMessage": "Send besked",
       "sendMessageAria": "Send besked",
       "typeMessage": "Skriv din besked",
       "updateName": "Opdater navn"

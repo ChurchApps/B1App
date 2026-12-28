@@ -488,7 +488,8 @@
         "Card": "Kartu",
         "Cash": "Tunai",
         "Check": "Cek",
-        "In-Kind": "Dalam Bentuk Barang"
+        "In-Kind": "Dalam Bentuk Barang",
+        "Mobile Money": "Uang Seluler"
       },
       "noPaymentMethods": "Tidak ada metode pembayaran tersimpan.",
       "noRecurring": "Tidak ada persembahan berulang.",
@@ -673,6 +674,7 @@
         "text": "SMS",
         "textHint": "SMS dikirim melalui penyedia SMS gereja Anda, hanya kepada orang yang mengaktifkan pengingat SMS.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "Pesan dikirim melalui nomor WhatsApp gereja Anda, hanya kepada orang yang mengaktifkan pesan WhatsApp.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "SMS",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Pengiriman",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "Dapatkan pengingat pelayanan dan acara melalui SMS ke nomor ponsel di profil Anda. Balas STOP ke SMS mana pun untuk berhenti berlangganan.",
       "textMessages": "Pesan teks",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "Dapatkan pengingat pelayanan dan acara melalui WhatsApp ke nomor ponsel di profil Anda. Balas STOP ke pesan mana pun untuk berhenti berlangganan.",
+      "whatsAppMessages": "Pesan WhatsApp"
     },
     "now": "sekarang",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Ubah anggota keluarga",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Anggota baru akan bergabung dengan rumah tangga Anda saat Anda menyimpan.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1 peserta",
       "openEmojiPicker": "Buka pemilih emoji",
       "send": "Kirim",
-      "sendMessage": "Kirim Pesan",
       "sendMessageAria": "Kirim pesan",
       "typeMessage": "Ketik pesan Anda",
       "updateName": "Perbarui Nama"

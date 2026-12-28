@@ -912,6 +912,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "Umlayeto",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "Kulethwa",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -993,7 +994,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "Hlela lilunga lemndeni",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "Emalunga lamasha ajoyina umndeni wakho nawugcina.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1582,7 +1582,6 @@
       "oneAttendee": "1 lokhona",
       "openEmojiPicker": "Vula sikhetsi se-emoji",
       "send": "Tfumela",
-      "sendMessage": "Tfumela Umlayeto",
       "sendMessageAria": "Tfumela umlayeto",
       "typeMessage": "Bhala umlayeto wakho",
       "updateName": "Buyeketa Libito"

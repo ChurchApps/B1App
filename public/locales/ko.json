@@ -488,7 +488,8 @@
         "Card": "카드",
         "Cash": "현금",
         "Check": "수표",
-        "In-Kind": "현물"
+        "In-Kind": "현물",
+        "Mobile Money": "모바일 머니"
       },
       "noPaymentMethods": "저장된 결제 수단이 없습니다.",
       "noRecurring": "정기 헌금이 없습니다.",
@@ -673,6 +674,7 @@
         "text": "문자",
         "textHint": "문자는 교회의 문자 서비스 제공업체를 통해 문자 알림을 켠 사람에게만 발송됩니다.",
         "timeOfDay": "Time of Day",
+        "whatsAppHint": "메시지는 교회의 WhatsApp 번호를 통해 WhatsApp 메시지를 켠 사람에게만 발송됩니다.",
         "when": "When should reminders go out?",
         "who": "Who should be reminded?"
       },
@@ -973,6 +975,7 @@
       "channelInApp": "In-App",
       "channelPush": "Push",
       "channelSms": "문자",
+      "channelWhatsApp": "WhatsApp",
       "delivery": "수신 방법",
       "discard": "Discard",
       "emailFrequency": "Email frequency",
@@ -999,7 +1002,9 @@
       "textHelp": "프로필에 등록된 휴대폰 번호로 봉사 및 행사 알림을 문자로 받으세요. 수신을 거부하려면 아무 문자에나 STOP이라고 답장하세요.",
       "textMessages": "문자 메시지",
       "timeZone": "Time zone",
-      "unlimited": "No limit"
+      "unlimited": "No limit",
+      "whatsAppHelp": "프로필에 등록된 휴대폰 번호로 봉사 및 행사 알림을 WhatsApp으로 받으세요. 수신을 거부하려면 아무 메시지에나 STOP이라고 답장하세요.",
+      "whatsAppMessages": "WhatsApp 메시지"
     },
     "now": "지금",
     "plans": {
@@ -1066,7 +1071,6 @@
       "displayName": "Display Name",
       "editMemberTitle": "가족 구성원 편집",
       "emailVisibility": "Email Visibility",
-      "enterNewEmail": "Enter a new email address.",
       "everyoneDesc": "Visible to anyone who can view the directory.",
       "familyMemberDirectHint": "저장하면 새 구성원이 가구에 추가됩니다.",
       "familyMemberHint": "New members will be reviewed along with your other profile changes.",
@@ -1708,7 +1712,6 @@
       "oneAttendee": "1명 참석",
       "openEmojiPicker": "이모지 선택기 열기",
       "send": "보내기",
-      "sendMessage": "메시지 보내기",
       "sendMessageAria": "메시지 보내기",
       "typeMessage": "메시지를 입력하세요",
       "updateName": "이름 업데이트"
