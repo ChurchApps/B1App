@@ -184,15 +184,11 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
     enabled: !!groupId
   });
 
-  const { data: groupPlans = [] } = useGroupPlans(groupId);
-
   const { data: myJoinRequests = [], refetch: refetchMyRequests, isFetched: requestsSettled } = useQuery<GroupJoinRequestInterface[]>({
     queryKey: ["my-join-requests"],
     queryFn: () => apiGetList("/groupjoinrequests/my", "MembershipApi"),
     enabled: !!UserHelper.user?.id
   });
-
-  const hasPlans = (groupPlans?.length || 0) > 0;
 
   const group: GroupWithExtras | null | undefined = groupLoading || groupFailed ? undefined : (groupData ?? null);
 
@@ -223,6 +219,8 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
   const isOutsider = !isMember && !canManageGroup;
 
   const { data: resources } = useGroupResources(group && !isOutsider ? groupId || "" : "");
+  const { data: groupPlans = [] } = useGroupPlans(isOutsider ? undefined : groupId);
+  const hasPlans = groupPlans.length > 0;
 
   const showMeetings = isMember || canTakeAttendance;
   const { data: sessions = [] } = useQuery<MeetingSession[]>({
