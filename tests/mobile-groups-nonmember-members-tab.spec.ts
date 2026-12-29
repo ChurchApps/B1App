@@ -33,6 +33,8 @@ test.describe("Issue 1117 — group page for a logged-in non-member", () => {
 
   test("signed-in non-member lands on the join step instead of a members spinner", async ({ page }) => {
     await loginAs(page, "volunteer@b1.church");
+    const refused: string[] = [];
+    page.on("response", (r) => { if (r.status() === 403) refused.push(new URL(r.url()).pathname); });
 
     await page.goto(`/mobile/groups/${NON_MEMBER_GROUP_ID}`, { timeout: 60000 });
 
@@ -42,5 +44,9 @@ test.describe("Issue 1117 — group page for a logged-in non-member", () => {
     await expect(page.getByTestId("group-outsider-view")).toBeVisible({ timeout: 15000 });
     await expect(page.locator(ROSTER_PLACEHOLDER)).toHaveCount(0);
     await expect(page.getByTestId("join-group-button")).toBeVisible({ timeout: 15000 });
+
+    // Members-only parts such as the serving plans must not be asked for at all.
+    await page.waitForLoadState("networkidle");
+    expect(refused).toEqual([]);
   });
 });
