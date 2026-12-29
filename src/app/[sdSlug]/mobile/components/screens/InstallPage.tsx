@@ -159,7 +159,7 @@ const InstallContent = ({ config }: Props) => {
           <Muted>{Locale.label("mobile.install.iosSubtitle")}</Muted>
           <Steps steps={[
             { title: Locale.label("mobile.install.iosStep1Title"), body: withKbd(Locale.label("mobile.install.iosStep1Body")) },
-            { title: withKbd(Locale.label("mobile.install.iosStep2Title")), body: Locale.label("mobile.install.iosStep2Body") },
+            { title: withKbd(Locale.label("mobile.install.iosStep2Title")), body: withKbd(Locale.label("mobile.install.iosStep2Body")) },
             { title: Locale.label("mobile.install.iosStep3Title"), body: withKbd(Locale.label("mobile.install.iosStep3Body")) }
           ]} />
           <Muted sx={{ mt: "10px" }}>{Locale.label("mobile.install.iosNote")}</Muted>
