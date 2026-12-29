@@ -23,16 +23,19 @@ test.describe("Issue 1003 - fragment links scroll to their target", () => {
   });
 
   test("re-scrolls to the target when hydration loses the native jump", async ({ page }) => {
-    // Delay the locale fetch so client init finishes well after load, then wipe the scroll
-    // position the way a late client render does in production.
+    // Hold the labels, which hydration waits for, until the scroll position is wiped the way a late
+    // client render does in production.
+    let release = () => { };
+    const held = new Promise<void>((resolve) => { release = resolve; });
     await page.route("**/locales/**", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await held;
       await route.continue();
     });
-    await page.goto(`/#${ANCHOR_ID}`);
+    await page.goto(`/#${ANCHOR_ID}`, { waitUntil: "domcontentloaded" });
     await expect(page.locator(`#${ANCHOR_ID}`)).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    release();
 
     await expectTargetInView(page);
   });
