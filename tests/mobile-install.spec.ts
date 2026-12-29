@@ -17,6 +17,19 @@ test.describe("Mobile install page", () => {
     await expect(page.locator("body")).not.toContainText("mobile.install.");
   });
 
+  test.describe("on an iPhone", () => {
+    test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1" });
+
+    // Safari's default layout keeps Share inside the menu by the web address; the other layouts show it in the toolbar.
+    test("the steps cover Share in the toolbar and in the menu", async ({ page }) => {
+      await page.goto("/mobile/install");
+      await expect(page.getByText("the square with the upward arrow")).toBeVisible({ timeout: 30000 });
+      await expect(page.getByText("menu button next to the web address")).toBeVisible();
+      await expect(page.getByText("View More")).toBeVisible();
+      await expect(page.locator("main")).not.toContainText(/[[\]]|mobile\.install\./);
+    });
+  });
+
   test.describe("in Dutch", () => {
     test.use({ locale: "nl-NL" });
 
