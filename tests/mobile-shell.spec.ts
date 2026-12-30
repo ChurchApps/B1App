@@ -702,11 +702,13 @@ test.describe("Mobile app JavaScript", () => {
 
   const html = (page: Page) => page.locator("html");
 
-  // Scripts run after hydration, so wait for the page to settle before saying one did not run.
+  // The church's scripts run when the page hydrates, just before the dashboard asks the Api for sermons.
+  // Wait for that request before saying one did not run.
   const openApp = async (page: Page) => {
+    const hydrated = page.waitForRequest(/\/content\/sermons\/public\//, { timeout: 30000 });
     await page.goto("/mobile/dashboard");
     await expect(page.locator(".mobileAppRoot").first()).toBeVisible({ timeout: 30000 });
-    await page.waitForLoadState("networkidle");
+    await hydrated;
   };
 
   test("until App JavaScript is saved, the website's Custom HTML keeps running in the app", async ({ page }) => {
