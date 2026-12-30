@@ -133,8 +133,12 @@ export const MobileLoginScreen = ({ config }: Props) => {
     return () => clearTimeout(t);
   }, [resendCooldown]);
 
-  const hydrateFromLoginResponse = (resp: LoginResponseInterface) =>
-    hydrateUserSession(resp, context, { sdSlug, churchId, writeCookies: true, queryClient });
+  const hydrateFromLoginResponse = async (resp: LoginResponseInterface) => {
+    await hydrateUserSession(resp, context, { sdSlug, churchId, writeCookies: true, queryClient });
+    const signedInChurchId = UserHelper.currentUserChurch?.church?.id;
+    // Records the login, as the website's login page does.
+    if (signedInChurchId) ApiHelper.patch(`/userChurch/${UserHelper.user.id}`, { churchId: signedInChurchId, appName: "B1" }, "MembershipApi").catch(() => { /* never holds up the login */ });
+  };
 
   const prefillRegisterFromMatch = async (emailToCheck: string) => {
     if (!emailToCheck || !EMAIL_REGEX.test(emailToCheck)) return;
