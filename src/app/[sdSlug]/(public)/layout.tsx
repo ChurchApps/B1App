@@ -11,6 +11,7 @@ import { PwaRegister } from "../mobile/PwaRegister";
 import { loadChurchAppearance } from "../mobile/loadChurchAppearance";
 import { SiteWidgets } from "@/components/SiteWidgets";
 import { SkipLink } from "@/components/SkipLink";
+import { FramedLinkGuard } from "@/components/FramedLinkGuard";
 import { ChurchAnalytics } from "@/components/ChurchAnalytics";
 import { DocumentLanguage } from "@/components/DocumentLanguage";
 import { ChurchDateLocale } from "@/components/ChurchDateLocale";
@@ -81,6 +82,7 @@ export default async function PublicLayout({
       <link rel="preload" href="/apphelper/locales/en.json" as="fetch" crossOrigin="anonymous" />
       <DocumentLanguage lang={region} />
       <PwaRegister />
+      <FramedLinkGuard />
       <ChurchDateLocale region={region}><ClientLayout primaryColor={primaryColor}>{children}</ClientLayout></ChurchDateLocale>
     </>
   );
