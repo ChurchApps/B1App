@@ -185,7 +185,8 @@ const CardSheet = ({ task, onClose }: { task: TaskInterface; onClose: () => void
 const TaskSheet = ({ task: initial, onClose }: { task: TaskInterface; onClose: () => void }) => {
   const queryClient = useQueryClient();
   const [task, setTask] = useState<TaskInterface>(initial);
-  const contactItems = useContactItems(task);
+  const forChild = getActFor(useContext(UserContext)?.userChurch).some((c) => task.assignedToType === "person" && task.assignedToId === c.id);
+  const contactItems = useContactItems(task, !forChild);
   return (
     <Sheet open onClose={onClose} title={task.title}>
       <KeyValues items={[
@@ -195,7 +196,7 @@ const TaskSheet = ({ task: initial, onClose }: { task: TaskInterface; onClose: (
         ...contactItems,
         { label: Locale.label("mobile.card.created"), value: task.dateCreated ? DateHelper.prettyDateTime(new Date(task.dateCreated)) : undefined }
       ]} />
-      <NotesBlock task={task} onCreated={(conversationId) => { setTask((t) => ({ ...t, conversationId })); invalidateMyTasks(queryClient); }} />
+      {!forChild && <NotesBlock task={task} onCreated={(conversationId) => { setTask((t) => ({ ...t, conversationId })); invalidateMyTasks(queryClient); }} />}
     </Sheet>
   );
 };

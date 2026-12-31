@@ -8,6 +8,8 @@ test.describe.serial("Mobile plans for a child", () => {
   let demo: ApiHandle;
   let planId = "";
   let cardId = "";
+  let task: { id: string } | undefined;
+  const taskTitle = `Child Task ${Date.now()}`;
   const planName = `Child Plan ${Date.now()}`;
   const childList = async (path: string) => (await (await apiCall(demo, "get", doingUrl(`/${path}/my?personId=${ALEX}`))).json()) as { id: string; status?: string }[];
 
@@ -19,12 +21,14 @@ test.describe.serial("Mobile plans for a child", () => {
     const card = await (await apiCall(demo, "post", doingUrl("/tasks/addToWorkflow"), { workflowId: "WFL00000002", stepId: "WFS00000005", associatedWith: { type: "person", id: "PER00000027", label: "Michael Davis" } })).json();
     cardId = card.id;
     await apiCall(demo, "post", doingUrl(`/tasks/${cardId}/reassign`), { assignedToType: "person", assignedToId: ALEX, assignedToLabel: "Alex" });
+    [task] = await (await apiCall(demo, "post", doingUrl("/tasks"), [{ title: taskTitle, status: "Open", assignedToType: "person", assignedToId: ALEX, assignedToLabel: "Alex", createdByType: "person", createdById: "PER00000027", createdByLabel: "Michael Davis" }])).json();
   });
 
   test.afterAll(async () => {
     for (const b of await childList("blockoutDates")) await apiCall(demo, "delete", doingUrl("/blockoutDates/" + b.id));
     if (planId) await apiCall(demo, "delete", doingUrl("/plans/" + planId));
     if (cardId) await apiCall(demo, "post", doingUrl(`/tasks/${cardId}/remove`), {});
+    if (task) await apiCall(demo, "post", doingUrl("/tasks"), [{ ...task, status: "Closed" }]);
     await demo?.request.dispose();
   });
 
@@ -65,6 +69,7 @@ test.describe.serial("Mobile plans for a child", () => {
   test("the child's card can be completed but not snoozed or annotated", async ({ page }) => {
     await page.goto("/mobile/myTasks");
     const section = page.getByRole("region", { name: "For Alex" });
+    await expect(section.getByTestId("task-row-task")).toContainText(taskTitle, { timeout: 30000 });
     await section.getByTestId("task-row-card").first().click({ timeout: 30000 });
     const sheet = page.getByRole("dialog");
     await expect(sheet.getByRole("button", { name: "Complete" })).toBeVisible();
