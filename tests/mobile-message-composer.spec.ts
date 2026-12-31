@@ -1,7 +1,10 @@
 import { test, expect, devices, type Locator, type Page } from "@playwright/test";
+import { fileURLToPath } from "url";
 
 // Adult Bible Class: demo@b1.church is a member, and its group chat is open to members.
 const GROUP_ID = "GRP00000004";
+// demo@b1.church leads this one, so its chat has a Leader notes feed.
+const LED_GROUP_ID = "GRP00000023";
 
 const { defaultBrowserType: _browser, ...iPhone } = devices["iPhone 13"];
 
@@ -257,5 +260,132 @@ test.describe("Message formatting with a keyboard", () => {
     await expect(composer).toHaveValue("**Hello** world");
     await composer.press("Control+i");
     await expect(composer).toHaveValue("**_Hello_** world");
+  });
+});
+
+// ChurchAppsSupport#1898. The demo church has no connected storage, so everything that would reach a storage provider is
+// mocked here; the message itself is really posted to the demo Api.
+test.describe("Chat attachments on a phone", () => {
+  test.use(iPhone);
+
+  const IMAGE = fileURLToPath(new URL("../public/images/sample-profile.png", import.meta.url));
+  const PDF = { name: "camp [2027] flyer.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7 demo") };
+  const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" };
+
+  // Stands in for a church with Dropbox connected. `uploaded` collects the bytes sent to the provider.
+  const connectStorage = async (page: Page, file: { name: string; type: string }) => {
+    const id = `att${Date.now()}`;
+    const uploaded: string[] = [];
+    await page.route("**/storage/formUploads", route => route.fulfill({ headers: cors, json: { available: true, provider: "dropbox" } }));
+    await page.route("**/messages/attachments/uploadUrl", route => route.fulfill({
+      headers: cors,
+      json: { upload: { url: "https://upload.example.org/file", fields: {}, key: "k", method: "POST", rawBody: true, headers: { "Content-Type": "application/octet-stream" } }, uploadToken: "0123456789abcdef0123456789abcdef", fileName: file.name }
+    }));
+    await page.route("https://upload.example.org/**", route => {
+      if (route.request().method() !== "OPTIONS") uploaded.push(route.request().method());
+      return route.fulfill({ headers: cors, body: "" });
+    });
+    await page.route("**/messages/attachments", route => route.fulfill({ headers: cors, json: { id, fileName: file.name, fileType: file.type, size: 1024 } }));
+    await page.route(`**/messages/attachments/${id}/link`, route => route.fulfill({ headers: cors, json: { url: `https://files.example.org/${id}`, fileName: file.name, fileType: file.type } }));
+    await page.route("https://files.example.org/**", route => route.fulfill({ path: IMAGE, contentType: "image/png" }));
+    return { id, uploaded };
+  };
+
+  // Signed in as the same person but without this visit's cached lists.
+  const newVisit = async (page: Page) => {
+    const context = await page.context().browser()!.newContext({ ...iPhone, baseURL: new URL(page.url()).origin, storageState: await page.context().storageState(), serviceWorkers: "block" });
+    return context.newPage();
+  };
+
+  test("group chat sends a picture with the typed text as one message and shows the picture", async ({ page }) => {
+    const { id, uploaded } = await connectStorage(page, { name: "sample-profile.png", type: "image/png" });
+    const { dialog, composer } = await openGroupChat(page);
+    const text = `picnic photo ${Date.now()}`;
+    await composer.fill(text);
+    await expect(dialog.getByRole("button", { name: "Attach a file" })).toBeVisible();
+    await dialog.getByTestId("chat-attach-input").setInputFiles(IMAGE);
+
+    const picture = dialog.getByRole("img", { name: "sample-profile.png" }).and(dialog.locator(`[src="https://files.example.org/${id}"]`));
+    await expect(picture).toBeInViewport({ timeout: 15000 });
+    await expect(composer).toHaveValue("");
+    await expect(bubbleText(dialog, text)).toHaveCount(1);
+    await expect(dialog.getByText("/mobile/attachment/")).toHaveCount(0);
+    await expect(dialog.locator(`a[href="https://files.example.org/${id}"]`)).toHaveAttribute("target", "_blank");
+    expect(uploaded).toEqual(["POST"]);
+
+    // The group page previews the message by file name, not as link text.
+    const later = await newVisit(page);
+    await later.goto(`/mobile/groups/${GROUP_ID}`);
+    await expect(later.getByText(text)).toContainText("sample-profile.png");
+    await expect(later.getByText("/mobile/attachment/")).toHaveCount(0);
+    await later.close();
+  });
+
+  test("a direct message sends a PDF and shows it as a file row with its name", async ({ page }) => {
+    const { id } = await connectStorage(page, { name: PDF.name, type: PDF.mimeType });
+    await openFirstConversation(page);
+    await page.getByTestId("chat-attach-input").setInputFiles(PDF);
+
+    const row = page.locator(`a[href="https://files.example.org/${id}"]`);
+    await expect(row).toHaveText("camp 2027 flyer.pdf", { timeout: 15000 });
+    await expect(page.locator("main").getByText("/mobile/attachment/")).toHaveCount(0);
+
+    const later = await newVisit(page);
+    await later.goto("/mobile/messages");
+    const conversation = later.locator('[data-testid^="conversation-row-"]').filter({ hasText: "camp 2027 flyer.pdf" });
+    await expect(conversation).toBeVisible({ timeout: 15000 });
+    await expect(conversation).not.toContainText("/mobile/attachment/");
+    await later.close();
+  });
+
+  test("a file of another type or over 10 MB is refused before anything uploads", async ({ page }) => {
+    const { uploaded } = await connectStorage(page, { name: "x.pdf", type: "application/pdf" });
+    const { dialog } = await openGroupChat(page);
+    const input = dialog.getByTestId("chat-attach-input");
+    await input.setInputFiles({ name: "notes.docx", mimeType: "application/msword", buffer: Buffer.from("x") });
+    await expect(page.getByText("Attach a PDF, JPG or PNG file.")).toBeVisible();
+    await expect(page.getByText("Attach a PDF, JPG or PNG file.")).toBeHidden();
+    await input.setInputFiles({ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(10485761) });
+    await expect(page.getByText("The file is too large. The limit is 10 MB.")).toBeVisible();
+    expect(uploaded).toEqual([]);
+  });
+
+  test("an attachment that was removed or is not yours reads as not available", async ({ page }) => {
+    const { dialog, composer } = await openGroupChat(page);
+    const id = `gone${Date.now()}`;
+    await composer.fill(`[old.pdf](${new URL(page.url()).origin}/mobile/attachment/${id})`);
+    await dialog.getByRole("button", { name: /^Send$/i }).click();
+    await expect(dialog.getByText("Attachment not available").last()).toBeVisible({ timeout: 15000 });
+    await page.goto(`/mobile/attachment/${id}`);
+    await expect(page.getByRole("heading", { name: "Attachment not available" })).toBeVisible({ timeout: 15000 });
+  });
+
+  test("the link opened on its own goes to the file", async ({ page }) => {
+    const { id } = await connectStorage(page, { name: "sample-profile.png", type: "image/png" });
+    await page.goto(`/mobile/attachment/${id}`);
+    await page.waitForURL(`https://files.example.org/${id}`);
+  });
+
+  test("a church without connected storage has no attach button", async ({ page }) => {
+    const answered = page.waitForResponse("**/storage/formUploads");
+    const { dialog } = await openGroupChat(page);
+    expect((await (await answered).json()).available).toBe(false);
+    await expect(dialog.getByRole("button", { name: /^Send$/i })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Attach a file" })).toHaveCount(0);
+    await openFirstConversation(page);
+    await expect(page.getByRole("button", { name: "Attach a file" })).toHaveCount(0);
+  });
+
+  test("leader notes stay text only", async ({ page }) => {
+    await connectStorage(page, { name: "x.pdf", type: "application/pdf" });
+    await page.goto(`/mobile/groups/${LED_GROUP_ID}`);
+    await page.getByTestId("group-open-chat").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("button", { name: "Attach a file" })).toBeVisible({ timeout: 15000 });
+    await dialog.getByRole("button", { name: /^Back to/i }).click();
+    await page.getByRole("button", { name: "Open notes" }).click();
+    await expect(dialog.getByTestId("group-chat-feed-label")).toHaveText("Leader notes");
+    await expect(dialog.getByRole("button", { name: /^Send$/i })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Attach a file" })).toHaveCount(0);
   });
 });

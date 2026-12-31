@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ConversationStore, Locale, PresenceStore, SocketHelper, SubscriptionManager } from "@churchapps/apphelper";
 import { formatNotificationError, getSocketDiagnostics, WebPushHelper } from "@/helpers";
+import { attachmentPreview } from "../helpers/chatAttachments";
 
 interface Props {
   personId?: string;
@@ -113,7 +114,7 @@ export const ChatNotificationBridge = ({ personId, churchId }: Props): null => {
         });
 
         await registration.showNotification(message?.displayName || Locale.label("mobile.screens.newMessage"), {
-          body: message?.content || Locale.label("mobile.messages.newPrivateBody"),
+          body: attachmentPreview(message?.content || "") || Locale.label("mobile.messages.newPrivateBody"),
           icon: "/images/logo-icon.png",
           badge: "/images/logo-icon.png",
           tag: `privatemessage:${conversationId}`,

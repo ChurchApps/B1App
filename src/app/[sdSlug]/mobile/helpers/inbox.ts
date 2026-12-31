@@ -2,6 +2,7 @@ import { Locale, UserHelper } from "@churchapps/apphelper";
 import type { PersonInterface } from "@churchapps/helpers";
 import { apiGetList } from "@/helpers/apiGetList";
 import { personPhoto } from "../components/util";
+import { attachmentPreview } from "./chatAttachments";
 
 export interface NotificationItem {
   id?: string;
@@ -76,7 +77,7 @@ const fetchConversations = async (myPersonId?: string): Promise<Conversation[]> 
       conversationId,
       personName: person?.name?.display || Locale.label("mobile.components.unknown"),
       personPhoto: personPhoto(person),
-      preview: (pm.conversation?.messages?.[0]?.content || "").replace(/<[^>]+>/g, ""),
+      preview: attachmentPreview(pm.conversation?.messages?.[0]?.content || "").replace(/<[^>]+>/g, ""),
       lastTime: pm.lastMessageTime || pm.conversation?.dateCreated,
       unread: !!myPersonId && pm.notifyPersonId === myPersonId
     });

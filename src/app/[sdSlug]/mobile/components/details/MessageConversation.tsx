@@ -21,6 +21,7 @@ import { useKeyboardViewport } from "../../hooks/useKeyboardViewport";
 import { useFormattingShortcuts } from "../FormattingPopup";
 import { ChatMessageContent } from "../MarkdownMessage";
 import { useMessageActions } from "../useMessageActions";
+import { ChatAttachButton } from "../ChatAttachButton";
 import { useConversationRoom } from "../../hooks/useConversationRoom";
 import { apiGetList } from "@/helpers/apiGetList";
 
@@ -185,6 +186,37 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
     return convId;
   };
 
+  const showSendError = (e: unknown) => {
+    const reason = (e as Error)?.message;
+    if (reason === "ageRestricted") setError(Locale.label("mobile.details.messageBlockedAge"));
+    else if (reason === "messagingDisabled") setError(Locale.label("mobile.details.messageBlockedDisabled"));
+    else setError(Locale.label("mobile.details.messageFailed"));
+  };
+
+  const ensureConversation = async () => {
+    try {
+      return conversationId || await createConversation();
+    } catch (e) {
+      showSendError(e);
+      return undefined;
+    }
+  };
+
+  const sendAttachment = async (link: string, thread: string) => {
+    // The typed text goes along unless it is a message being edited by now.
+    const typed = editingId ? "" : text.trim();
+    setSending(true);
+    try {
+      await ApiHelper.post("/messages", [{ conversationId: thread, content: typed ? `${typed}\n\n${link}` : link, displayName: myDisplayName }], "MessagingApi");
+      if (typed) setText("");
+      await refetchMessages();
+    } catch (e) {
+      showSendError(e);
+    } finally {
+      setSending(false);
+    }
+  };
+
   const handleSend = async () => {
     const content = text.trim();
     if (!content || sending) return;
@@ -225,11 +257,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
       await ApiHelper.post("/messages", [{ conversationId: thread, content, displayName: myDisplayName }], "MessagingApi");
       await refetchMessages();
     } catch (e) {
-      const reason = (e as Error)?.message;
-      if (reason === "ageRestricted") setError(Locale.label("mobile.details.messageBlockedAge"));
-      else if (reason === "messagingDisabled") setError(Locale.label("mobile.details.messageBlockedDisabled"));
-      else setError(Locale.label("mobile.details.messageFailed"));
-
+      showSendError(e);
       setPending((prev) => prev.filter((m) => m.id !== optimistic.id));
     } finally {
       setSending(false);
@@ -326,6 +354,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
 
       <Box
         ref={listRef}
+        data-chat-feed
         sx={{ flex: 1, minHeight: 0, minWidth: 0, overflowY: "auto", overflowX: "hidden", p: "16px", display: "flex", flexDirection: "column" }}
       >
         {messages === null && (
@@ -363,6 +392,7 @@ export const MessageConversation = ({ id, config: _config }: Props) => {
           >
             <EmojiEmotionsOutlinedIcon sx={{ fontSize: 22 }} />
           </IconButton>
+          <ChatAttachButton ensureConversation={ensureConversation} onAttached={sendAttachment} onError={setError} disabled={sending || !myPersonId} hidden={!!editingId} />
           {/* The format row sits under the box, not beside it. */}
           <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
             <TextField

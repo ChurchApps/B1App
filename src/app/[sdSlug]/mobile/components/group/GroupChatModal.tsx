@@ -16,6 +16,8 @@ import { enterSends, formatMessageTime } from "../util";
 import { useFormattingShortcuts } from "../FormattingPopup";
 import { ChatMessageContent } from "../MarkdownMessage";
 import { useMessageActions } from "../useMessageActions";
+import { ChatAttachButton } from "../ChatAttachButton";
+import { attachmentPreview } from "../../helpers/chatAttachments";
 import { useConversationRoom } from "../../hooks/useConversationRoom";
 import { apiGetList } from "@/helpers/apiGetList";
 
@@ -215,6 +217,35 @@ export const GroupChatModal = ({
     }
   };
 
+  // The feed only lists conversations that have messages, so remember one created for an upload that has not sent yet.
+  const attachThread = React.useRef<{ type: ContentType; id?: string }>({ type: currentContentType });
+  const ensureConversation = async () => {
+    const previous = attachThread.current;
+    const existing = conversationId || (previous.type === currentContentType ? previous.id : undefined);
+    try {
+      attachThread.current = { type: currentContentType, id: existing || await createConversation() };
+      return attachThread.current.id;
+    } catch {
+      setActionError(Locale.label("mobile.details.messageFailed"));
+      return undefined;
+    }
+  };
+
+  const sendAttachment = async (link: string, thread: string) => {
+    // The typed text goes along unless it belongs to another feed or to a message being edited by now.
+    const text = !editingId && attachThread.current.type === currentContentType ? draft.trim() : "";
+    setSending(true);
+    try {
+      await ApiHelper.post("/messages", [{ conversationId: thread, content: text ? `${text}\n\n${link}` : link, personId: myPersonId }], "MessagingApi");
+      if (text) setDraft("");
+      await loadConversations();
+    } catch {
+      setActionError(Locale.label("mobile.details.messageFailed"));
+    } finally {
+      setSending(false);
+    }
+  };
+
   const handleToggleReaction = async (m: Message, emoji: string) => {
     setReactAnchor(null);
     if (!m.id) return;
@@ -340,7 +371,7 @@ export const GroupChatModal = ({
           </Box>
           {latestAnnouncement ? (
             <>
-              <Typography sx={{ fontSize: 15, lineHeight: "21px", fontWeight: 500, color: tc.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{latestAnnouncement.content}</Typography>
+              <Typography sx={{ fontSize: 15, lineHeight: "21px", fontWeight: 500, color: tc.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{attachmentPreview(latestAnnouncement.content || "")}</Typography>
               <Typography sx={{ fontSize: 13.5, lineHeight: "19px", color: tc.textSecondary }}>{[nameOf(latestAnnouncement.personId), formatMessageTime(latestAnnouncement.timeSent)].filter(Boolean).join(" · ")}</Typography>
             </>
           ) : <QuietEmpty>{Locale.label("mobile.group.noAnnouncementsYet")}</QuietEmpty>}
@@ -385,7 +416,7 @@ export const GroupChatModal = ({
         </Box>
       </Box>
       {strip && <Box sx={{ bgcolor: tc.surface, borderBottom: `1px solid ${tc.border}` }}>{strip}</Box>}
-      <Box ref={scrollRef} sx={{ flex: 1, overflow: "auto" }}>
+      <Box ref={scrollRef} data-chat-feed sx={{ flex: 1, overflow: "auto" }}>
         <Box sx={column}>
           {loading && (
             <Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
@@ -417,6 +448,13 @@ export const GroupChatModal = ({
         )}
         {canPost ? (
           <Box sx={{ ...column, py: "8px", display: "flex", alignItems: "flex-end", gap: "8px" }}>
+            <ChatAttachButton
+              ensureConversation={ensureConversation}
+              onAttached={sendAttachment}
+              onError={setActionError}
+              disabled={sending || loadedType !== currentContentType}
+              hidden={!!editingId || subTab === "notes"}
+            />
             {/* The format row sits under the box, not beside it. */}
             <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
               <TextField

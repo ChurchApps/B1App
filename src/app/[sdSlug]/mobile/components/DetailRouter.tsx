@@ -18,6 +18,7 @@ const PlaylistDetail = dynamic(() => import("./details/PlaylistDetail").then(m =
 const MessageComposePage = dynamic(() => import("./screens/MessageComposePage").then(m => ({ default: m.MessageComposePage })), { loading });
 const EventRegisterPage = dynamic(() => import("./screens/EventRegisterPage").then(m => ({ default: m.EventRegisterPage })), { loading });
 const PostDetail = dynamic(() => import("./details/PostDetail").then(m => ({ default: m.PostDetail })), { loading });
+const AttachmentOpen = dynamic(() => import("./details/AttachmentOpen").then(m => ({ default: m.AttachmentOpen })), { loading });
 
 interface Props {
   pageSlug: string;
@@ -50,6 +51,7 @@ export function DetailRouter({ pageSlug, id, config }: Props) {
     case "volunteerSignup": return <VolunteerDetail id={id} config={config} />;
     case "playlist":
     case "playlistDetails": return <PlaylistDetail id={id} config={config} />;
+    case "attachment": return <AttachmentOpen id={id} />;
     default: return <PlaceholderPage title={Locale.label("mobile.components.detailViewTitle").replace("{}", pageSlug)} description={Locale.label("mobile.components.detailViewDescription").replace("{}", pageSlug)} />;
   }
 }
