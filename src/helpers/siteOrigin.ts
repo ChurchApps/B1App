@@ -19,3 +19,6 @@ export const publicOrigin = (sdSlug: string) => {
   if (s === "staging") return "https://" + sdSlug + ".staging.b1.church";
   return "http://" + sdSlug + ".localtest.me:" + (process.env.PORT || "3301");
 };
+
+/** The app's label files. No query string: the service worker's saved copies only match these exact addresses. */
+export const localeFiles = (lng: string) => [`/locales/${lng}.json`, `/apphelper/locales/${lng}.json`];
