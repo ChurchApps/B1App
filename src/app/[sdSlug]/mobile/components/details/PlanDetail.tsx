@@ -24,6 +24,7 @@ import { LessonPreview } from "@/app/[sdSlug]/mobile/components/plans/LessonPrev
 import { ExpandedLessonView } from "@/app/[sdSlug]/mobile/components/plans/ExpandedLessonView";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import UserContext from "@/context/UserContext";
+import { getActFor } from "../../helpers/actFor";
 import { includesTeam, serviceOptions, serviceOrder } from "@/helpers/serviceOrder";
 import { ServingCalendarSection } from "../plans/ServingCalendarSection";
 import { apiGetOrNull } from "@/helpers/apiGetOrNull";
@@ -129,6 +130,8 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
   const isLoggedIn = !!userContext?.userChurch?.jwt;
   const myPersonId = userContext?.person?.id || userContext?.userChurch?.person?.id;
 
+  const children = getActFor(userContext?.userChurch);
+
   interface PlanBundle {
     plan: PlanInterface | null;
     planItems: PlanItemInterface[];
@@ -197,7 +200,7 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
 
   const [viewingAs, setViewingAs] = useState<string>();
   const [elapsed, setElapsed] = useState(false);
-  const myTeams = positions.filter((p) => assignments.some((a) => a.personId === myPersonId && a.positionId === p.id && a.status !== "Declined"))
+  const myTeams = positions.filter((p) => assignments.some((a) => (a.personId === myPersonId || children.some((c) => c.id === a.personId)) && a.positionId === p.id && a.status !== "Declined"))
     .map((p) => p.categoryName || "");
   const { services: serviceTimes, selected } = serviceOptions(times, myTeams, viewingAs);
   const selectedServiceTimeId = elapsed ? "elapsed" : selected?.id || "";
@@ -236,6 +239,9 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     () => (myPersonId ? ArrayHelper.getAll(assignments, "personId", myPersonId) : []),
     [assignments, myPersonId]
   );
+  const childAssignments = children
+    .map((child) => ({ child, rows: assignments.filter((a) => a.personId === child.id) }))
+    .filter((c) => c.rows.length > 0);
 
   const lessonsProvider = useMemo(() => new LessonsContentProvider(), []);
   const hasAssociatedLesson = !!plan && lessonsProvider.hasAssociatedLesson(plan);
@@ -490,29 +496,28 @@ export const PlanDetail = ({ id, config: _config }: Props) => {
     </PageHead>
   );
 
+  const renderAssignment = (assignment: AssignmentInterface) => {
+    const position = ArrayHelper.getOne(positions, "id", assignment.positionId) as PositionInterface | null;
+    const posTimes = times.filter((t) => includesTeam(t, position?.categoryName));
+    return <AssignmentBlock key={assignment.id} position={position} assignment={assignment} times={posTimes} onUpdate={refreshAssignments} />;
+  };
+
   return (
     <Box>
       <RecordLayout identity={identity}>
         <Plate>
-          <PlateSection title={Locale.label("mobile.serving.yourAssignment")}>
-            {myAssignments.length === 0 ? (
-              <QuietEmpty>{Locale.label("mobile.details.noAssignmentsForPlan")}</QuietEmpty>
-            ) : myAssignments.map((assignment) => {
-              const position = ArrayHelper.getOne(positions, "id", assignment.positionId) as PositionInterface | null;
-              const posTimes = (times || []).filter(
-                (t) => includesTeam(t, position?.categoryName)
-              );
-              return (
-                <AssignmentBlock
-                  key={assignment.id}
-                  position={position}
-                  assignment={assignment}
-                  times={posTimes}
-                  onUpdate={refreshAssignments}
-                />
-              );
-            })}
-          </PlateSection>
+          {(myAssignments.length > 0 || childAssignments.length === 0) && (
+            <PlateSection title={Locale.label("mobile.serving.yourAssignment")}>
+              {myAssignments.length === 0 ? (
+                <QuietEmpty>{Locale.label("mobile.details.noAssignmentsForPlan")}</QuietEmpty>
+              ) : myAssignments.map(renderAssignment)}
+            </PlateSection>
+          )}
+          {childAssignments.map(({ child, rows }) => (
+            <PlateSection key={child.id} title={Locale.label("mobile.serving.forChild").replace("{}", child.name)}>
+              {rows.map(renderAssignment)}
+            </PlateSection>
+          ))}
 
           {myAssignments.some((a) => a.status === "Accepted") && <ServingCalendarSection compact />}
           {plan.notes?.trim() && (

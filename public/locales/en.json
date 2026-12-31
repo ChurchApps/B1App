@@ -1439,6 +1439,7 @@
       "deleteBlockoutBody": "This blockout date will be removed. This cannot be undone.",
       "deleting": "Deleting…",
       "filledOf": "{} of {} filled",
+      "forChild": "For {}",
       "fullServiceOrder": "Full service order",
       "household": "Household",
       "householdApart": "Not on the same day",
@@ -1450,6 +1451,7 @@
       "maxPerMonth": "Max times per month",
       "maxPerMonthHelper": "Leave blank for no limit.",
       "maxPerMonthInvalid": "Enter a whole number of 1 or more, or leave it blank.",
+      "me": "Me",
       "needsReply": "Needs your reply",
       "needsReplyBadge": "Needs reply",
       "noBlockouts": "No blockout dates.",
@@ -1482,6 +1484,7 @@
       "volunteerLede": "One-time ways to help at {}",
       "whereEveryoneIs": "Where everyone is",
       "whosHere": "Who's here",
+      "whoseSchedule": "Whose schedule",
       "year": "Year",
       "yourAssignment": "Your assignment"
     },

@@ -13,14 +13,15 @@ import {
   type SchedulingPreference,
   type SchedulingPreferenceForm
 } from "@/helpers/schedulingPreferences";
+import { forPersonKey, forPersonQuery } from "../../helpers/actFor";
 import { mobileTheme } from "../mobileTheme";
 import { KeyValues, PlateSection, QuietEmpty, Sheet, TextLink } from "../kit";
 
 interface Props {
   enabled: boolean;
+  /** A child whose preferences to show instead of the signed-in person's. */
+  personId?: string;
 }
-
-const queryKey = ["/schedulingPreferences/my", "DoingApi"];
 
 const householdLabel = (value: HouseholdScheduling) => {
   if (value === "together") return Locale.label("mobile.serving.householdTogether");
@@ -28,7 +29,8 @@ const householdLabel = (value: HouseholdScheduling) => {
   return Locale.label("mobile.serving.householdNone");
 };
 
-export const SchedulingPreferencesSection = ({ enabled }: Props) => {
+export const SchedulingPreferencesSection = ({ enabled, personId }: Props) => {
+  const queryKey = forPersonKey(["/schedulingPreferences/my", "DoingApi"], personId);
   const tc = mobileTheme.colors;
   const queryClient = useQueryClient();
   const [form, setForm] = useState<SchedulingPreferenceForm | null>(null);
@@ -38,7 +40,7 @@ export const SchedulingPreferencesSection = ({ enabled }: Props) => {
   const { data: preference, isLoading } = useQuery<SchedulingPreference | null>({
     queryKey,
     queryFn: async () => {
-      const data = await ApiHelper.get("/schedulingPreferences/my", "DoingApi");
+      const data = await ApiHelper.get("/schedulingPreferences/my" + forPersonQuery(personId), "DoingApi");
       return data && typeof data === "object" && !Array.isArray(data) ? data : null;
     },
     enabled,
@@ -54,7 +56,7 @@ export const SchedulingPreferencesSection = ({ enabled }: Props) => {
     setSaving(true);
     setError("");
     try {
-      await ApiHelper.post("/schedulingPreferences", [toPreferencePayload(form)], "DoingApi");
+      await ApiHelper.post("/schedulingPreferences", [{ ...toPreferencePayload(form), ...(personId && { personId }) }], "DoingApi");
       await queryClient.invalidateQueries({ queryKey });
       setForm(null);
     } catch {

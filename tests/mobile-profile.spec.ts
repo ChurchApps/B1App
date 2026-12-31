@@ -54,6 +54,32 @@ test.describe("Mobile profile edit", () => {
     await expect(page.getByRole("dialog")).toContainText(/Change Email/i);
   });
 
+  test("a new email only takes effect once its emailed code is entered", async ({ page }) => {
+    const sent: Record<string, unknown>[] = [];
+    await page.route(/\/membership\/users\/updateEmail$/, async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      await route.fulfill({ json: body.code ? { email: body.email } : { email: "demo@b1.church", codeSent: true } });
+    });
+    await page.goto("/mobile/profileEdit");
+    await page.getByTestId("profile-edit-account").click();
+    const section = page.getByRole("dialog").locator("section").filter({ has: page.getByRole("heading", { name: "Change Email", exact: true }) });
+    const save = section.getByRole("button", { name: "Save", exact: true });
+    await section.getByLabel("New Email", { exact: true }).fill("taylor@example.com");
+    await save.click();
+    const code = section.getByTestId("profile-email-code");
+    await expect(code).toBeVisible();
+    await expect(section).toContainText("demo@b1.church");
+    await save.click();
+    await expect(section).toContainText("Enter the 6-digit code we emailed you.");
+    await code.fill("123456");
+    await save.click();
+    await expect(code).toHaveCount(0);
+    await expect(section).toContainText("taylor@example.com");
+    expect(sent).toEqual([{ email: "taylor@example.com" }, { email: "taylor@example.com", code: "123456" }]);
+  });
+
   test("account changes validate before submitting and clear the saved credentials", async ({ page }) => {
     const requests: Record<string, unknown> = {};
     await page.route(/\/membership\/users\/(setDisplayName|updateEmail|updatePassword)$/, async (route) => {
