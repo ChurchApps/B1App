@@ -6,7 +6,9 @@ import LockIcon from "@mui/icons-material/Lock";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { Locale } from "@churchapps/apphelper";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
+import { BlogFooterEmbed } from "@/components/BlogFooterEmbed";
 import { isRestrictedPost } from "@/helpers/blogPost";
+import type { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import type { PostInterface } from "@/helpers/interfaces";
 import { mobileTheme } from "./mobileTheme";
 import { cssUrl, formatDate } from "./util";
@@ -51,8 +53,9 @@ export const NewsCard = ({ post, onOpen, "data-testid": testId }: { post: PostIn
   </Box>
 );
 
-// The full post: photo, byline, markdown body, and the same post on the church website.
-export const PostBody = ({ post, byline = true }: { post: PostInterface; byline?: boolean }) => {
+// The full post: photo, byline, markdown body, the same post on the church website, and the website's
+// "Below Every Post" code (a newsletter sign-up, comments) when the church ticked "Also show in the app".
+export const PostBody = ({ post, config, byline = true }: { post: PostInterface; config: ConfigurationInterface; byline?: boolean }) => {
   // The church's Custom JavaScript runs once in the app layout, before posts load. RefTagger
   // only scans the page it loaded on, so ask it to tag this post's verses.
   React.useEffect(() => {
@@ -69,12 +72,17 @@ export const PostBody = ({ post, byline = true }: { post: PostInterface; byline?
           {Locale.label("mobile.news.viewOnWebsite")}<OpenInNewIcon sx={{ fontSize: 16 }} />
         </TextLink>
       )}
+      {config?.blogFooterInApp && config.blogFooterHtml && (
+        <Box data-testid="news-post-footer" sx={{ mt: "20px", maxWidth: "100%", overflowX: "auto", "& iframe, & img": { maxWidth: "100%" } }}>
+          <BlogFooterEmbed key={post.id} html={config.blogFooterHtml} />
+        </Box>
+      )}
     </Box>
   );
 };
 
-export const PostSheet = ({ post, onClose }: { post: PostInterface | null; onClose: () => void }) => (
+export const PostSheet = ({ post, config, onClose }: { post: PostInterface | null; config: ConfigurationInterface; onClose: () => void }) => (
   <Sheet open={!!post} onClose={onClose} title={post?.title || ""}>
-    {post && <PostBody post={post} />}
+    {post && <PostBody post={post} config={config} />}
   </Sheet>
 );

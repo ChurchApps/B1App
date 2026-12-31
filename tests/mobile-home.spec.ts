@@ -333,6 +333,16 @@ test.describe.serial("Mobile home news", () => {
       await ctx.post(`${BASE_URL}/api/revalidate/${DEMO_CHURCH.SUBDOMAIN}`);
     };
 
+    // The preview that opens from a Home news card.
+    const openHomeSheet = async (page: Page) => {
+      await page.goto("/mobile/dashboard");
+      await page.getByRole("region", { name: "News" }).getByRole("button", { name: /Church Picnic Sign-ups/ }).click();
+      const sheet = page.getByRole("dialog", { name: "Church Picnic Sign-ups" });
+      await expect(sheet.getByRole("link", { name: "View on website" })).toBeVisible();
+      return sheet;
+    };
+
+    test.beforeAll(async () => { await setHomeNews(true); });
     test.afterAll(async () => { await setBlogFooter("", false); });
 
     test("stays out of the app until the church ticks Also show in the app", async ({ page }) => {
@@ -341,6 +351,9 @@ test.describe.serial("Mobile home news", () => {
       await expect(page.getByText("Bring a side dish")).toBeVisible({ timeout: 20000 });
       await expect(page.getByRole("link", { name: "View on website" })).toBeVisible();
       await expect(page.locator("#newsletter-signup")).toHaveCount(0);
+
+      const sheet = await openHomeSheet(page);
+      await expect(sheet.locator("#newsletter-signup")).toHaveCount(0);
 
       // The website post shows it either way.
       await page.goto(`/blog/${PICNIC.slug}`);
@@ -354,14 +367,15 @@ test.describe.serial("Mobile home news", () => {
       const signup = page.getByTestId("news-post-footer").locator("#newsletter-signup");
       await expect(signup).toHaveText("Get the Grace newsletter");
       await expect(signup).toHaveAttribute("data-ran", "yes");
+    });
 
-      // The Home post sheet stays as it was: the post and View on website only.
-      await setHomeNews(true);
-      await page.goto("/mobile/dashboard");
-      await page.getByRole("region", { name: "News" }).getByRole("button", { name: /Church Picnic Sign-ups/ }).click();
-      const sheet = page.getByRole("dialog", { name: "Church Picnic Sign-ups" });
-      await expect(sheet.getByRole("link", { name: "View on website" })).toBeVisible();
-      await expect(sheet.locator("#newsletter-signup")).toHaveCount(0);
+    // ChurchAppsSupport#1909
+    test("shows and runs under the post opened from a Home news card once ticked", async ({ page }) => {
+      await setBlogFooter(FOOTER, true);
+      const sheet = await openHomeSheet(page);
+      const signup = sheet.getByTestId("news-post-footer").locator("#newsletter-signup");
+      await expect(signup).toHaveText("Get the Grace newsletter");
+      await expect(signup).toHaveAttribute("data-ran", "yes");
     });
   });
 });
