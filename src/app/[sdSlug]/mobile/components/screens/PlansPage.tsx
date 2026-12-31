@@ -1,11 +1,12 @@
 "use client";
 
-import { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Box, Button, Skeleton, Typography } from "@mui/material";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { useQueryClient } from "@tanstack/react-query";
 import type { TimeInterface, BlockoutDateInterface } from "@churchapps/helpers";
+import { forPersonQuery, getActFor, type ActForPerson } from "../../helpers/actFor";
 import { useServingSchedule } from "../../hooks/useServingSchedule";
 import { includesTeam, replyConflict } from "@/helpers/serviceOrder";
 import { findServingConflicts } from "@/helpers/servingConflicts";
@@ -55,7 +56,23 @@ const ACCEPT_ALL = "__all__";
 
 const rowKey = (row: AssignmentRow) => row.assignmentId || `${row.planId}-${row.position}`;
 
-export const PlansPage = ({ config: _config }: Props) => {
+// Your own schedule, or a child's when you are their parent. Each person gets a fresh copy of the page state.
+export const PlansPage = (_props: Props) => {
+  const children = getActFor(useContext(UserContext)?.userChurch);
+  const [forId, setForId] = useSliceView("for");
+  const child = children.find((c) => c.id === forId);
+  const picker = children.length > 0 ? (
+    <FilterPills
+      label={Locale.label("mobile.serving.whoseSchedule")}
+      value={child?.id || ""}
+      onChange={setForId}
+      options={[{ value: "", label: Locale.label("mobile.serving.me") }, ...children.map((c) => ({ value: c.id, label: c.name }))]}
+    />
+  ) : null;
+  return <PersonSchedule key={child?.id || "me"} child={child} picker={picker} />;
+};
+
+const PersonSchedule = ({ child, picker }: { child?: ActForPerson; picker: React.ReactNode }) => {
   const tc = mobileTheme.colors;
   const context = useContext(UserContext);
   const queryClient = useQueryClient();
@@ -68,7 +85,7 @@ export const PlansPage = ({ config: _config }: Props) => {
   const { assignmentsKey, schedule, isLoading, loadFailed, retryLoad } = useServingSchedule(loggedIn, context?.user?.id, {
     assignments: 15 * 60 * 1000,
     details: 30 * 60 * 1000
-  });
+  }, child?.id);
 
   const [startOfToday, setStartOfToday] = useState(getStartOfToday);
 
@@ -148,7 +165,7 @@ export const PlansPage = ({ config: _config }: Props) => {
       const ids = [...new Set(upcomingRows.map((row) => row.planId))];
       const [times, dates]: [TimeInterface[], BlockoutDateInterface[]] = await Promise.all([
         ApiHelper.get("/times/plans?planIds=" + ids.join(","), "DoingApi"),
-        ApiHelper.get("/blockoutdates/my", "DoingApi")
+        ApiHelper.get("/blockoutdates/my" + forPersonQuery(child?.id), "DoingApi")
       ]);
       if (!Array.isArray(times) || !Array.isArray(dates)) throw new Error("Missing serving data");
       const blocks = dates.map((d) => ({ startDate: DateHelper.toDate(d.startDate!), endDate: d.endDate && DateHelper.toDate(d.endDate) }));
@@ -240,7 +257,7 @@ export const PlansPage = ({ config: _config }: Props) => {
     return (
       <Box>
         <BackVerb label={Locale.label("mobile.serving.backTo").replace("{}", Locale.label("mobile.screenTitles.plans"))} onClick={() => setView("")} />
-        <PageHead title={isPast ? Locale.label("mobile.serving.pastAssignments") : Locale.label("mobile.serving.allUpcoming")} />
+        <PageHead title={isPast ? Locale.label("mobile.serving.pastAssignments") : Locale.label("mobile.serving.allUpcoming")} lede={child && Locale.label("mobile.serving.forChild").replace("{}", child.name)} />
         <Plate>
           <PlateSection>
             {isPast && pastYears.length > 0 && (
@@ -273,8 +290,9 @@ export const PlansPage = ({ config: _config }: Props) => {
   return (
     <Box>
       <PageHead title={Locale.label("mobile.screenTitles.plans")} lede={loggedIn && !isLoading && !loadFailed ? ledeParts.join(" · ") : undefined}>
-        <Button variant="contained" component={Link} href="/mobile/volunteer">{Locale.label("mobile.serving.signUpToServe")}</Button>
+        {!child && <Button variant="contained" component={Link} href="/mobile/volunteer">{Locale.label("mobile.serving.signUpToServe")}</Button>}
       </PageHead>
+      {picker && <Box sx={{ mb: "16px" }} data-testid="plans-person-picker">{picker}</Box>}
       <Plate>
         {needsReply.length > 0 && (
           <PlateSection
@@ -300,9 +318,9 @@ export const PlansPage = ({ config: _config }: Props) => {
             <RowList>{scheduled.slice(0, 3).map((r) => renderRow(r))}</RowList>
           )}
         </PlateSection>
-        {loggedIn && <BlockoutDatesSection enabled={loggedIn} />}
-        {loggedIn && <SchedulingPreferencesSection enabled={loggedIn} />}
-        {loggedIn && <ServingCalendarSection />}
+        {loggedIn && <BlockoutDatesSection enabled={loggedIn} personId={child?.id} />}
+        {loggedIn && <SchedulingPreferencesSection enabled={loggedIn} personId={child?.id} />}
+        {loggedIn && !child && <ServingCalendarSection />}
         <PlateSection
           title={Locale.label("mobile.screens.tabPast")}
           action={<TextLink onClick={() => setView("past")}>{Locale.label("mobile.serving.pastAssignments")}</TextLink>}

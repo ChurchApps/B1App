@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { AssignmentInterface, PlanInterface, PositionInterface } from "@churchapps/helpers";
 import { apiGetList } from "@/helpers/apiGetList";
+import { forPersonKey, forPersonQuery } from "../helpers/actFor";
 import { assignedPlans } from "@/helpers/serviceOrder";
 
 interface CacheTimes {
@@ -9,11 +10,11 @@ interface CacheTimes {
   details: number;
 }
 
-export const useServingSchedule = (enabled: boolean, userId?: string, cache?: CacheTimes) => {
-  const assignmentsKey = ["/assignments/my", "DoingApi", userId];
+export const useServingSchedule = (enabled: boolean, userId?: string, cache?: CacheTimes, forPersonId?: string) => {
+  const assignmentsKey = forPersonKey(["/assignments/my", "DoingApi", userId], forPersonId);
   const assignments = useQuery({
     queryKey: assignmentsKey,
-    queryFn: () => apiGetList<AssignmentInterface>("/assignments/my", "DoingApi"),
+    queryFn: () => apiGetList<AssignmentInterface>("/assignments/my" + forPersonQuery(forPersonId), "DoingApi"),
     enabled,
     staleTime: 5 * 60 * 1000,
     ...(cache && { gcTime: cache.assignments })

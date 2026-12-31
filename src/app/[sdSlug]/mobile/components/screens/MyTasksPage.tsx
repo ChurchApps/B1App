@@ -11,12 +11,25 @@ import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
 import { adminLoginUrl } from "@/helpers/adminUrl";
 import { BackVerb, PageHead, Plate, PlateSection, QuietEmpty, RowList, SignInPrompt } from "../kit";
-import { useMyCards, useMyTasks } from "../../helpers/myRecords";
+import { getActFor, type ActForPerson } from "../../helpers/actFor";
+import { useChildTasks, useMyCards, useMyTasks } from "../../helpers/myRecords";
 import { MyTaskSheet, TaskRow } from "./CardSheet";
 
 interface Props {
   config: ConfigurationInterface;
 }
+
+// A child's open cards and tasks, for their parent; nothing when there are none.
+const ChildTasks = ({ child, onOpen }: { child: ActForPerson; onOpen: (t: TaskInterface) => void }) => {
+  const { data: cards = [] } = useMyCards(true, child.id);
+  const { data: tasks = [] } = useChildTasks(child.id);
+  if (cards.length + tasks.length === 0) return null;
+  return (
+    <PlateSection title={Locale.label("mobile.serving.forChild").replace("{}", child.name)}>
+      <RowList>{[...cards, ...tasks].map((t) => <TaskRow key={t.id} task={t} onOpen={onOpen} />)}</RowList>
+    </PlateSection>
+  );
+};
 
 export const MyTasksPage = (_props: Props) => {
   const context = useContext(UserContext);
@@ -84,6 +97,7 @@ export const MyTasksPage = (_props: Props) => {
             <RowList>{tasks.map((t) => <TaskRow key={t.id} task={t} onOpen={setOpen} />)}</RowList>
           </PlateSection>
         )}
+        {getActFor(context?.userChurch).map((child) => <ChildTasks key={child.id} child={child} onOpen={setOpen} />)}
       </Plate>
       <MyTaskSheet task={open} onClose={closeSheet} />
     </Box>

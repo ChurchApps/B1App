@@ -1,3 +1,4 @@
+import { forPersonKey, forPersonQuery } from "./actFor";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import type { AnswerInterface, DonationInterface, GroupInterface, PersonInterface, QuestionInterface, RegistrationInterface, TaskInterface } from "@churchapps/helpers";
@@ -86,10 +87,17 @@ export const useMyGroups = (enabled: boolean, userId?: string) => useQuery<Group
 const newestFirst = (a: TaskInterface, b: TaskInterface) => (new Date(b.dateCreated || 0).getTime() - new Date(a.dateCreated || 0).getTime()) || ((b.taskNumber || 0) - (a.taskNumber || 0));
 
 // Open workflow cards assigned to the signed-in member, newest first.
-export const useMyCards = (enabled: boolean) => useQuery<TaskInterface[]>({
-  queryKey: ["/tasks/cards/my", "DoingApi"],
-  queryFn: async () => (await apiGetList<TaskInterface>("/tasks/cards/my", "DoingApi")).sort(newestFirst),
+export const useMyCards = (enabled: boolean, personId?: string) => useQuery<TaskInterface[]>({
+  queryKey: forPersonKey(["/tasks/cards/my", "DoingApi"], personId),
+  queryFn: async () => (await apiGetList<TaskInterface>("/tasks/cards/my" + forPersonQuery(personId), "DoingApi")).sort(newestFirst),
   enabled,
+  staleTime: 60 * 1000
+});
+
+/** Open plain tasks assigned to a child, for their parent. */
+export const useChildTasks = (childId: string) => useQuery<TaskInterface[]>({
+  queryKey: forPersonKey(["/tasks", "DoingApi"], childId),
+  queryFn: async () => (await apiGetList<TaskInterface>("/tasks" + forPersonQuery(childId), "DoingApi")).filter((t) => t.assignedToType === "person" && t.assignedToId === childId).sort(newestFirst),
   staleTime: 60 * 1000
 });
 

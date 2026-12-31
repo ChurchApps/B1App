@@ -5,6 +5,7 @@ import { Box, Button, Skeleton, TextField, Typography } from "@mui/material";
 import { ApiHelper, DateHelper, Locale } from "@churchapps/apphelper";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGetList } from "@/helpers/apiGetList";
+import { forPersonKey, forPersonQuery } from "../../helpers/actFor";
 import { PlateSection, QuietEmpty, Row, RowList, Sheet, TextLink } from "../kit";
 
 interface BlockoutDate {
@@ -18,9 +19,11 @@ interface BlockoutDate {
 
 interface Props {
   enabled: boolean;
+  /** A child whose dates to show instead of the signed-in person's. */
+  personId?: string;
 }
 
-const blockoutDatesKey = ["/blockoutdates/my", "DoingApi"];
+const blockoutDatesKey = (personId?: string) => forPersonKey(["/blockoutdates/my", "DoingApi"], personId);
 
 const todayHtml5 = () => {
   const now = new Date();
@@ -30,14 +33,14 @@ const todayHtml5 = () => {
   return `${y}-${m}-${d}`;
 };
 
-export const useMyBlockoutDates = (enabled: boolean) => useQuery<BlockoutDate[]>({
-  queryKey: blockoutDatesKey,
-  queryFn: () => apiGetList("/blockoutdates/my", "DoingApi"),
+export const useMyBlockoutDates = (enabled: boolean, personId?: string) => useQuery<BlockoutDate[]>({
+  queryKey: blockoutDatesKey(personId),
+  queryFn: () => apiGetList("/blockoutdates/my" + forPersonQuery(personId), "DoingApi"),
   enabled,
   staleTime: 10 * 60 * 1000
 });
 
-export const BlockoutDatesSection = ({ enabled }: Props) => {
+export const BlockoutDatesSection = ({ enabled, personId }: Props) => {
   const queryClient = useQueryClient();
 
   const [showForm, setShowForm] = useState(false);
@@ -47,7 +50,7 @@ export const BlockoutDatesSection = ({ enabled }: Props) => {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const { data: blockoutDates = null, isLoading } = useMyBlockoutDates(enabled);
+  const { data: blockoutDates = null, isLoading } = useMyBlockoutDates(enabled, personId);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -55,14 +58,14 @@ export const BlockoutDatesSection = ({ enabled }: Props) => {
   const upcoming = (blockoutDates || []).filter((b) => DateHelper.toDate(b.endDate) >= today);
 
   const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: blockoutDatesKey });
+    queryClient.invalidateQueries({ queryKey: blockoutDatesKey(personId) });
   };
 
   const handleSave = async () => {
     if (!startDate || !endDate) return;
     setSaving(true);
     try {
-      await ApiHelper.post("/blockoutDates", [{ startDate, endDate }], "DoingApi");
+      await ApiHelper.post("/blockoutDates", [{ startDate, endDate, ...(personId && { personId }) }], "DoingApi");
       setShowForm(false);
       setStartDate(todayHtml5());
       setEndDate(todayHtml5());
