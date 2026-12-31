@@ -37,13 +37,15 @@ import { Eyebrow, KeyValues, PageHead, Plate, PlateSection, QuietEmpty, Row, Row
 import { ProfileAccount } from "../profile/ProfileAccount";
 import { ProfilePrivacy } from "../profile/ProfilePrivacy";
 import { fieldLabelKeys, fieldStack, readField, writeField, type ProfileField, type Notify } from "../profile/profileFields";
+import { ProfileCustomFieldInput } from "../profile/ProfileCustomFieldInput";
+import { displayValue, isInvalidValue, isSameValue, toInputValue, toRequestValue, type CustomFieldInputValue, type MemberCustomFields } from "@/helpers/memberCustomFields";
 import { householdRoleLabel } from "@/helpers/valueLabels";
 
 interface Props {
   config?: ConfigurationInterface;
 }
 
-type SheetKey = "name" | "contact" | "household";
+type SheetKey = "name" | "contact" | "custom" | "household";
 
 // PersonHelper only recognizes PNG data URLs; the cropper produces JPEG.
 const photoSrc = (p: PersonInterface) => (p.photo ? (p.photo.startsWith("data:") ? p.photo : PersonHelper.getPhotoUrl(p)) : undefined);
@@ -123,6 +125,7 @@ export const ProfileEditPage = ({ config }: Props) => {
   const [modifiedFields, setModifiedFields] = useState<Set<ProfileField>>(() => new Set());
   const [pendingFamilyMembers, setPendingFamilyMembers] = useState<PendingFamilyMember[]>([]);
   const [newMember, setNewMember] = useState<PendingFamilyMember>(() => blankFamilyMember());
+  const [customEdits, setCustomEdits] = useState<Record<string, CustomFieldInputValue>>({});
   const [saving, setSaving] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [snack, setSnack] = useState<{ open: boolean; msg: string; severity: "success" | "error" | "info" }>({
@@ -148,6 +151,21 @@ export const ProfileEditPage = ({ config }: Props) => {
     queryFn: () => ApiHelper.get(`/settings/public/${churchId}`, "MembershipApi"),
     enabled: !!churchId
   });
+
+  // The custom fields this church shows members on their own profile. Never for a household member.
+  const customQueryKey = ["customFieldsSelf", personId];
+  const { data: customData } = useQuery<MemberCustomFields>({
+    queryKey: customQueryKey,
+    queryFn: () => ApiHelper.get("/customfieldvalues/self", "MembershipApi"),
+    enabled: !!personId && !editingMember
+  });
+  const customFields = useMemo(() => (!editingMember && Array.isArray(customData?.fields) ? customData.fields : []), [editingMember, customData]);
+  const customValues = customData?.values;
+  const changedCustomFields = useMemo(
+    () => customFields.filter((f) => f.mode === "edit" && f.key in customEdits && !isSameValue(customEdits[f.key], toInputValue(f, customValues?.[f.key]))),
+    [customFields, customValues, customEdits]
+  );
+  const customInvalid = changedCustomFields.some((f) => isInvalidValue(f, customEdits[f.key]));
 
   // Blank Directory Approval Group means member edits apply directly, with no staff review.
   // This cached copy only drives labels; handleSave re-reads settings before it picks a path.
@@ -216,15 +234,18 @@ export const ProfileEditPage = ({ config }: Props) => {
 
   const profileChanges = useMemo(() => {
     if (!person) return [];
-    const changes: { field: string; label: string; value: string }[] = [];
+    const changes: { field: string; label: string; value: ReturnType<typeof toRequestValue> }[] = [];
     modifiedFields.forEach((key) => {
       changes.push({ field: key, label: Locale.label(fieldLabelKeys[key]), value: readField(person, key) });
+    });
+    changedCustomFields.forEach((f) => {
+      changes.push({ field: `custom.${f.key}`, label: f.label, value: toRequestValue(f, customEdits[f.key]) });
     });
     pendingFamilyMembers.forEach((m) => {
       changes.push({ field: "familyMember", label: Locale.label("mobile.profileEdit.addFamilyMember"), value: JSON.stringify(m) });
     });
     return changes;
-  }, [person, modifiedFields, pendingFamilyMembers]);
+  }, [person, modifiedFields, changedCustomFields, customEdits, pendingFamilyMembers]);
 
   const hasChanges = profileChanges.length > 0;
 
@@ -278,7 +299,12 @@ export const ProfileEditPage = ({ config }: Props) => {
       } else {
         // Nobody would ever review an unassigned task, so save the record itself. Edit Self
         // only covers the member's own row, so family members go through their own endpoint,
-        // which files them in this member's household.
+        // which files them in this member's household. Custom fields go first: the Api checks their
+        // values, and a refusal should leave nothing half saved.
+        if (changedCustomFields.length > 0) {
+          const values = changedCustomFields.map((f) => ({ fieldKey: f.key, value: toRequestValue(f, customEdits[f.key]) }));
+          queryClient.setQueryData(customQueryKey, await ApiHelper.post("/customfieldvalues/self", values, "MembershipApi"));
+        }
         if (modifiedFields.size > 0) await ApiHelper.post("/people", [{ ...person, id }], "MembershipApi");
         for (const m of pendingFamilyMembers) await ApiHelper.post("/people/familyMember", m, "MembershipApi");
         if (pendingFamilyMembers.length > 0) queryClient.invalidateQueries({ queryKey: ["household", householdId] });
@@ -298,6 +324,7 @@ export const ProfileEditPage = ({ config }: Props) => {
 
       setInitial(person);
       setModifiedFields(new Set());
+      setCustomEdits({});
       setPendingFamilyMembers([]);
       notify(Locale.label(saveWithApproval ? "mobile.screens.changesSubmittedForApproval" : "mobile.screens.changesSaved"), "success");
 
@@ -320,6 +347,7 @@ export const ProfileEditPage = ({ config }: Props) => {
     setSheet(null);
     if (initial) setPerson(initial);
     setModifiedFields(new Set());
+    setCustomEdits({});
     setPendingFamilyMembers([]);
   };
 
@@ -395,6 +423,7 @@ export const ProfileEditPage = ({ config }: Props) => {
     { label: Locale.label("mobile.profileEdit.anniversary"), value: readField(person, "anniversary") }
   ];
   const hasContact = contactItems.some((i) => !!i.value);
+  const customItems = customFields.map((f) => ({ label: f.label, value: displayValue(f, customValues?.[f.key], Locale.label("mobile.profileEdit.yes"), Locale.label("mobile.profileEdit.no")) }));
   const editLink = (key: SheetKey, label = Locale.label("mobile.details.edit")) => (
     <TextLink data-testid={`profile-edit-${key}`} onClick={() => setSheet(key)}>{label}</TextLink>
   );
@@ -465,6 +494,20 @@ export const ProfileEditPage = ({ config }: Props) => {
     </Box>
   );
 
+  const renderCustomSheet = () => (
+    <Box sx={fieldStack}>
+      {customFields.filter((f) => f.mode === "edit").map((f) => (
+        <ProfileCustomFieldInput
+          key={f.key}
+          field={f}
+          value={customEdits[f.key] ?? toInputValue(f, customValues?.[f.key])}
+          changed={changedCustomFields.includes(f)}
+          onChange={(value) => setCustomEdits((prev) => ({ ...prev, [f.key]: value }))}
+        />
+      ))}
+    </Box>
+  );
+
   const renderHouseholdSheet = () => (
     <Box sx={fieldStack}>
       <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label(requiresApproval ? "mobile.profileEdit.familyMemberHint" : "mobile.profileEdit.familyMemberDirectHint")}</Typography>
@@ -527,7 +570,9 @@ export const ProfileEditPage = ({ config }: Props) => {
     ? Locale.label("mobile.profileEdit.photoAndName")
     : sheet === "contact"
       ? Locale.label("mobile.profileEdit.sectionContact")
-      : Locale.label("mobile.profileEdit.addFamilyMember");
+      : sheet === "custom"
+        ? Locale.label("mobile.profileEdit.additionalInfo")
+        : Locale.label("mobile.profileEdit.addFamilyMember");
 
 
   return (
@@ -548,6 +593,12 @@ export const ProfileEditPage = ({ config }: Props) => {
         <PlateSection title={Locale.label("mobile.profileEdit.sectionContact")} action={editLink("contact")}>
           {hasContact ? <KeyValues items={contactItems} /> : <QuietEmpty>{Locale.label("mobile.profileEdit.noContactInfo")}</QuietEmpty>}
         </PlateSection>
+
+        {customFields.length > 0 && (
+          <PlateSection title={Locale.label("mobile.profileEdit.additionalInfo")} action={customFields.some((f) => f.mode === "edit") ? editLink("custom") : undefined}>
+            {customItems.some((i) => i.value) ? <KeyValues items={customItems} /> : <QuietEmpty>{Locale.label("mobile.profileEdit.noAdditionalInfo")}</QuietEmpty>}
+          </PlateSection>
+        )}
 
         {!editingMember && <>
           <PlateSection title={Locale.label("mobile.screens.tabHousehold")} action={editLink("household", Locale.label("mobile.profileEdit.addFamilyMember"))}>
@@ -599,7 +650,7 @@ export const ProfileEditPage = ({ config }: Props) => {
         title={profileSheetTitle}
         actions={(
           <>
-            <Button variant="contained" onClick={saveProfileSheet} disabled={saving || !settingsSettled} sx={{ flex: { xs: 1, sm: "none" } }}>
+            <Button variant="contained" onClick={saveProfileSheet} disabled={saving || !settingsSettled || customInvalid} sx={{ flex: { xs: 1, sm: "none" } }}>
               {saving ? <CircularProgress size={20} sx={{ color: "inherit" }} /> : requiresApproval || editingMember ? Locale.label("mobile.profileEdit.submitForApproval") : Locale.label("mobile.profileEdit.saveChanges")}
             </Button>
             <Button variant="outlined" onClick={closeProfileSheet} disabled={saving}>{Locale.label("common.cancel")}</Button>
@@ -608,6 +659,7 @@ export const ProfileEditPage = ({ config }: Props) => {
       >
         {sheet === "name" && renderNameSheet()}
         {sheet === "contact" && renderContactSheet()}
+        {sheet === "custom" && renderCustomSheet()}
         {sheet === "household" && renderHouseholdSheet()}
         {requiresApproval && hasChanges && (
           <Box sx={{ display: "flex", alignItems: "center", gap: "8px", mt: "16px" }}>

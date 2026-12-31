@@ -1058,6 +1058,7 @@
     "profileEdit": {
       "addFamilyMember": "Add Family Member",
       "addPhoto": "Add Photo",
+      "additionalInfo": "Additional info",
       "address1": "Address Line 1",
       "address2": "Address Line 2",
       "addressVisibility": "Address Visibility",
@@ -1069,6 +1070,7 @@
       "changeEmail": "Change Email",
       "changePassword": "Change Password",
       "changePhoto": "Change Photo",
+      "checkValue": "Please check this value.",
       "city": "City",
       "couldNotLoadHousehold": "Could not load household members.",
       "currentPasswordRequired": "Current password is required.",
@@ -1092,12 +1094,15 @@
       "homePhone": "Home Phone",
       "invalidEmail": "Please enter a valid email address.",
       "leadersDesc": "Visible only to church staff and the leaders of groups you belong to.",
+      "linkMustBeHttps": "Enter a link that starts with https://",
       "memberLede": "Changes for this family member go to church staff for approval.",
       "memberNeedsApproval": "Your church isn't set up to review profile changes, so changes for family members can't be sent from the app.",
       "memberNotEditable": "You can send changes for children in your household if you are a parent in it. Ask church staff to update anyone else.",
       "membersDesc": "Visible to other signed-in church members.",
       "middleName": "Middle Name",
       "nameRequired": "First and last name are required.",
+      "no": "No",
+      "noAdditionalInfo": "No additional info yet.",
       "noContactInfo": "No contact info yet.",
       "noHouseholdLinked": "No household is linked to this profile.",
       "noOtherHouseholdMembers": "No other members in your household.",
@@ -1130,7 +1135,8 @@
       "visibilityLevels": "Visibility Levels",
       "visibilityPreferences": "Visibility Preferences",
       "workPhone": "Work Phone",
-      "zip": "Zip"
+      "zip": "Zip",
+      "yes": "Yes"
     },
     "register": {
       "decrease": "Decrease quantity",
