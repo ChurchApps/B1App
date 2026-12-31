@@ -1,7 +1,7 @@
 import { ApiHelper } from "@churchapps/apphelper";
 import { CommonEnvironmentHelper } from "@churchapps/apphelper";
 import { Locale } from "@churchapps/apphelper";
-import { localeOrigin } from "./siteOrigin";
+import { localeFiles, localeOrigin } from "./siteOrigin";
 
 export class EnvironmentHelper {
   static Common = CommonEnvironmentHelper;
@@ -38,7 +38,7 @@ export class EnvironmentHelper {
     if (!this.browserLabels) {
       if (Locale.isInitialized()) return null;
       const origin = localeOrigin();
-      const loaded = Locale.init([origin + "/locales/en.json?v=1", origin + "/apphelper/locales/en.json"]);
+      const loaded = Locale.init(localeFiles("en").map((file) => origin + file));
       // A stalled download must not leave the page unusable.
       const giveUp = new Promise<void>((resolve) => {
         const timer = setTimeout(() => { this.lateLabels = loaded; resolve(); }, 5000);
@@ -77,7 +77,7 @@ export class EnvironmentHelper {
 
   static initLocale = async () => {
     const baseUrl = localeOrigin();
-    await Locale.init([baseUrl + `/locales/{{lng}}.json?v=1`, baseUrl + `/apphelper/locales/{{lng}}.json`]);
+    await Locale.init(localeFiles("{{lng}}").map((file) => baseUrl + file));
   };
 
   // Self-hosted stack: the browser talks to /api on its own origin; the server talks to the api container directly.
