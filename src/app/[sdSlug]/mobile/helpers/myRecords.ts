@@ -94,6 +94,13 @@ export const useMyCards = (enabled: boolean, personId?: string) => useQuery<Task
   staleTime: 60 * 1000
 });
 
+/** Open plain tasks assigned to a child, for their parent. */
+export const useChildTasks = (childId: string) => useQuery<TaskInterface[]>({
+  queryKey: forPersonKey(["/tasks", "DoingApi"], childId),
+  queryFn: async () => (await apiGetList<TaskInterface>("/tasks" + forPersonQuery(childId), "DoingApi")).filter((t) => isMine(t, childId)).sort(newestFirst),
+  staleTime: 60 * 1000
+});
+
 // Open plain tasks assigned to the member or to one of their groups (the Api only returns the member's own groups);
 // ones they only created are left to Me's Requests section.
 const isMine = (t: TaskInterface, personId: string | undefined) => (t.assignedToType === "person" && t.assignedToId === personId) || t.assignedToType === "group";
