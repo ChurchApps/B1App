@@ -17,7 +17,8 @@ interface AccountSectionProps {
   children: ReactNode;
   notify: Notify;
   validate: () => string;
-  save: () => Promise<void>;
+  /** Return a label to show in place of `success`. */
+  save: () => Promise<string | void>;
   success: string;
   failure: string;
   disabled?: boolean;
@@ -34,8 +35,8 @@ function AccountSection({ title, children, notify, validate, save, success, fail
     if (message) return;
     setSaving(true);
     try {
-      await save();
-      notify(Locale.label(success), "success");
+      const message = await save();
+      notify(Locale.label(message || success), "success");
     } catch (err) {
       notify((err as Error | undefined)?.message || Locale.label(failure), "error");
     } finally {
@@ -64,6 +65,8 @@ export function ProfileAccount({ notify }: { notify: Notify }) {
   const [firstName, setFirstName] = useState(user?.firstName || "");
   const [lastName, setLastName] = useState(user?.lastName || "");
   const [email, setEmail] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [codeSentTo, setCodeSentTo] = useState("");
   const [passwords, setPasswords] = useState(emptyPasswords);
   const { currentPassword, newPassword, confirmPassword } = passwords;
 
@@ -83,9 +86,18 @@ export function ProfileAccount({ notify }: { notify: Notify }) {
     setLastName((current) => current === lastName ? name.lastName : current);
   };
 
+  // The Api emails a code to the new address and only changes the login once it comes back.
+  const awaitingCode = !!codeSentTo && codeSentTo === email.trim();
   const saveEmail = async () => {
     const trimmed = email.trim();
-    const result: UserInterface = await ApiHelper.post("/users/updateEmail", { email: trimmed }, "MembershipApi");
+    const code = awaitingCode ? { code: emailCode.trim() } : {};
+    const result: UserInterface & { codeSent?: boolean } = await ApiHelper.post("/users/updateEmail", { email: trimmed, ...code }, "MembershipApi");
+    setEmailCode("");
+    if (result?.codeSent) {
+      setCodeSentTo(trimmed);
+      return "mobile.profileEdit.emailCodeSent";
+    }
+    setCodeSentTo("");
     updateAccount({ email: result?.email || trimmed }, result?.jwt);
     setEmail((current) => current === email ? "" : current);
   };
@@ -132,7 +144,10 @@ export function ProfileAccount({ notify }: { notify: Notify }) {
           <AccountSection
             title="mobile.profileEdit.changeEmail"
             notify={notify}
-            validate={() => emailRegex.test(email.trim()) ? "" : Locale.label("mobile.profileEdit.invalidEmail")}
+            validate={() => {
+              if (!emailRegex.test(email.trim())) return Locale.label("mobile.profileEdit.invalidEmail");
+              return awaitingCode && !/^\d{6}$/.test(emailCode.trim()) ? Locale.label("mobile.profileEdit.emailCodeRequired") : "";
+            }}
             save={saveEmail}
             success="mobile.screens.emailUpdated"
             failure="mobile.screens.couldNotUpdateEmail"
@@ -140,6 +155,13 @@ export function ProfileAccount({ notify }: { notify: Notify }) {
           >
             <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("person.email")}: {user?.email || "—"}</Typography>
             <TextField label={Locale.label("mobile.screens.newEmail")} value={email} onChange={(event) => setEmail(event.target.value)} type="email" inputProps={{ inputMode: "email", autoComplete: "email" }} fullWidth />
+            {awaitingCode && (
+              <>
+                <Typography sx={{ fontSize: 13.5, color: tc.textSecondary }}>{Locale.label("mobile.profileEdit.emailCodeSent")}</Typography>
+                <TextField label={Locale.label("mobile.profileEdit.emailCode")} value={emailCode} onChange={(event) => setEmailCode(event.target.value)} inputProps={{ inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6, "data-testid": "profile-email-code" }} fullWidth />
+                <TextLink onClick={() => { setCodeSentTo(""); setEmailCode(""); }}>{Locale.label("mobile.profileEdit.emailCodeAgain")}</TextLink>
+              </>
+            )}
           </AccountSection>
           <AccountSection
             title="mobile.profileEdit.changePassword"
