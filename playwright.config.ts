@@ -22,7 +22,7 @@ const useDevServer = !!process.env.PW_DEV_SERVER;
 
 // These files change site settings, save the same member's full profile or
 // modify the same join request. Serial blocks alone do not coordinate separate files.
-const sharedFixtureSpecs = /(hide-public-site|mobile-profile(-household-edit|-edit-no-approval|-remove-photo)?|mobile-donate|mobile-groups-join(-requests)?)\.spec\.ts$/;
+const sharedFixtureSpecs = /(hide-public-site|mobile-profile(-household-edit|-edit-no-approval|-remove-photo|-additional-info)?|mobile-donate|mobile-groups-join(-requests)?)\.spec\.ts$/;
 
 export default defineConfig({
   testDir: "./tests",
