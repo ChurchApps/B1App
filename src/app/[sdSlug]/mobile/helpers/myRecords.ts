@@ -97,7 +97,7 @@ export const useMyCards = (enabled: boolean, personId?: string) => useQuery<Task
 /** Open plain tasks assigned to a child, for their parent. */
 export const useChildTasks = (childId: string) => useQuery<TaskInterface[]>({
   queryKey: forPersonKey(["/tasks", "DoingApi"], childId),
-  queryFn: async () => (await apiGetList<TaskInterface>("/tasks" + forPersonQuery(childId), "DoingApi")).filter((t) => isMine(t, childId)).sort(newestFirst),
+  queryFn: async () => (await apiGetList<TaskInterface>("/tasks" + forPersonQuery(childId), "DoingApi")).filter((t) => t.assignedToType === "person" && t.assignedToId === childId).sort(newestFirst),
   staleTime: 60 * 1000
 });
 
