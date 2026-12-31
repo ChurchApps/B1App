@@ -436,6 +436,12 @@
       "allYears": "Konkhe",
       "backToGiving": "Buyela Ekunikeleni",
       "donorNumber": "Inombolo Yemniki:",
+      "every": {
+        "day": "Onkhe emalanga la-{}",
+        "month": "Tonkhe tinyanga leti-{}",
+        "week": "Onkhe emaviki la-{}",
+        "year": "Yonkhe iminyaka le-{}"
+      },
       "giftCount": "Iminikelo lenge-{}",
       "giftCountOne": "Umnikelo {}",
       "give": "Nikela",
@@ -1007,6 +1013,7 @@
       "membersDesc": "Visible to other signed-in church members.",
       "middleName": "Middle Name",
       "nameRequired": "First and last name are required.",
+      "no": "Cha",
       "noContactInfo": "Akukabi khona imininingwane yekuchumana.",
       "noHouseholdLinked": "No household is linked to this profile.",
       "noOtherHouseholdMembers": "No other members in your household.",
@@ -1039,6 +1046,7 @@
       "visibilityLevels": "Visibility Levels",
       "visibilityPreferences": "Visibility Preferences",
       "workPhone": "Work Phone",
+      "yes": "Yebo",
       "zip": "Zip"
     },
     "register": {
@@ -1347,6 +1355,7 @@
       "lessonName": "Sifundvo: {}",
       "maxPerMonth": "Sibalo Lesikhulu Ngenyanga",
       "maxPerMonthHelper": "Shiya kungabhalwe lutfo uma kungeko umkhawulo.",
+      "me": "Mine",
       "needsReply": "Kudzinga imphendvulo yakho",
       "needsReplyBadge": "Kudzinga imphendvulo",
       "noBlockouts": "Akukho emalanga ekungabikhona.",
@@ -1403,6 +1412,9 @@
       "unableToShare": "Akukhonakalanga kwabelana"
     },
     "yesterday": "itolo"
+  },
+  "notFoundPage": {
+    "home": "Ekhaya"
   },
   "pageSlug": {
     "achInstructions": "Imiyalo Yekukhokha nge-ACH",
