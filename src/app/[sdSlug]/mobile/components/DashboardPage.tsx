@@ -291,7 +291,7 @@ export const DashboardPage = ({ config }: Props) => {
       <AutoScrollStrip enabled={newsPosts.length > 1} testId="home-news-scroll" gap="8px" tileWidth={{ xs: "100%", md: "calc(50% - 4px)" }}>
         {newsPosts.map((p) => <NewsCard key={p.id} data-testid="home-news-card" post={p} onOpen={setOpenPost} />)}
       </AutoScrollStrip>
-      <PostSheet post={openPost} onClose={() => setOpenPost(null)} />
+      <PostSheet post={openPost} config={config} onClose={() => setOpenPost(null)} />
     </PlateSection>
   );
 
