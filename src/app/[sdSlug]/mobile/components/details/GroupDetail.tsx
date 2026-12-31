@@ -29,6 +29,7 @@ import { GroupMuteSwitch } from "../group/GroupMuteSwitch";
 import { GroupFormsList, GroupFormsTab, useGroupFormAnswers, useLinkedForms } from "../group/GroupFormsTab";
 import { AnonymousGroupView } from "../group/AnonymousGroupView";
 import { ShareGroupAction } from "../group/ShareGroupAction";
+import { attachmentPreview } from "../../helpers/chatAttachments";
 import { RequestToJoinDialog } from "./RequestToJoinDialog";
 import { GroupJoinRequests } from "../group/GroupJoinRequests";
 
@@ -533,7 +534,7 @@ const AuthenticatedGroupDetail = ({ idOrSlug, config }: { idOrSlug: string; conf
                   onClick={openChat}
                   leading={<PersonAvatar name={m.name} size={32} />}
                   title={m.name || Locale.label("mobile.components.unknown")}
-                  subtitle={truncate(m.content || "")}
+                  subtitle={truncate(attachmentPreview(m.content || ""))}
                   trailing={<Typography sx={{ fontSize: 12.5, color: tc.textSecondary, flex: "none" }}>{timeAgo(m.timeSent)}</Typography>}
                 />
               ))}
