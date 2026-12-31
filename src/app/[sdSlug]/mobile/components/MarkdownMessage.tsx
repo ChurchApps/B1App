@@ -4,6 +4,8 @@ import React from "react";
 import { Box, type SxProps, type Theme } from "@mui/material";
 import { MarkdownPreviewLight } from "@churchapps/apphelper/markdown";
 import { withHardBreaks } from "./formatting";
+import { splitAttachments } from "../helpers/chatAttachments";
+import { ChatAttachment } from "./ChatAttachment";
 
 interface Props {
   text: string;
@@ -36,7 +38,8 @@ export function MarkdownMessage({ text, sx }: Props) {
   );
 }
 
-export function ChatMessageContent({ text, sx }: Props) {
+export function ChatMessageContent({ text: content, sx }: Props) {
+  const { text, attachments } = splitAttachments(content);
   const imageUrl = /https?:\/\/\S+\.(jpg|jpeg|png|gif|webp|svg)(\?\S*)?/gi;
   const images = text.match(imageUrl);
   const message = (images ? text.replace(imageUrl, "") : text).trim();
@@ -45,6 +48,9 @@ export function ChatMessageContent({ text, sx }: Props) {
       {message && <MarkdownMessage text={message} sx={sx} />}
       {images?.map((url, index) => (
         <Box key={index} component="img" src={url} alt="" sx={{ maxWidth: "100%", borderRadius: "8px", mt: message || index > 0 ? 0.5 : 0, display: "block" }} />
+      ))}
+      {attachments.map((attachment, index) => (
+        <Box key={attachment.id} sx={{ mt: message || images || index > 0 ? 0.5 : 0 }}><ChatAttachment {...attachment} /></Box>
       ))}
     </>
   );
