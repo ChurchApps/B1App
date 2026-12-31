@@ -76,7 +76,8 @@ export default defineConfig({
     },
     {
       // Force dev so EnvironmentHelper uses localhost API URLs from .env
-      command: useDevServer ? `npm run dev -- -p ${appPort}` : `npm run build && npm run start -- -p ${appPort}`,
+      // Next closes an idle connection after 5 seconds; a test request that reuses one at that moment gets ECONNRESET.
+      command: useDevServer ? `npm run dev -- -p ${appPort}` : `npm run build && npm run start -- -p ${appPort} --keepAliveTimeout 120000`,
       env: {
         ...(useDevServer ? {} : { PW_NO_ISR: "1" }),
         NEXT_PUBLIC_STAGE: "dev",

@@ -212,6 +212,8 @@ test.describe("Mobile group event share", () => {
         Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t: string) => { (window as any).__copied = t; } }, configurable: true });
       });
       await page.goto("/mobile/groups/GRP00000030?activeTab=events");
+      // The old link shows the group overview first, with its own Share button, then swaps to the Events view.
+      await expect(page).toHaveURL(/view=events/, { timeout: 15000 });
       await expect(page.locator("main").getByText(title)).toBeVisible({ timeout: 20000 });
       const share = page.getByTestId(`group-event-share-${eventId}`).first();
       await expect(share).toBeVisible();
@@ -677,6 +679,8 @@ test.describe("Weekly recurrence day buttons fit the new-event dialog", () => {
 
     const dialog = page.getByRole("dialog").filter({ hasText: /New Event/i });
     await expect(dialog).toBeVisible({ timeout: 5000 });
+    // The description editor loads after the dialog opens and pushes the switches down; a click pressed during that move is lost.
+    await expect(dialog.locator('[contenteditable="true"]')).toBeVisible();
     await dialog.getByRole("switch", { name: /Recurring/i }).check();
     return dialog;
   }

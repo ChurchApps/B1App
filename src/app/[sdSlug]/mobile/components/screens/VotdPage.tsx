@@ -62,6 +62,8 @@ export const VotdPage = ({ config }: { config?: ConfigurationInterface }) => {
   useEffect(() => {
     if (day === null) return;
     let cancelled = false;
+    // The reference is known at once, so sharing before the text arrives still names the verse.
+    setVerse(dailyReference(new Date()));
     loadDailyVerse().then((v) => { if (!cancelled) setVerse(v); });
     const dates = [1, 2, 3].map(daysAgo);
     Promise.all(dates.map((d) => loadDailyVerse(d))).then((verses) => {
