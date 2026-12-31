@@ -20,6 +20,7 @@ import { EnvironmentHelper } from "@/helpers/EnvironmentHelper";
 import { ConfigHelper, fetchCached } from "@/helpers/ConfigHelper";
 import { websitePrimaryColor } from "@/helpers/websitePalette";
 import { isNoindexStage } from "@/helpers/noindexHost";
+import { localeFiles } from "@/helpers/siteOrigin";
 import type { Metadata } from "next";
 
 type LayoutParams = Promise<{ sdSlug: string }>;
@@ -78,8 +79,7 @@ export default async function PublicLayout({
       <meta name="apple-mobile-web-app-title" content={appTitle} />
       <link rel="preconnect" href="https://content.churchapps.org" />
       <link rel="preconnect" href="https://content.lessons.church" />
-      <link rel="preload" href="/locales/en.json?v=1" as="fetch" crossOrigin="anonymous" />
-      <link rel="preload" href="/apphelper/locales/en.json" as="fetch" crossOrigin="anonymous" />
+      {localeFiles("en").map((file) => <link key={file} rel="preload" href={file} as="fetch" crossOrigin="anonymous" />)}
       <DocumentLanguage lang={region} />
       <PwaRegister />
       <FramedLinkGuard />
