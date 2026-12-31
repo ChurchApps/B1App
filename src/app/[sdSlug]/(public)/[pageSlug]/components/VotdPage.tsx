@@ -56,6 +56,8 @@ export function VotdPage({ churchName }: { churchName?: string }) {
     window.addEventListener("resize", getShape);
 
     let cancelled = false;
+    // The reference is known at once, so sharing before the text arrives still names the verse.
+    setVerse(dailyReference(now));
     loadDailyVerse(now).then((v) => { if (!cancelled) setVerse(v); }).catch(() => {});
     const dates = Array.from({ length: WEEK_DAYS }, (_, i) => daysAgo(i + 1));
     // Images still show if the verse text can't load.

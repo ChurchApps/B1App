@@ -1,4 +1,4 @@
-import { test, expect, request } from "@playwright/test";
+import { test, expect, request, type Page } from "@playwright/test";
 import { mobileLogoutButton } from "./helpers/mobile";
 import { DEMO_CHURCH, SEED_PLAYLISTS } from "./helpers/fixtures";
 import { getApi, apiCall } from "./helpers/api";
@@ -159,22 +159,34 @@ test.describe("Mobile content screens", () => {
     await expect(page.getByRole("region", { name: "This week" })).toBeVisible();
   });
 
-  test("votd share image hands the day's picture to the share sheet as a file", async ({ page }) => {
-    await page.addInitScript(() => {
-      const w = window as any;
-      w.__sharedFiles = null;
-      Object.defineProperty(navigator, "canShare", { configurable: true, value: (data: any) => !!data?.files?.length });
-      Object.defineProperty(navigator, "share", {
-        configurable: true,
-        value: async (data: any) => {
-          w.__sharedFiles = (data.files || []).map((f: File) => ({ name: f.name, type: f.type, size: f.size }));
-          w.__sharedText = data.text;
-        }
-      });
+  const captureShare = (page: Page) => page.addInitScript(() => {
+    const w = window as any;
+    w.__sharedFiles = null;
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: (data: any) => !!data?.files?.length });
+    Object.defineProperty(navigator, "share", {
+      configurable: true,
+      value: async (data: any) => {
+        w.__sharedFiles = (data.files || []).map((f: File) => ({ name: f.name, type: f.type, size: f.size }));
+        w.__sharedText = data.text;
+      }
     });
+  });
+
+  test("votd shared before its text loads still names the verse", async ({ page }) => {
+    await captureShare(page);
+    // Never answered, so the page only has the reference.
+    await page.route("**/content/bibles/**", () => { });
+    await page.goto("/mobile/votd");
+    await page.getByTestId("votd-share-image").click();
+    await expect.poll(() => page.evaluate(() => (window as any).__sharedText), { timeout: 20000 }).toMatch(/\d+:\d+/);
+  });
+
+  test("votd share image hands the day's picture to the share sheet as a file", async ({ page }) => {
+    await captureShare(page);
     await page.goto("/mobile/votd");
     const button = page.getByTestId("votd-share-image");
     await expect(button).toBeVisible({ timeout: 15000 });
+    await expect(page.locator("main").getByText(/^“.+”$/).first()).toBeVisible({ timeout: 15000 });
     await button.click();
     await expect.poll(() => page.evaluate(() => (window as any).__sharedFiles), { timeout: 20000 }).not.toBeNull();
     const files = await page.evaluate(() => (window as any).__sharedFiles);
