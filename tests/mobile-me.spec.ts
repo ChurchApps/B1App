@@ -217,7 +217,13 @@ test.describe("Mobile Me page calendar", () => {
     const today = new Date();
     await expect(page.getByTestId(`day-${isoDate(today)}`)).toHaveAttribute("aria-pressed", "true");
 
-    // Demo groups meet weekly, so this month has days with a dot; picking one lists its items.
+    // Demo groups meet weekly and only what is still to come gets a dot, so in a month's last week look at the next month.
+    const weekAhead = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+    const shownMonth = new Date(weekAhead.getFullYear(), weekAhead.getMonth(), 1);
+    if (shownMonth.getMonth() !== today.getMonth()) {
+      await page.getByRole("button", { name: "Next month" }).click();
+      await expect(page.getByTestId(`day-${isoDate(shownMonth)}`)).toBeVisible();
+    }
     const dayWithEvents = page.locator('[data-testid^="day-"]:has(i)').first();
     await expect(dayWithEvents).toBeVisible({ timeout: 15000 });
     await dayWithEvents.click();
@@ -227,7 +233,7 @@ test.describe("Mobile Me page calendar", () => {
     const thisMonth = await title.textContent();
     await page.getByRole("button", { name: "Next month" }).click();
     await expect(title).not.toHaveText(thisMonth || "");
-    const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+    const nextMonth = new Date(shownMonth.getFullYear(), shownMonth.getMonth() + 1, 1);
     await expect(page.getByTestId(`day-${isoDate(nextMonth)}`)).toBeVisible();
 
     // The choice sticks across visits, like the group Events tab.

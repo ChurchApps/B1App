@@ -15,9 +15,10 @@ test.describe.serial("Mobile donate — CampaignProgress", () => {
     const uc = (loginBody.userChurches || []).find((c: any) => c.church?.id === "CHU00000001") || loginBody.userChurches?.[0];
     jwt = uc?.jwt;
 
+    const year = new Date().getFullYear();
     const campaignRes = await request.post((process.env.API_BASE || "http://localhost:8084") + "/giving/campaigns", {
       headers: { Authorization: "Bearer " + jwt },
-      data: [{ name: "PW Test Campaign", goalAmount: 10000, startDate: "2026-01-01", endDate: "2026-12-31", showPublic: true, allowSelfPledge: true }]
+      data: [{ name: "PW Test Campaign", goalAmount: 10000, startDate: `${year}-01-01`, endDate: `${year + 1}-12-31`, showPublic: true, allowSelfPledge: true }]
     });
     const campaigns = await campaignRes.json();
     campaignId = campaigns[0].id;
