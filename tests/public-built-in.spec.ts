@@ -32,10 +32,12 @@ test.describe("Public built-in routes", () => {
     await page.goto("/donate");
     const amount = page.locator('input[name="amount"]').first();
     await amount.waitFor({ state: "visible", timeout: 30000 });
+    // Wallet availability is browser-dependent, so pin the mount point and its iframe rather than a button. Stripe takes
+    // the iframe away again as soon as it refuses the demo key, so look for the iframe's own files, not the element.
+    const walletFrame = page.waitForRequest(/js\.stripe\.com\/.*elements-inner-express-checkout/, { timeout: 40000 });
     await amount.fill("25");
     await expect(page.getByTestId("express-checkout")).toBeAttached({ timeout: 20000 });
-    // Wallet availability is browser-dependent, so pin the mount point and its iframe rather than a button.
-    await expect(page.getByTestId("express-checkout").locator("iframe")).toBeAttached({ timeout: 20000 });
+    await walletFrame;
   });
 
   test("/donate still collects a card alongside the wallet buttons", async ({ page }) => {

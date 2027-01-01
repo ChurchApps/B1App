@@ -317,7 +317,8 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
     const year = new Date().getFullYear();
     const amountOf = (d: any) => Number(d.fund?.amount ?? d.amount ?? 0);
     const converted = (d: any) => ((d.currency || "usd").toLowerCase() === "usd" ? amountOf(d) : Number((amountOf(d) / rates[d.currency.toUpperCase()]).toFixed(2)));
-    const thisYear = gifts.filter((d) => new Date(d.donationDate).getFullYear() === year);
+    // The calendar year as sent: parsed as UTC, a Jan 1 gift falls in the year before for a tester west of UTC.
+    const thisYear = gifts.filter((d) => String(d.donationDate).startsWith(`${year}-`));
     expectedYtd = usd(thisYear.reduce((sum, d) => sum + converted(d), 0));
     rawYtd = usd(thisYear.reduce((sum, d) => sum + amountOf(d), 0));
     expectedAllTime = usd(gifts.reduce((sum, d) => sum + converted(d), 0));
@@ -496,7 +497,8 @@ test.describe.serial("Mobile donate printed statement gift dates", () => {
       await route.fulfill({ response: res, json: gifts });
     });
     await page.goto(`/mobile/donate/print?year=${year}`);
-    const row = page.locator("tr").filter({ hasText: "13.81" });
+    // Early in the year this is the only gift, so the fund and statement totals read 13.81 too; only the gift row names the method.
+    const row = page.locator("tr").filter({ hasText: "Check" }).filter({ hasText: "13.81" });
     await expect(row).toHaveCount(1, { timeout: 30000 });
     await expect(row.locator("td").first()).toHaveText(`Mar 15, ${year}`);
   });
