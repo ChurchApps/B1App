@@ -153,9 +153,11 @@ export default function PrintPage({ params }: { params: Params }) {
       if (donation) {
         // An In-Kind gift recorded with no amount prints the item and leaves the value to the donor.
         const noAmount = donation.method === "In-Kind" && !fd.amount;
+        // A check prints its number; card digits and transaction ids stay off the statement.
+        const details = donation.method === "Check" ? donation.methodDetails?.trim() : noAmount ? donation.methodDetails : "";
         result.push(<tr key={fd.id || fd.donationId} style={{ height: "28px" }}>
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "20%", paddingLeft: "5px" }}>{DateHelper.prettyDate(DateHelper.toDate(donation.donationDate))}</td>
-          <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{noAmount ? [donationMethodLabel(donation.method), donation.methodDetails].filter(Boolean).join(" - ") : donationMethodLabel(donation.method)}</td>
+          <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "15%", paddingLeft: "5px" }}>{[donationMethodLabel(donation.method), details].filter(Boolean).join(" - ")}</td>
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: showMemo ? "20%" : "45%", paddingLeft: "5px" }}>{fund?.name}</td>
           {showMemo && <td data-testid="statement-memo" style={{ borderBottom: "2px solid var(--print-accent)", borderRight: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "left", width: "25%", paddingLeft: "5px" }}>{donation.memo}</td>}
           <td style={{ borderBottom: "2px solid var(--print-accent)", borderLeft: "2px solid var(--print-accent)", borderCollapse: "collapse", textAlign: "right", width: "20%", paddingRight: "5px" }}>{noAmount ? "" : CurrencyHelper.formatCurrencyWithLocale(fd.amount || 0, donation?.currency || currency)}</td>
