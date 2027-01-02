@@ -31,7 +31,7 @@ import type {
   PersonInterface
 } from "@churchapps/helpers";
 import { CampaignProgress } from "@/components/donate/CampaignProgress";
-import { useMyDonations } from "../../helpers/myRecords";
+import { useMyDonationsWithPending } from "../../helpers/myRecords";
 import UserContext from "@/context/UserContext";
 import { ConfigurationInterface } from "@/helpers/ConfigHelper";
 import { LoadErrorAlert } from "../LoadErrorAlert";
@@ -71,6 +71,7 @@ const campaignSx: SxProps<Theme> = {
 };
 
 const amountOf = (d: DonationInterface): number => d.fund?.amount ?? d.amount ?? 0;
+const isPending = (d: DonationInterface) => d.status === "pending";
 
 const Amount = ({ value, pending }: { value: string; pending?: boolean }) => (
   <Box sx={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px", flex: "none" }}>
@@ -103,7 +104,7 @@ function DonatePageInner({ config }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [historyYear, setHistoryYear] = useState<string>(String(latestYear));
 
-  const { data: allDonations = [], isLoading: donationsLoading, isLoadingError: donationsFailed, refetch: refetchDonations } = useMyDonations(personId, donationsEnabled);
+  const { data: allDonations = [], isLoading: donationsLoading, isLoadingError: donationsFailed, refetch: refetchDonations } = useMyDonationsWithPending(personId, donationsEnabled);
 
   interface PaymentData {
     paymentMethods: SavedPaymentMethod[];
@@ -220,12 +221,16 @@ function DonatePageInner({ config }: Props) {
     [donations]
   );
 
-  const summarize = (list: DonationInterface[]) => ({
-    total: list.reduce((sum, d) => sum + toChurchCurrency(d), 0),
-    count: list.length,
-    pending: list.filter((d) => d.status === "pending").length,
-    isConverted: list.some(isConvertedGift)
-  });
+  // A pending gift is not money received yet, so it is only counted as pending.
+  const summarize = (list: DonationInterface[]) => {
+    const received = list.filter((d) => !isPending(d));
+    return {
+      total: received.reduce((sum, d) => sum + toChurchCurrency(d), 0),
+      count: received.length,
+      pending: list.length - received.length,
+      isConverted: received.some(isConvertedGift)
+    };
+  };
 
   const ytd = useMemo(
     () => summarize(donations.filter((d) => giftYear(d) === latestYear)),
@@ -295,7 +300,7 @@ function DonatePageInner({ config }: Props) {
         key={d.id || i}
         title={d.fund?.name || "—"}
         subtitle={subtitle}
-        trailing={noAmount ? undefined : <Amount value={CurrencyHelper.formatCurrencyWithLocale(amountOf(d), d.currency || pageCurrency)} pending={d.status === "pending"} />}
+        trailing={noAmount ? undefined : <Amount value={CurrencyHelper.formatCurrencyWithLocale(amountOf(d), d.currency || pageCurrency)} pending={isPending(d)} />}
       />
     );
   };
@@ -441,7 +446,7 @@ function DonatePageInner({ config }: Props) {
     <Box>
       <PageHead title={Locale.label("mobile.screenTitles.donation")} lede={church?.name}>
         {canGiveOnline && <Button variant="contained" onClick={() => setView("give")}>{Locale.label("mobile.giving.give")}</Button>}
-        {donations.length > 0 && <Button variant="outlined" onClick={() => handlePrintStatement(String(latestYear))}>{Locale.label("mobile.screens.printStatement")}</Button>}
+        {donations.some((d) => !isPending(d)) && <Button variant="outlined" onClick={() => handlePrintStatement(String(latestYear))}>{Locale.label("mobile.screens.printStatement")}</Button>}
       </PageHead>
       {messageAlert}
       <Plate>

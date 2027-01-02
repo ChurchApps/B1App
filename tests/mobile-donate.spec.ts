@@ -359,6 +359,70 @@ test.describe.serial("Mobile donate mixed-currency totals", () => {
   });
 });
 
+// Issue #1928: a bank gift stays pending for days until it settles. The member sees it in their history, tagged Pending,
+// but it is not money received yet: totals, gift counts and statements leave it out.
+test.describe.serial("Mobile donate pending bank gift", () => {
+  const MAIN_API = process.env.API_BASE || "http://localhost:8084";
+  const DEMO_PERSON_ID = "PER00000082";
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  let batchId: string;
+
+  const apiAuth = async (ctx: APIRequestContext) => {
+    const login = await (await ctx.post(`${MAIN_API}/membership/users/login`, { data: { email: "demo@b1.church", password: "password" } })).json();
+    const uc = (login.userChurches || []).find((c: { church?: { id?: string } }) => c.church?.id === "CHU00000001");
+    return { headers: { Authorization: `Bearer ${uc.jwt}` } };
+  };
+
+  test.beforeAll(async () => {
+    const ctx = await request.newContext();
+    const auth = await apiAuth(ctx);
+    batchId = (await (await ctx.post(`${MAIN_API}/giving/donationbatches`, { ...auth, data: [{ name: "Zacchaeus Pending Gift", batchDate: today }] })).json())[0].id;
+    for (const gift of [{ amount: 41.11, status: "complete" }, { amount: 73.19, status: "pending" }]) {
+      const res = await ctx.post(`${MAIN_API}/giving/donations`, { ...auth, data: [{ batchId, personId: DEMO_PERSON_ID, donationDate: today, currency: "usd", method: "ACH", ...gift }] });
+      expect(res.ok()).toBeTruthy();
+      const donationId = (await res.json())[0].id;
+      await ctx.post(`${MAIN_API}/giving/funddonations`, { ...auth, data: [{ donationId, fundId: "FUN00000001", amount: gift.amount }] });
+    }
+    await ctx.dispose();
+  });
+
+  test.afterAll(async () => {
+    if (!batchId) return;
+    const ctx = await request.newContext();
+    await ctx.delete(`${MAIN_API}/giving/donationbatches/${batchId}`, await apiAuth(ctx));
+    await ctx.dispose();
+  });
+
+  test("history shows the pending gift but leaves it out of the total and the gift count", async ({ page }) => {
+    const ctx = await request.newContext();
+    const received: { donationDate: string; amount: number; fund?: { amount?: number } }[] = await (await ctx.get(`${MAIN_API}/giving/donations/my`, await apiAuth(ctx))).json();
+    await ctx.dispose();
+    const thisYear = received.filter((d) => String(d.donationDate).startsWith(`${now.getFullYear()}-`));
+    const total = "$" + thisYear.reduce((sum, d) => sum + Number(d.fund?.amount ?? d.amount), 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const gifts = `${thisYear.length} ${thisYear.length === 1 ? "gift" : "gifts"}`;
+
+    await page.goto("/mobile/donate?view=history");
+    const main = page.locator("main");
+    await expect(main.getByText("$41.11", { exact: true }).last()).toBeVisible({ timeout: 30000 });
+    await expect(main.getByText("$73.19", { exact: true })).toBeVisible();
+    await expect(main.getByText("Pending", { exact: true })).toHaveCount(1);
+    await expect(page.getByTestId("giving-period-total")).toHaveText(total);
+    await expect(main.getByText(`${gifts} · 1 pending`, { exact: true })).toBeVisible();
+
+    await main.getByRole("link", { name: /Back to Giving/i }).click();
+    await expect(page.getByTestId("giving-ytd-total")).toHaveText(total);
+    await expect(main.getByText("$73.19", { exact: true })).toBeVisible();
+  });
+
+  test("printed statement leaves the pending gift out", async ({ page }) => {
+    await page.addInitScript(() => { window.print = () => {}; window.close = () => {}; window.history.back = () => {}; });
+    await page.goto(`/mobile/donate/print?year=${now.getFullYear()}`);
+    await expect(page.locator("table").last()).toContainText("$41.11", { timeout: 30000 });
+    await expect(page.getByText("$73.19")).toHaveCount(0);
+  });
+});
+
 // Country receipt formats: the donor-facing statement mirrors the B1Admin legal block,
 // driven by the church's statement-format settings.
 test.describe.serial("Mobile donate statement receipt formats", () => {
