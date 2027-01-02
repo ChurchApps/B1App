@@ -502,6 +502,19 @@ test.describe.serial("Mobile donate printed statement gift dates", () => {
     await expect(row).toHaveCount(1, { timeout: 30000 });
     await expect(row.locator("td").first()).toHaveText(`Mar 15, ${year}`);
   });
+
+  test("statement prints the check number beside the method", async ({ page }) => {
+    await page.addInitScript(() => {
+      window.print = () => {};
+      window.close = () => {};
+      window.history.back = () => {};
+      window.history.go = () => {};
+    });
+    await page.goto(`/mobile/donate/print?year=${year}`);
+    const row = page.locator("tr").filter({ hasText: "Check" }).filter({ hasText: "13.81" });
+    await expect(row).toHaveCount(1, { timeout: 30000 });
+    await expect(row.locator("td").nth(1)).toHaveText("Check - 1381");
+  });
 });
 
 test.describe("Public donate page links", () => {
