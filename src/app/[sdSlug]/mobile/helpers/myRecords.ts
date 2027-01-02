@@ -28,6 +28,13 @@ export const useMyDonations = (personId: string | undefined, enabled: boolean) =
   enabled
 });
 
+// Also returns gifts that have not settled yet (status "pending"). Only for a page that keeps them out of its totals.
+export const useMyDonationsWithPending = (personId: string | undefined, enabled: boolean) => useQuery<DonationInterface[]>({
+  queryKey: ["donations", personId, "includePending"],
+  queryFn: () => apiGetList("/donations/my?includePending=1", "GivingApi"),
+  enabled
+});
+
 export const useMyTimeline = (enabled: boolean) => useQuery<EventRow[]>({
   queryKey: ["/events/timeline"],
   queryFn: () => apiGetList("/events/timeline", "ContentApi"),
